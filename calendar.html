@@ -712,7 +712,7 @@ function fitBox(t) {
     if (infoOpen && ev.target.dataset.l != null) {   // renamed a colour
       var li = +ev.target.dataset.l, v = ev.target.value.trim().slice(0, 30) || CLABD[li];
       CLAB[li] = v; ev.target.value = v;
-      try { localStorage.setItem('daily-life-cal-labels', JSON.stringify(CLAB)); } catch (x) {}
+      try { localStorage.setItem('daily-life-cal-labels-u', String(Date.now())); localStorage.setItem('daily-life-cal-labels', JSON.stringify(CLAB)); } catch (x) {}   // synced by sync.js
       return;
     }
     var id = ev.target.id;
@@ -884,6 +884,6 @@ function fitBox(t) {
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=1"></script>
-<script type="module" src="sync.js?v=13"></script>
+<script type="module" src="sync.js?v=14"></script>
 </body>
 </html>
