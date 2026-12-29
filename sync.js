@@ -38,6 +38,9 @@ function normSk(o) {
   var out = { am: Array.isArray(o.am) ? o.am : [], pm: Array.isArray(o.pm) ? o.pm : [], prods: Array.isArray(o.prods) ? o.prods : [], log: (o.log && typeof o.log === 'object') ? o.log : {} };
   if (o.cyc && typeof o.cyc === 'object') out.cyc = o.cyc;   // the night cycle (Hydration, Retinol, …): kept as one piece, the newer copy wins
   if (o.skin && typeof o.skin === 'object') out.skin = o.skin;   // skin profile (type, concerns, notes): one piece, the newer copy wins
+  if (Array.isArray(o.rts)) out.rts = o.rts;   // saved routines
+  if (Array.isArray(o.hist)) out.hist = o.hist;   // which routine was put in use on which day
+  if (o.cur && typeof o.cur === 'object') out.cur = o.cur;   // the routine in use
   return out;
 }
 function skEmpty(s) { return !s.am.length && !s.pm.length && !s.prods.length && !Object.keys(s.log).length; }
@@ -92,6 +95,7 @@ function fromCloud(c, local) {
   var cm = c.meals === undefined ? null : normMl(p(c.meals, null));   // a copy saved before the meals planner existed: keep this device's
   var ct = c.todo === undefined ? null : normTd(p(c.todo, null));   // a copy saved before the to do list existed: keep this device's
   var cl = c.labels === undefined ? null : normLb(p(c.labels, null));
+  if (cs && local.skincare) ['rts', 'hist', 'cur'].forEach(function (f) { if (!cs[f] && local.skincare[f]) cs[f] = local.skincare[f]; });
   // an empty cloud skincare never wipes what this device has: it goes up instead (see sync)
   return { labels: (cl && cl.a) ? cl : local.labels, store: cleanStore(p(c.store, {})), acts: p(c.acts, []), notes: p(c.notes, []), movies: p(c.movies, []), events: c.events === undefined ? local.events : p(c.events, []), skincare: (!cs || (skEmpty(cs) && !skEmpty(local.skincare))) ? local.skincare : cs, meals: (!cm || (mlEmpty(cm) && !mlEmpty(local.meals))) ? local.meals : cm, todo: (!ct || (tdEmpty(ct) && !tdEmpty(local.todo))) ? local.todo : ct };
 }
@@ -142,7 +146,7 @@ function union(a, b) {
     ['t', 'm', 'a', 'l'].forEach(function (f) { Object.keys(y[f]).forEach(function (d) { if (!(d in x[f])) x[f][d] = y[f][d]; }); });
     store[k] = x;
   });
-  return { store: store, acts: unionList(a.acts, b.acts), notes: unionList(a.notes, b.notes, true), movies: unionList(a.movies, b.movies, true), events: unionList(a.events, b.events, true), skincare: unionSk(a.skincare, b.skincare), meals: unionMl(a.meals, b.meals), todo: unionTd(a.todo, b.todo), labels: unionLb(a.labels, b.labels) };
+  return { store: store, acts: unionList(a.acts, b.acts, true), notes: unionList(a.notes, b.notes, true), movies: unionList(a.movies, b.movies, true), events: unionList(a.events, b.events, true), skincare: unionSk(a.skincare, b.skincare), meals: unionMl(a.meals, b.meals), todo: unionTd(a.todo, b.todo), labels: unionLb(a.labels, b.labels) };
 }
 function unionSk(a, b) {   // steps and products by id (the newer edit wins); a day's ticks are joined
   a = normSk(a); b = normSk(b);
@@ -158,6 +162,11 @@ function unionSk(a, b) {   // steps and products by id (the newer edit wins); a 
   if (cyc) out.cyc = cyc;
   var sa = a.skin, sb = b.skin, skin = !sa ? sb : !sb ? sa : ((sb.u || 0) > (sa.u || 0) ? sb : sa);
   if (skin) out.skin = skin;
+  if (a.rts || b.rts) out.rts = unionList(a.rts, b.rts, true);
+  if (a.hist || b.hist) out.hist = unionList(a.hist, b.hist, true);
+  var ua = a.cur ? a.cur.u || 0 : 0, ub = b.cur ? b.cur.u || 0 : 0;
+  if (a.cur || b.cur) out.cur = ub > ua ? b.cur : a.cur;
+  if (ua !== ub) { var w = ub > ua ? b : a; out.am = w.am; out.pm = w.pm; }   // the routine was switched on one device: take its steps whole, never a mix of two routines
   return out;
 }
 

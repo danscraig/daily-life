@@ -266,6 +266,12 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; d
 #qmic { width: 46px; height: 46px; border-radius: 50%; background: var(--paper); border: 1px solid var(--line); color: var(--accent); display: grid; place-items: center; flex: none; }
 #qmic[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); animation: qpulse 1.2s ease-in-out infinite; }
 @keyframes qpulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); } }
+.rtb { width: 100%; margin-bottom: 10px; }
+.rtf { display: flex; gap: 8px; } .rtf input { flex: 1; min-width: 0; }
+.rtp { margin: 4px 0; font-size: 13.5px; color: var(--mute); }
+.rta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#rsheet details summary { cursor: pointer; font-size: 13.5px; }
+#rsheet .row { flex: none; }
 </style>
 <script>
 /* text boxes grow with what is typed. The page position is kept while the box is measured, so nothing jumps up and down. */
@@ -301,6 +307,7 @@ function fitBox(t) {
 
   <section id="v-today">
     <div class="dnav"><button id="prev" aria-label="Previous day">‹</button><div class="d" id="dlab"></div><button id="next" aria-label="Next day">›</button></div>
+    <button class="btn ghost rtb" id="rtb" type="button"></button>
     <div class="seg" role="group" aria-label="Routine"><button data-p="am" aria-pressed="true">☀️ Morning</button><button data-p="pm" aria-pressed="false">🌙 Night</button></div>
     <div class="prog"><span id="plab"></span><div class="bar"><i id="pbar" style="width:0"></i></div></div>
     <div class="list" id="steps"></div>
@@ -329,6 +336,7 @@ function fitBox(t) {
 <div class="modal" id="sm" hidden><div class="sheet" id="ssheet"></div></div>
 <div class="modal" id="cm" hidden><div class="sheet" id="csheet"></div></div>
 <div class="modal" id="km" hidden><div class="sheet" id="ksheet"></div></div>
+<div class="modal" id="rm" hidden><div class="sheet" id="rsheet"></div></div>
 
 <nav class="navbar" aria-label="Sections"><div class="tabbar">
   <button data-v="today" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Routine</button>
@@ -365,7 +373,7 @@ function fitBox(t) {
     (Array.isArray(d.prods) ? d.prods : []).forEach(function (p) { if (p && p.t === 'treatment') { p.t = 'retinol'; p.u = Date.now(); moved = true; } });
     (['am', 'pm']).forEach(function (k) { (Array.isArray(d[k]) ? d[k] : []).forEach(function (s) { if (s && s.t === 'treatment') { s.t = 'retinol'; s.u = Date.now(); moved = true; } }); });
     if (moved) { try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) {} }
-    return { am: Array.isArray(d.am) ? d.am : [], pm: Array.isArray(d.pm) ? d.pm : [], prods: Array.isArray(d.prods) ? d.prods : [], log: d.log && typeof d.log === 'object' ? d.log : {}, cyc: normCyc(d.cyc), skin: d.skin && typeof d.skin === 'object' ? d.skin : null };
+    return { am: Array.isArray(d.am) ? d.am : [], pm: Array.isArray(d.pm) ? d.pm : [], prods: Array.isArray(d.prods) ? d.prods : [], log: d.log && typeof d.log === 'object' ? d.log : {}, cyc: normCyc(d.cyc), skin: d.skin && typeof d.skin === 'object' ? d.skin : null, rts: Array.isArray(d.rts) ? d.rts : [], hist: Array.isArray(d.hist) ? d.hist : [], cur: d.cur && typeof d.cur === 'object' ? d.cur : null };
   }
   /* the night cycle: nights come one after the other (Hydration, Retinol, …) and move on only when you tap Done.
      idx = tonight's night; log = which night was done on each date; u = last change (the newer copy wins when syncing) */
@@ -404,6 +412,7 @@ function fitBox(t) {
     $('dlab').innerHTML = (diff === 0 ? 'Today' : diff === -1 ? 'Yesterday' : diff === 1 ? 'Tomorrow' : DAYS[day.getDay()]) + '<small>' + DAYS[day.getDay()] + ', ' + day.getDate() + ' ' + MON[day.getMonth()] + ' ' + day.getFullYear() + '</small>';
     [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === part)); });
     $('editb').classList.toggle('on', editing);
+    var ar = activeRt(); $('rtb').textContent = ar ? 'Routine: ' + ar.n + (rtSig(ar) === rtSig(snapshot()) ? '' : ' (edited)') : 'Saved routines';
     var list = data[part], box = $('steps'), cyc = part === 'pm' && data.cyc.slots.length;
     if (editing) {
       box.innerHTML = editWarnHTML() + (part === 'pm' ? cycleTopHTML() + pmGroupsHTML() : editHTML(list) + '<button class="addb" data-add="">+ Add step</button><p class="hint">Pick the days a step is used (none selected = every day).</p>'); $('plab').parentNode.hidden = true; return;
@@ -436,6 +445,60 @@ function fitBox(t) {
     }
     tapped = null;
   }
+  /* saved routines: rts = [{id, n, am, pm, slots, u, del}] are frozen copies; cur = {id, u} is the one in use; hist = one entry per day a routine was put in use */
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  function snapshot() { return { am: copy(data.am), pm: copy(data.pm), slots: copy(data.cyc.slots) }; }
+  function rtSig(r) { return JSON.stringify([r.am, r.pm, r.slots], function (k, v) { return k === 'u' ? undefined : v; }); }
+  function routines() { return data.rts.filter(function (r) { return !r.del; }); }
+  function rtById(id) { return routines().filter(function (r) { return r.id === id; })[0]; }
+  function activeRt() { return data.cur ? rtById(data.cur.id) : null; }
+  function dayName(k) { var d = new Date(k + 'T12:00:00'); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
+  function startUsing(id) {
+    var k = ds(new Date()), now = Date.now();
+    data.cur = { id: id, u: now };
+    data.hist = data.hist.filter(function (h) { return h.id !== 'h' + k; }); data.hist.push({ id: 'h' + k, d: k, r: id, u: now });
+  }
+  function addRt(name) { var r = snapshot(); r.id = 'r' + uid(); r.n = name; r.u = Date.now(); data.rts.push(r); return r; }
+  function useRt(id) {
+    var r = rtById(id); if (!r) return;
+    var now = snapshot(), sig = rtSig(now), a = activeRt();
+    if ((data.am.length || data.pm.length) && !routines().some(function (x) { return rtSig(x) === sig; })) addRt((a ? a.n + ', edited ' : 'Routine of ') + dayName(ds(new Date())));   // nothing is lost when switching
+    data.am = copy(r.am); data.pm = copy(r.pm); data.cyc.slots = copy(r.slots); data.cyc.idx = 0; touchCyc();
+    startUsing(id); save(); renderToday(); renderRts();
+  }
+  function periods(id) {
+    var h = data.hist.slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; }), o = [];
+    h.forEach(function (x, i) { if (x.r === id) o.push({ from: x.d, to: h[i + 1] ? h[i + 1].d : '' }); });
+    return o;
+  }
+  function stepsList(title, L) { var n = L.filter(function (s) { return String(s.n || '').trim(); }); return n.length ? '<p class="rtp"><b>' + title + '</b><br>' + n.map(function (s) { var p = s.prod ? prodById(s.prod) : null; return esc(s.n) + (p ? ' · <small>' + esc(p.n) + '</small>' : ''); }).join('<br>') + '</p>' : ''; }
+  var rtAsk = '';
+  function renderRts() {
+    var last = function (r) { var p = periods(r.id); return p.length ? p[p.length - 1].from : ''; };
+    var L = routines().sort(function (a, b) { return last(a) < last(b) ? 1 : -1; });
+    $('rsheet').innerHTML = '<h2>Routines</h2><form id="rtf" class="rtf"><input type="text" id="rtn" placeholder="Name for the current routine" autocomplete="off" aria-label="Routine name"><button class="btn">Save</button></form>' +
+      L.map(function (r) {
+        var on = data.cur && data.cur.id === r.id, ps = periods(r.id);
+        var days = Object.keys(data.log).filter(function (k) { return data.log[k].length && ps.some(function (p) { return k >= p.from && (!p.to || k < p.to); }); }).length;
+        return '<div class="row"><b>' + esc(r.n) + (on ? ' · in use' : '') + '</b><p class="rtp">' + (ps.length ? ps.map(function (p) { return dayName(p.from) + ' – ' + (p.to ? dayName(p.to) : 'now'); }).join('<br>') + '<br>' + days + (days === 1 ? ' day' : ' days') + ' with steps done' : 'Not used yet') + '</p>' +
+          '<details><summary>Steps</summary>' + stepsList('Morning', r.am) + stepsList('Night', r.pm) + '</details><div class="rta">' +
+          (on ? (rtSig(r) === rtSig(snapshot()) ? '' : '<button type="button" class="btn ghost" data-rtup="' + r.id + '">Update with my changes</button>') : '<button type="button" class="btn" data-rtuse="' + r.id + '">Use this one</button>') +
+          (on ? '' : '<button type="button" class="btn ghost" data-rtdel="' + r.id + '">' + (rtAsk === r.id ? 'Delete?' : 'Delete') + '</button>') + '</div></div>';
+      }).join('') + '<button type="button" class="btn ghost" data-rtx="1">Close</button>';
+  }
+  $('rtb').addEventListener('click', function () { rtAsk = ''; renderRts(); $('rm').hidden = false; });
+  $('rm').addEventListener('submit', function (e) {
+    e.preventDefault(); var n = $('rtn').value.trim(); if (!n) { $('rtn').focus(); return; }
+    startUsing(addRt(n).id); save(); renderToday(); renderRts();
+  });
+  $('rm').addEventListener('click', function (e) {
+    if (e.target === $('rm')) { $('rm').hidden = true; return; }
+    var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+    if (d.rtx) $('rm').hidden = true;
+    else if (d.rtuse) useRt(d.rtuse);
+    else if (d.rtup) { var r = rtById(d.rtup); if (r) { var s = snapshot(); r.am = s.am; r.pm = s.pm; r.slots = s.slots; r.u = Date.now(); save(); renderToday(); renderRts(); } }
+    else if (d.rtdel) { if (rtAsk !== d.rtdel) { rtAsk = d.rtdel; renderRts(); return; } var x = rtById(d.rtdel); if (x) { x.del = true; x.u = Date.now(); save(); } rtAsk = ''; renderRts(); }
+  });
   var cycPick = false;   // the list of nights is open on the Tonight card
   /* ticking every step of tonight closes the night (the cycle moves on); unticking one of them reopens it */
   function nightAll(k) {
@@ -1609,7 +1672,7 @@ function fitBox(t) {
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=1"></script>
-<script type="module" src="sync.js?v=14"></script>
+<script type="module" src="sync.js?v=15"></script>
 </body>
 </html>
 <!-- build 20 -->

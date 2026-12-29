@@ -142,7 +142,8 @@ button:disabled { cursor: default; }
 .arow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
 .arow .nm { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
 .arow .meta { font: 400 12px var(--font-data); letter-spacing: .04em; color: var(--mute); }
-.arow .rm { grid-row: 1 / span 2; grid-column: 2; padding: 10px 12px; font-size: 13px; color: var(--mute); border-radius: 8px; }
+.arow .rms { grid-row: 1 / span 2; grid-column: 2; display: flex; flex-direction: column; align-items: flex-end; }
+.arow .rm { padding: 10px 12px; font-size: 13px; color: var(--mute); border-radius: 8px; }
 .arow .rm.yes { color: #C0392B; font-weight: 600; }
 
 /* overview */
@@ -526,6 +527,7 @@ html.onhome body::before { display: none; }
 html[data-ac="check"] { --accent: #7A7352; }
 html[data-ac="diary"] { --accent: #8F7376; }
 html[data-ac="notes"] { --accent: #5B5049; }
+.arow.off .aedit, .arow.off .meta { opacity: .45; }
 </style>
 <script>
 /* text boxes grow with what is typed. The page position is kept while the box is measured, so nothing jumps up and down. */
@@ -745,6 +747,7 @@ function fitBox(t) {
     });
     return out;
   }
+  function visActs() { return acts.filter(function (a) { return !a.h; }); }   // h = hidden: kept, with its history, just not shown
   function actName(id) { for (var i = 0; i < acts.length; i++) if (acts[i].id === id) return acts[i].n; return ''; }
   function saveActs() {
     setStatus('Saving…');
@@ -834,7 +837,7 @@ function fitBox(t) {
       var mh = '<div class="mood" role="group" aria-label="Mood for ' + y + '">' + MOODS.map(function (x, i) {
         return '<button data-mood="' + (i + 1) + '" data-y="' + y + '" aria-pressed="' + (mv === i + 1) + '" aria-label="' + x[1] + '"' + dis + '>' + x[0] + '</button>';
       }).join('') + (mv ? '<span class="lbl">' + MOODS[mv - 1][1] + '</span>' : '') + '</div>';
-      var ch = acts.length ? '<div class="chips" role="group" aria-label="Activities for ' + y + '">' + acts.map(function (a) {
+      var ch = acts.length ? '<div class="chips" role="group" aria-label="Activities for ' + y + '">' + visActs().map(function (a) {
         return '<button class="chip" data-aid="' + a.id + '" data-y="' + y + '" aria-pressed="' + (da.indexOf(a.id) !== -1) + '"' + dis + '>' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + '</button>';
       }).join('') + '</div>' : y === TY ? '<div class="chips"><button class="chip ghost" data-act="editacts">+ Add daily activities</button></div>' : '';
       var head = '<div class="yr"><span class="y">' + y + '</span><span class="ago">' + label +
@@ -888,8 +891,9 @@ function fitBox(t) {
       Object.keys(store).forEach(function (k) { var o = store[k].a; Object.keys(o).forEach(function (dd) { if (o[dd].indexOf(a.id) !== -1) total++; }); });
       var st = streak(function (y, m, d) { return ga(y, m, d).indexOf(a.id) !== -1; });
       var ask = delAsk === a.id;
-      return '<div class="arow"><span class="aedit"><input data-aid="' + a.id + '" data-f="e" maxlength="8" placeholder="🙂" aria-label="Emoji" autocomplete="off" value="' + esc(a.e || '') + '"><input data-aid="' + a.id + '" data-f="n" maxlength="40" aria-label="Activity name" autocomplete="off" value="' + esc(a.n) + '"></span>' +
-        (ask ? '<button class="rm yes" data-act="rmyes" data-aid="' + a.id + '">Delete?</button>' : '<button class="rm" data-act="rmask" data-aid="' + a.id + '" aria-label="Delete ' + esc(a.n) + '">Delete</button>') +
+      return '<div class="arow' + (a.h ? ' off' : '') + '"><span class="aedit"><input data-aid="' + a.id + '" data-f="e" maxlength="8" placeholder="🙂" aria-label="Emoji" autocomplete="off" value="' + esc(a.e || '') + '"><input data-aid="' + a.id + '" data-f="n" maxlength="40" aria-label="Activity name" autocomplete="off" value="' + esc(a.n) + '"></span>' +
+        '<span class="rms"><button class="rm" data-act="hide" data-aid="' + a.id + '" aria-pressed="' + !!a.h + '">' + (a.h ? 'Show' : 'Hide') + '</button>' +
+        (ask ? '<button class="rm yes" data-act="rmyes" data-aid="' + a.id + '">Delete?</button>' : '<button class="rm" data-act="rmask" data-aid="' + a.id + '" aria-label="Delete ' + esc(a.n) + '">Delete</button>') + '</span>' +
         '<span class="meta">' + MN[TM - 1].slice(0, 3) + ' ' + inMonth + '/' + TD + ' days · streak ' + st + ' · all time ' + total + '</span></div>';
     }).join('') + '</div>';
     return h;
@@ -922,10 +926,11 @@ function fitBox(t) {
     var months = pv.mode === 'month' ? [pv.m] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     var h = '<div class="seg" role="group" aria-label="Period"><button data-pv="month" aria-pressed="' + (pv.mode === 'month') + '">Month</button><button data-pv="year" aria-pressed="' + (pv.mode === 'year') + '">Year</button></div>';
     h += '<div class="mnav"><button class="step" data-act="pprev" aria-label="Previous">‹</button><h2>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</h2><button class="step" data-act="pnext" aria-label="Next">›</button></div>';
-    if (!acts.length) return h + '<button class="btn" data-act="editacts">Add activities</button>';
-    if (pick && !acts.some(function (a) { return a.id === pick; })) pick = null;
-    var shown = pick ? acts.filter(function (a) { return a.id === pick; }) : acts;
-    h += '<div class="pfilters" role="group" aria-label="Activity shown"><button class="pf" data-pick="all" aria-pressed="' + !pick + '">All</button>' + acts.map(function (a) {
+    var vis = visActs();
+    if (!vis.length) return h + '<button class="btn" data-act="editacts">' + (acts.length ? 'Show activities' : 'Add activities') + '</button>';
+    if (pick && !vis.some(function (a) { return a.id === pick; })) pick = null;
+    var shown = pick ? vis.filter(function (a) { return a.id === pick; }) : vis;
+    h += '<div class="pfilters" role="group" aria-label="Activity shown"><button class="pf" data-pick="all" aria-pressed="' + !pick + '">All</button>' + vis.map(function (a) {
       var done = 0, total = 0;
       months.forEach(function (m) { for (var d = 1, n = new Date(pv.y, m, 0).getDate(); d <= n; d++) if (!isFuture(pv.y, m, d)) { total++; if (ga(pv.y, m, d).indexOf(a.id) !== -1) done++; } });
       return '<button class="pf" data-pick="' + a.id + '" style="box-shadow:inset 0 -3px 0 ' + a.c + '" aria-pressed="' + (pick === a.id) + '">' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + ' <span class="n">' + done + '/' + total + '</span></button>';
@@ -1049,6 +1054,7 @@ function fitBox(t) {
     var b = e.target.closest('button'); if (!b) return;
     var act = b.dataset.act;
     if (act === 'aclose') closeActs();
+    else if (act === 'hide') { var ha = acts.filter(function (a) { return a.id === b.dataset.aid; })[0]; if (ha) { ha.h = !ha.h; ha.u = Date.now(); delAsk = null; saveActs(); render(); } }
     else if (act === 'rmask') { delAsk = b.dataset.aid; render(); }
     else if (act === 'rmyes') { acts = acts.filter(function (a) { return a.id !== b.dataset.aid; }); delAsk = null; saveActs(); render(); }
     else if (delAsk && b.type !== 'submit') { delAsk = null; render(); }
@@ -1058,7 +1064,7 @@ function fitBox(t) {
     var t = e.target, a = t.dataset.aid && acts.filter(function (x) { return x.id === t.dataset.aid; })[0]; if (!a) return;
     if (t.dataset.f === 'e') a.e = t.value.trim();
     else { var v = t.value.trim().slice(0, 40); if (!v) { t.value = a.n; return; } a.n = v; t.value = v; }
-    saveActs();
+    a.u = Date.now(); saveActs();
   });
   am.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1875,10 +1881,11 @@ function fitBox(t) {
     var box = function (x) { return x === 'home' ? homeEl : x === 'notes' ? NE : jEl; };
     if (tbusy || cur === target || !box(cur).animate || icur) { _show(s); return; }
     tbusy = true; setTimeout(function () { tbusy = false; }, 900);
-    var out = box(cur), a = out.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: target === 'home' ? 'scale(1.04)' : 'scale(.94)' }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
+    // only the home screen zooms: a transform on an app would pin its bottom bar to the middle of the screen until the animation ended
+    var out = box(cur), a = out.animate(cur === 'home' ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.94)' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
     a.onfinish = function () {
       _show(s); out.getAnimations().forEach(function (x) { x.cancel(); });
-      var b = box(target).animate([{ opacity: 0, transform: target === 'home' ? 'scale(.96)' : 'scale(1.04)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: IEASE });
+      var b = box(target).animate(target === 'home' ? [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1)' }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
       b.onfinish = function () { tbusy = false; };
     };
   };
@@ -2037,7 +2044,7 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=1"></script>
-<script type="module" src="sync.js?v=14"></script>
+<script type="module" src="sync.js?v=15"></script>
 
 </body>
 </html>

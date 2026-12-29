@@ -47,6 +47,14 @@ input::placeholder { color: var(--mute); }
 .tcard .row { display: flex; align-items: baseline; gap: 10px; }
 .tcard b { flex: 1; min-width: 0; font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
 .tcard .n { flex: none; color: var(--mute); font-size: 13px; }
+.tgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tgrid .tcard { display: flex; flex-direction: column; min-width: 0; aspect-ratio: 1; margin: 0; padding: 14px 13px; }
+.tgrid .tcard .row { flex-direction: column; gap: 0; }
+.tgrid .tcard b { flex: none; width: 100%; font-size: 16px; line-height: 1.25; }
+.tgrid .bar { flex: none; margin: 8px 0 0; }
+.tgrid .cnt { display: none; }
+.tgrid .pvs { margin-top: 9px; padding-top: 9px; gap: 4px; }
+.tgrid .pv { font-size: 13px; gap: 7px; }
 .bar { display: flex; height: 7px; border-radius: 4px; overflow: hidden; background: var(--bg); margin: 10px 0 8px; }
 .bar i { display: block; height: 100%; }
 .bar .a0 { background: var(--s0); } .bar .a1 { background: var(--s1); } .bar .a2 { background: var(--s2); }
@@ -118,7 +126,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=1"></script>
-<script type="module" src="sync.js?v=14"></script>
+<script type="module" src="sync.js?v=15"></script>
 <script>
 (function () {
   'use strict';
@@ -166,13 +174,13 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     var h = '<form class="addrow" id="addl"><input type="text" id="nl" placeholder="Novo tópico" autocomplete="off" enterkeyhint="done"><button class="btn" aria-label="Adicionar tópico">+</button></form>' +
       '<div class="seg two" id="np" role="group" aria-label="Tipo de tópico"><button type="button" data-np="1" aria-pressed="' + newP + '">Com progresso</button><button type="button" data-np="0" aria-pressed="' + !newP + '">Lista simples</button></div>';
     if (!ls.length) return h + '<div class="empty">Ainda não tens tópicos.<br>Cria um para começares a listar tarefas.</div>';
-    return h + ls.map(function (l) {
+    return h + '<div class="tgrid">' + ls.map(function (l) {
       var ts = tasksOf(l.id), c = [0, 0, 0]; ts.forEach(function (t) { c[t.s || 0]++; });
       if (!prog(l)) return '<button class="tcard" data-l="' + l.id + '"><span class="row"><b>' + esc(l.n) + '</b><span class="n">' + (ts.length ? (ts.length - c[2]) + ' por fazer' : 'vazio') + '</span></span>' + previewHTML(l, ts) + '</button>';
       return '<button class="tcard" data-l="' + l.id + '"><span class="row"><b>' + esc(l.n) + '</b><span class="n">' + ts.length + (ts.length === 1 ? ' tarefa' : ' tarefas') + '</span></span>' +
         (ts.length ? '<span class="bar">' + c.map(function (n, i) { return n ? '<i class="a' + i + '" style="width:' + (n / ts.length * 100) + '%"></i>' : ''; }).join('') + '</span>' +
           '<span class="cnt">' + c.map(function (n, i) { return '<span style="--c:' + ST[i].c + '">' + n + ' ' + ST[i].n.toLowerCase() + '</span>'; }).join('') + '</span>' : '') + previewHTML(l, ts) + '</button>';
-    }).join('');
+    }).join('') + '</div>';
   }
   function topicHTML(l) {
     var ts = tasksOf(l.id), c = [0, 0, 0]; ts.forEach(function (t) { c[t.s || 0]++; });
@@ -198,6 +206,14 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     var row = function (t) { return '<div class="task" data-g="' + (t.s === 2 ? 2 : 0) + '" data-s="' + (t.s === 2 ? 2 : 0) + '" data-id="' + t.id + '"><button class="st" data-act="cyc" aria-label="Marcar como feito"><span>' + CK + '</span></button><button class="tx" data-act="edit">' + esc(t.t) + '</button></div>'; };
     return open.map(row).join('') + (done.length ? '<div class="h" style="--c:' + ST[2].c + '">Feitas · ' + done.length + '</div>' + done.map(row).join('') : '');
   }
+  function copyList(id, btn) {   // every item of the list, one per line: open ones first, then the done ones
+    var ts = tasksOf(id).sort(function (a, b) { return (a.s === 2) - (b.s === 2) || ord(a) - ord(b); });
+    var text = ts.map(function (t) { return t.t; }).join('\n');
+    function done(ok) { btn.textContent = ok ? 'Copiado ✓ (' + ts.length + ')' : 'Não deu para copiar'; }
+    function old() { var a = document.createElement('textarea'); a.value = text; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, text.length); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); done(ok); }
+    if (!ts.length) { btn.textContent = 'A lista está vazia'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, old); else old();
+  }
   function openM(html) { $('sh').innerHTML = html; $('m').hidden = false; }
   function closeM() { $('m').hidden = true; $('sh').innerHTML = ''; }
   function editTask(t) {
@@ -211,6 +227,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   function listMenu(l) {
     openM('<h2>Tópico</h2><input type="text" id="rl" value="' + esc(l.n) + '" autocomplete="off" aria-label="Nome do tópico">' +
       '<div class="seg two" id="lp" role="group" aria-label="Tipo de tópico"><button type="button" data-lp="1" aria-pressed="' + prog(l) + '">Com progresso</button><button type="button" data-lp="0" aria-pressed="' + !prog(l) + '">Lista simples</button></div>' +
+      '<button class="btn ghost full" data-m="copy">Copiar todos os itens</button>' +
       '<div class="acts"><button class="btn ghost" data-m="dell" id="dell">Apagar tópico</button><button class="btn" data-m="okl">Guardar</button></div>');
     $('sh').dataset.id = l.id; $('sh').dataset.p = prog(l) ? '1' : '0';
   }
@@ -298,6 +315,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     if (sb) { $('sh').dataset.s = sb.dataset.s; [].forEach.call($('es').children, function (x) { x.setAttribute('aria-pressed', String(x === sb)); }); return; }
     var b = e.target.closest('[data-m]'); if (!b) return;
     var id = $('sh').dataset.id, now = Date.now();
+    if (b.dataset.m === 'copy') { copyList(id, b); return; }
     if (b.dataset.m === 'ok') {
       var t = taskById(id), v = $('et').value.trim(); if (!t) { closeM(); return; }
       if (!v) { $('et').focus(); return; }

@@ -230,6 +230,8 @@ label.btn { cursor: pointer; text-align: center; display: block; }
 @keyframes fadein { from { opacity: 0; } }
 @keyframes sheetin { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.btn.cwk { display: block; text-align: left; border-radius: 18px; }
+.cwk b, .cwk small { display: block; } .cwk small { font-weight: 400; color: var(--mute); margin-top: 2px; }
 </style>
 <script>
 /* text boxes grow with what is typed. The page position is kept while the box is measured, so nothing jumps up and down. */
@@ -279,7 +281,7 @@ function fitBox(t) {
 
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=1"></script>
-<script type="module" src="sync.js?v=14"></script>
+<script type="module" src="sync.js?v=15"></script>
 <script>
 (function () {
   'use strict';
@@ -346,7 +348,7 @@ function fitBox(t) {
       var k = ds(d);
       return '<div class="day' + (k === now ? ' today' : '') + '"><h3>' + DAYS[d.getDay()] + '<span>' + d.getDate() + ' ' + MON[d.getMonth()] + '</span></h3>' + dayMacros(k) + SL.map(function (s) { return slotBtn(k, s); }).join('') + '</div>';
     }).join('');
-    h += '<button class="btn ghost full" data-copy="1">Copiar a semana anterior</button>';
+    h += '<button class="btn ghost full" data-copy="1">Copiar outra semana</button>';
     return h;
   }
   function entThumb(e) {   // the recipe's picture (or its coloured initial) at the end of the row
@@ -393,13 +395,34 @@ function fitBox(t) {
     $('spick').innerHTML = l.length ? '<div class="rgrid">' + l.map(function (r) { return recCard(r, 'data-rpick'); }).join('') + '</div>' : '<div class="empty">' + (recs().length ? (slotCtx.all ? 'Nenhuma receita corresponde.' : 'Sem receitas de ' + esc(mtName(slotCtx.s).toLowerCase()) + '. Toca em Todas.') : 'Sem receitas ainda.') + '</div>';
     $('spick').innerHTML = $('spick').innerHTML + savedHTML(q);
   }
-  function copyWeek() {
-    var prev = addDays(wk, -7), n = 0;
+  function weekLabel(m) { var e = addDays(m, 6); return m.getDate() + (m.getMonth() === e.getMonth() ? '' : ' ' + MON[m.getMonth()]) + ' – ' + e.getDate() + ' ' + MON[e.getMonth()] + (m.getFullYear() === new Date().getFullYear() ? '' : ' ' + e.getFullYear()); }
+  function weekNames(m) {   // the dishes planned in the week that starts on m
+    var o = [];
+    for (var i = 0; i < 7; i++) SL.forEach(function (s) { entries(slotOf(ds(addDays(m, i)), s[0])).forEach(function (e) { var t = entText(e); if (t && o.indexOf(t[0]) === -1) o.push(t[0]); }); });
+    return o;
+  }
+  function openCopy() {
+    var here = ds(wk), seen = {};
+    Object.keys(data.plan).forEach(function (k) { var w = ds(monday(new Date(k + 'T12:00:00'))); if (w < here) seen[w] = 1; });
+    var h = Object.keys(seen).sort().reverse().map(function (w) {
+      var m = new Date(w + 'T12:00:00'), n = weekNames(m);
+      return n.length ? '<button class="btn ghost full cwk" data-cw="' + w + '"><b>' + weekLabel(m) + '</b><small>' + esc(n.slice(0, 4).join(', ')) + (n.length > 4 ? ' +' + (n.length - 4) : '') + '</small></button>' : '';
+    }).join('');
+    $('sh').innerHTML = '<h2>Copiar semana</h2>' + (h || '<p style="color:var(--mute)">Não há semanas anteriores com refeições.</p>') + '<button class="btn ghost full" data-close="1">Fechar</button>';
+    $('m').hidden = false;
+  }
+  function pickCopy(w) {
+    if (!weekNames(wk).length) { copyWeek(w, false); return; }
+    $('sh').innerHTML = '<h2>' + weekLabel(new Date(w + 'T12:00:00')) + '</h2><button class="btn full" data-cwfill="' + w + '">Preencher só o que está vazio</button><button class="btn ghost full" data-cwrep="' + w + '">Substituir a semana toda</button><button class="btn ghost full" data-copy="1">Voltar</button>';
+  }
+  function copyWeek(w, replace) {
+    var from = new Date(w + 'T12:00:00');
     for (var i = 0; i < 7; i++) SL.forEach(function (s) {
-      var a = ds(addDays(prev, i)), b = ds(addDays(wk, i)), m = slotOf(a, s[0]);
-      if (m && !slotOf(b, s[0])) { var d = data.plan[b] || (data.plan[b] = {}); d[s[0]] = Object.assign(JSON.parse(JSON.stringify(m)), { u: Date.now() }); n++; }
+      var b = ds(addDays(wk, i)), m = slotOf(ds(addDays(from, i)), s[0]), cur = slotOf(b, s[0]);
+      if (m && (replace || !cur)) setSlot(b, s[0], strip(m));
+      else if (!m && cur && replace) setSlot(b, s[0], null);
     });
-    save(); renderPlan();
+    closeM(); render();
   }
 
   /* recipes */
@@ -1013,7 +1036,10 @@ function fitBox(t) {
     else if (D.sclear && slotCtx) { setSlot(slotCtx.k, slotCtx.s, null); closeM(); render(); }
     else if (D.mpick && slotCtx) { var sm = data.extra.filter(function (y) { return y.id === D.mpick; })[0]; if (sm) { sm.u = Date.now(); addEntry(slotCtx.k, slotCtx.s, { t: sm.t }); closeM(); render(); } }
     else if (D.mdel && slotCtx) { var dm = data.extra.filter(function (y) { return y.id === D.mdel; })[0]; if (dm) { dm.del = true; dm.u = Date.now(); save(); fillPick(); } }
-    else if (D.copy) copyWeek();
+    else if (D.copy) openCopy();
+    else if (D.cw) pickCopy(D.cw);
+    else if (D.cwfill) copyWeek(D.cwfill, false);
+    else if (D.cwrep) copyWeek(D.cwrep, true);
     else if (D.phrm !== undefined) { edPhoto = null; paintPhoto(); }
     else if (D.links) { lmsg = ''; openLinks(); }
 
