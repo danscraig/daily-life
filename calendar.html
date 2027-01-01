@@ -193,30 +193,49 @@ body.editing .fab { display: none; }
 .modal.dock:not([hidden]) { animation: none; }
 @keyframes dockin { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .modal.dock:not([hidden]) .sheet { animation: dockin 220ms var(--ease-out); }
+
+/* the book (computer only) */
+html.bk-on .wrap { max-width: 1240px; }
+html.bk-on #seg { display: none; }
+html.bk-on .nav { justify-content: flex-end; margin-bottom: 0; }
+.book .chip { color: #fff; box-shadow: none; }
+.book .mc, .book .mc.wd { box-shadow: none; }
+.book .mc.sel, .book .mc.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.book .mc.wd { padding: 8px 8px 10px; }
+.book .mc.wd.today { box-shadow: none; background: #FCF1F3; }
+.book .mc.drop { box-shadow: inset 0 0 0 2px var(--accent); }
+.book { position: relative; margin: 34px 54px 0 0; padding: 14px; border-radius: 22px; background: #C99A63 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='%237A4A2B'%3E%3Cellipse cx='9' cy='9' rx='4' ry='3'/%3E%3Cellipse cx='28' cy='18' rx='3' ry='4'/%3E%3Cellipse cx='14' cy='30' rx='4' ry='3'/%3E%3C/g%3E%3Cg fill='none' stroke='%23311A10' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 10q1-6 8-5M15 12q-3 4-8 1M23 17q2-7 8-3M32 22q-4 4-8 0M9 29q2-6 9-3M19 33q-4 4-8 0M34 36l3 2M36 4l2 3'/%3E%3C/g%3E%3C/svg%3E"); box-shadow: 0 26px 46px -26px rgba(60, 20, 20, .6); }
+.spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 62vh; border-radius: 10px; background: #FFFDF9; }
+.spread.one { grid-template-columns: 1fr; }
+.spread:not(.one)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 44px; margin-left: -22px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(90, 50, 40, .13) 48%, rgba(90, 50, 40, .22) 50%, rgba(90, 50, 40, .13) 52%, transparent); }
+.pg { min-width: 0; padding: 20px 26px; }
+.btabs { position: absolute; left: 30px; right: 30px; bottom: 100%; display: flex; gap: 3px; }
+.btabs button, .bside button { background: #F3E0E4; color: #6E2233; font: 500 12px var(--font); }
+.btabs button { flex: 1; height: 26px; border-radius: 9px 9px 0 0; }
+.bside { position: absolute; left: 100%; top: 30px; display: flex; flex-direction: column; gap: 4px; }
+.bside button { width: 34px; padding: 14px 0; border-radius: 0 10px 10px 0; writing-mode: vertical-rl; }
+.btabs button[aria-pressed="true"], .bside button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.book .mc { border-radius: 0; background: transparent; border-top: 1px solid var(--line); }
+.book .mgrid { gap: 0 3px; }
+.book .mc:not(.wd) { min-height: 88px; }
+.bhd { display: flex; flex-direction: column; margin-bottom: 12px; }
+.bhd i { font: 400 30px/1 "Pinyon Script", cursive; color: var(--accent); }
+.bhd b { font: 400 26px/1.2 var(--serif); }
+.upd { margin: 6px 0 -4px; font-size: 12px; color: var(--mute); }
+.book .ag .ev { box-shadow: none; background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.mc.wd { display: flex; flex-direction: column; gap: 4px; min-height: 130px; padding: 8px 0 10px; cursor: pointer; }
+.wdh { display: flex; align-items: baseline; gap: 8px; }
+.wdh span { font-size: 12px; color: var(--mute); }
+.wdh b { font: 400 22px var(--serif); }
+.mc.wd.today .wdh b { color: var(--accent); font-weight: 500; }
+.wdh button { margin-left: auto; width: 28px; height: 28px; color: var(--mute); font-size: 18px; }
+.book .ln { display: flex; gap: 8px; width: 100%; text-align: left; padding: 3px 8px; border-left: 3px solid; border-radius: 4px; background: #FBF3F4; font-size: 13.5px; overflow-wrap: anywhere; }
+.book .ln small { color: var(--mute); }
+body.tgv .book { height: calc(100% - 44px); display: flex; flex-direction: column; }
+body.tgv .spread { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+body.tgv .book .tg { box-shadow: none; }
 </style>
-<script>
-/* text boxes grow with what is typed. The page position is kept while the box is measured, so nothing jumps up and down. */
-function fitBox(t) {
-  if (!t || t.tagName !== 'TEXTAREA' || !t.getClientRects().length) return;
-  var keep = [], n = t.parentNode, se = document.scrollingElement || document.documentElement;
-  for (; n && n.nodeType === 1; n = n.parentNode) if (n.scrollTop) keep.push([n, n.scrollTop]);
-  keep.push([se, se.scrollTop]);
-  var cs = getComputedStyle(t), bd = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0), pd = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-  t.style.height = 'auto';
-  var h = t.scrollHeight + (cs.boxSizing === 'border-box' ? bd : -pd);
-  t.style.height = h + 'px';
-  keep.forEach(function (k) { if (k[0].scrollTop !== k[1]) k[0].scrollTop = k[1]; });
-}
-(function () {
-  function go() {
-    document.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') fitBox(e.target); });
-    document.addEventListener('focusin', function (e) { if (e.target.tagName === 'TEXTAREA') fitBox(e.target); });
-    new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (nd) { if (nd.nodeType === 1) (nd.tagName === 'TEXTAREA' ? [nd] : [].slice.call(nd.querySelectorAll('textarea'))).forEach(fitBox); }); }); }).observe(document.body, { childList: true, subtree: true });
-  }
-  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
-})();
-</script>
-<link rel="stylesheet" href="glass.css?v=7">
+<link rel="stylesheet" href="glass.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -333,6 +352,35 @@ function fitBox(t) {
   }
   function timeText(e) { return e.hol ? 'Public holiday' : e.bd ? 'Birthday' : e.ad ? 'All day' : e.st + (e.en ? ' – ' + e.en : ''); }
 
+  /* on a computer the calendar is an open book: month tabs on top, section tabs on the side */
+  var bookMq = window.matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)');
+  function book() { return bookMq.matches; }
+  function flat() { return view === 'month' || (book() && view === 'week'); }   // drawn as day boxes, not as a time grid
+  function bookHTML(inner) {
+    var h = '<div class="book"><div class="btabs">';
+    MN.forEach(function (n, i) { h += '<button data-mon="' + i + '" aria-pressed="' + (i === cur.getMonth()) + '">' + n.slice(0, 3) + '</button>'; });
+    h += '</div><div class="bside">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(function (x) { return '<button data-bv="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') +
+      (window.parent !== window && window.parent.__desk ? '<button data-goapp="diary">Journal</button><button data-goapp="notes">Notes</button>' : '') + '</div>';
+    return h + '<div class="spread' + (view === 'day' ? ' one' : '') + '">' + inner + '</div></div>';
+  }
+  function weekBookHTML() {
+    var a = weekStart(cur), pages = ['<div class="bhd"><i>Week of</i><b>' + MN[a.getMonth()] + ' ' + a.getDate() + '</b></div>', ''];
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(a, i), ds = ymd(d), list = eventsOn(ds);
+      pages[i < 3 ? 0 : 1] += '<div class="mc wd' + (ds === todayS ? ' today' : '') + '" data-d="' + ds + '"><div class="wdh"><span>' + WD[d.getDay()].slice(0, 3) + '</span><b>' + d.getDate() + '</b><button data-new="' + ds + '" aria-label="Add event">+</button></div>' +
+        list.map(function (e) { return '<button class="ln" data-ev="' + e.id + '" data-id="' + e.id + '" data-d="' + ds + '" style="border-left-color:' + esc(e.c || COLORS[0]) + '">' + (e.ad || !e.st ? '' : '<small>' + esc(e.st) + '</small>') + esc(e.t || '(No title)') + '</button>'; }).join('') + '</div>';
+    }
+    return '<div class="pg">' + pages[0] + '</div><div class="pg">' + pages[1] + '</div>';
+  }
+  function comingHTML() {   // the right-hand page of the month: what is still to come in it
+    var y = cur.getFullYear(), m = cur.getMonth(), n = new Date(y, m + 1, 0).getDate(), h = '<div class="bhd"><i>Coming up</i><b>' + MN[m] + '</b></div><div class="ag">', any = false;
+    for (var i = 1; i <= n; i++) {
+      var ds = ymd(new Date(y, m, i)); if (ds < todayS) continue;
+      eventsOn(ds).forEach(function (e) { if (isMulti(e) && e.d !== ds && i !== 1 && ds !== todayS) return; any = true; h += '<div class="upd">' + WD[new Date(y, m, i).getDay()].slice(0, 3) + ' ' + i + '</div>' + evCard(e, ds); });
+    }
+    return h + (any ? '' : '<p class="empty">Nothing else this month.</p>') + '</div>';
+  }
+
   /* header */
   function setTitle() {
     var t;
@@ -365,6 +413,7 @@ function fitBox(t) {
       h += '</button>';
     }
     h += '</div>';
+    if (book()) return '<div class="pg">' + h + '</div><div class="pg">' + comingHTML() + '</div>';
     var sd = parse(sel || todayS), list = eventsOn(ymd(sd));
     h += '<div class="agh">' + WD[sd.getDay()] + ', ' + sd.getDate() + ' ' + MN[sd.getMonth()] + '</div><div class="ag">';
     if (!list.length) h += '<p class="empty">Nothing planned.</p>';
@@ -479,13 +528,15 @@ function fitBox(t) {
 
   function render(keep) {   // keep: leave the scroll position alone; otherwise the page goes back to the top
     setTitle();
-    document.body.classList.toggle('tgv', view !== 'month');
-    main.innerHTML = view === 'month' ? monthHTML() : view === 'week' ? weekHTML() : dayHTML();
+    document.body.classList.toggle('tgv', !flat());
+    document.documentElement.classList.toggle('bk-on', book());
+    var html = view === 'month' ? monthHTML() : view === 'week' ? (book() ? weekBookHTML() : weekHTML()) : dayHTML();
+    main.innerHTML = book() ? bookHTML(html) : html;
     if (!keep) { window.scrollTo(0, 0); var t = tgEl(); if (t) t.scrollTop = 0; }
     lockMonth();
   }
   /* week and day: only the grid scrolls, inside its rounded card; month: no scrolling when it all fits */
-  function tgEl() { return view === 'month' ? null : main.querySelector('.tg'); }
+  function tgEl() { return flat() ? null : main.querySelector('.tg'); }
   function sY() { var t = tgEl(); return t ? t.scrollTop : window.scrollY; }
   function scrollV(d) { var t = tgEl(); if (t) t.scrollTop += d; else window.scrollBy(0, d); }
   function lockMonth() {
@@ -510,7 +561,7 @@ function fitBox(t) {
     edit = { e: JSON.parse(JSON.stringify(e)), occ: occ || e.d, isNew: !e.id, orig: JSON.parse(JSON.stringify(e)) };
     if (e.id && e.rp) edit.e.d = edit.occ;   // a repeating event is edited from the day you tapped
     // in the week and day views the form docks at the bottom and the event is a block you drag on the grid
-    edit.dock = view !== 'month' && (edit.isNew || !edit.e.rp) && !!edit.e.st && !edit.e.ad && !isMulti(edit.e);
+    edit.dock = !flat() && (edit.isNew || !edit.e.rp) && !!edit.e.st && !edit.e.ad && !isMulti(edit.e);
     if (edit.e.st && !edit.e.en) edit.e.en = hhmm(Math.min(1439, mins(edit.e.st) + 60));
     em.className = 'modal' + (edit.dock ? ' dock' : '');
     document.body.classList.toggle('editing', edit.dock);
@@ -743,6 +794,14 @@ function fitBox(t) {
   /* clicks on the page */
   main.addEventListener('click', function (ev) {
     if (Date.now() - noClick < 450) return;   // the click that ends a drag
+    var bm = ev.target.closest('[data-mon]');
+    if (bm) { if (edit) closeEditor(); cur = new Date(cur.getFullYear(), +bm.dataset.mon, 1); sel = null; render(); return; }
+    var bv = ev.target.closest('[data-bv]');
+    if (bv) { if (edit) closeEditor(); view = bv.dataset.bv; try { localStorage.setItem('daily-life-cal-view', view); } catch (x) {} render(); return; }
+    var ga = ev.target.closest('[data-goapp]');
+    if (ga) { window.parent.__desk.go(ga.dataset.goapp); return; }
+    var nw = ev.target.closest('[data-new]');
+    if (nw) { openEditor(newEvent(nw.dataset.new)); return; }
     var t = ev.target.closest('[data-id]');
     if (t) { var e = byId(t.dataset.id); if (e) { if (e.hol) { if (!edit) openPeek(e, t.dataset.d); } else if (edit) openEditor(e, t.dataset.d); else openPeek(e, t.dataset.d); } return; }
     var o = ev.target.closest('[data-open]');
@@ -849,10 +908,10 @@ function fitBox(t) {
      it moves by whole days and keeps its length and hours. Same gestures and same question for repeating events. */
   var ddrag = null;
   function dayAt(x, y) {   // the day under the pointer: a month cell, or a column of the week
-    var list = main.querySelectorAll(view === 'month' ? '.mc' : '.col');
+    var list = main.querySelectorAll(flat() ? '.mc' : '.col');
     for (var i = 0; i < list.length; i++) {
       var r = list[i].getBoundingClientRect();
-      if (x >= r.left && x <= r.right && (view !== 'month' || (y >= r.top && y <= r.bottom))) return list[i].dataset.d || list[i].dataset.col;
+      if (x >= r.left && x <= r.right && (!flat() || (y >= r.top && y <= r.bottom))) return list[i].dataset.d || list[i].dataset.col;
     }
     return '';
   }

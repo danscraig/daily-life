@@ -1,13 +1,13 @@
 /* Glass theme for every page of Daily Life: pearl-grey ground, frosted white surfaces with a bright rim, serif titles, round glass buttons, burgundy for the one thing to press.
    Loaded after each page's own styles, so it only has to change the colour tokens and a handful of shared shapes. */
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap');
 
 :root {
   --bg: #E3E2DF; --paper: #F5F4F2; --ink: #2A2A29; --mute: #84837E; --line: #D4D3CF;
   --accent: #6E2233; --accent-ink: #FFFFFF;
   --orchid: #D8D7D3; --violet: #D8D7D3; --violet-ink: #2A2A29; --mark: #D8D7D3;
   --shadow: rgba(40, 40, 38, .2); --glow1: transparent; --glow2: transparent;
-  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --serif: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --glass: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .5));
   --rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5);
   --drop: 0 14px 30px -20px rgba(40, 40, 38, .45);
@@ -149,3 +149,17 @@ html:not([data-plain]) .ibtn, html:not([data-plain]) .back, html:not([data-plain
   .tabbar, .tabs .in, .ntb { max-width: none; }
   .wrap:has(.tgrid) { max-width: none; }
 }
+
+/* planner look: warm white paper, thin blush outlines, burgundy pills, serif titles and a handwritten greeting */
+:root, html:not([data-plain]) {
+  --bg: #FBF8F7; --paper: #FFFFFF; --ink: #2E2124; --mute: #8D7A7E; --line: #EDE1E3;
+  --orchid: #F3E3E7; --violet: #F3E3E7; --mark: #F3E3E7; --shadow: rgba(110, 34, 51, .13);
+  --glass: linear-gradient(180deg, #FFFFFF, #FFFDFD);
+  --rim: inset 0 0 0 1px #EFE2E4;
+  --drop: 0 10px 24px -20px rgba(110, 34, 51, .4);
+}
+html:not([data-plain]) .sheet, html:not([data-plain]) .ned, html:not([data-plain]) .bksh { background: #FEFCFB; }
+h1, h2, .top h1, .bar .brand { letter-spacing: -.005em; }
+#home.ios .hello h1 { font-family: "Pinyon Script", "Snell Roundhand", cursive; font-size: 46px; line-height: 1.15; color: var(--ink); }
+#home.ios .hello h1 .nm2 { font-style: normal; color: var(--accent); }
+.ihw .t, #dk h3 { font-family: var(--serif); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink) !important; }
