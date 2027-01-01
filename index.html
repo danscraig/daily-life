@@ -576,7 +576,7 @@ function fitBox(t) {
 </script>
 <link rel="stylesheet" href="glass.css?v=8">
 <link rel="stylesheet" href="desk.css?v=6">
-<link rel="stylesheet" href="folders.css?v=1">
+<link rel="stylesheet" href="folders.css?v=2">
 <link rel="stylesheet" href="tex.css?v=2">
 <link rel="stylesheet" href="planner.css?v=2">
 </head>
@@ -642,6 +642,7 @@ function fitBox(t) {
   <nav class="igrid" aria-label="Apps">
     <button class="ic cal" data-open="calendar" aria-label="Calendar" style="animation-delay:160ms"><span class="sq"><span class="wd" id="ih_cw"></span><span class="dn" id="ih_cd"></span></span><span class="lb">Calendar</span></button>
     <button class="ic" data-open="todo" aria-label="To do" style="animation-delay:185ms"><span class="sq" style="background:linear-gradient(160deg,#93A9C4,#5B7799)"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5"/><path d="M12 7.5h8"/><path d="M4 16l2 2 3.5-3.5"/><path d="M12 16.5h8"/></svg></span><span class="lb">To do</span></button>
+    <button class="ic" data-open="expenses" aria-label="Despesas" style="animation-delay:198ms"><span class="sq" style="background:linear-gradient(160deg,#A8788A,#6E2233)"><svg viewBox="0 0 24 24"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10h9M4 14h8"/></svg></span><span class="lb">Despesas</span></button>
     <button class="ic" data-app="check" style="animation-delay:210ms"><span class="sq" style="background:linear-gradient(160deg,#A8A17E,#7A7352)"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="lb">Check-in</span></button>
     <button class="ic" data-app="diary" style="animation-delay:235ms"><span class="sq" style="background:linear-gradient(160deg,#C0A7A8,#8F7376)"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></span><span class="lb">Journal</span></button>
     <button class="ic" data-open="movies" style="animation-delay:260ms"><span class="sq" style="background:linear-gradient(160deg,#9FB1AF,#5F7E7C)"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12.5" rx="3"/><path d="M10 8.5v5l4.2-2.5z" fill="#fff"/><path d="M8 20.5h8"/></svg></span><span class="lb">Movies</span></button>
@@ -1811,7 +1812,7 @@ function fitBox(t) {
     if (closeTop(document)) return;
     var b = document.getElementById(!NE.hidden ? 'nback' : 'back'); if (b) b.click();
   }, { on: function () { return !homeEl.hidden ? false : !icur; }, any: function () { return homeEl.hidden && !icur && !(!jEl.hidden && view === 'day'); } });   // not on the Day tab, where sideways swipes change the day
-  var IAPPS = { calendar: 'calendar.html', movies: 'movies.html', skincare: 'skincare.html', meals: 'meals.html', todo: 'todo.html', outfits: 'outfits.html', resolutions: 'resolutions.html' };
+  var IAPPS = { calendar: 'calendar.html', movies: 'movies.html', skincare: 'skincare.html', meals: 'meals.html', todo: 'todo.html', outfits: 'outfits.html', resolutions: 'resolutions.html', expenses: '../expense-tracker/' };
   var IEASE = 'cubic-bezier(.32,.72,0,1)', iwin = document.getElementById('iwin'), ihbarEl = document.getElementById('ihbar'), frames = {}, icur = null, ibusy = false;
   var IWD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var VIVID = {'#8f7376': '#86688F', '#bc6f63': '#B5697F', '#5f7e7c': '#BE8458', '#a9703f': '#B79B52', '#7f8060': '#6C9378', '#7a7352': '#5F8D8F', '#c79b6d': '#6A82AE', '#5b5049': '#6F6B7C', '#a064b0': '#86688F', '#e0568a': '#B5697F', '#f0883e': '#BE8458', '#e5b422': '#B79B52', '#4fae6a': '#6C9378', '#2fa3a8': '#5F8D8F', '#4f7fe0': '#6A82AE', '#6b6488': '#6F6B7C'};   // same colour set as calendar.html
@@ -1881,6 +1882,8 @@ function fitBox(t) {
         }
         return false;
       } });   // Calendar swipes sideways itself: edges only there
+      var tb = fr.dataset.app === 'expenses' && d.querySelector('.topbar');   // the Expense Tracker has no way back of its own: add the "‹" from here
+      if (tb) { var bk = d.createElement('a'); bk.href = 'index.html'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Voltar ao Daily'); bk.style.cssText = 'flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;text-decoration:none;color:inherit;border:1px solid rgba(0,0,0,.12)'; tb.style.justifyContent = 'flex-start'; tb.insertBefore(bk, tb.firstChild); }
       d.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('a[href="index.html"]'); if (l) { e.preventDefault(); e.stopPropagation(); closeIApp(); } }, true);
     } catch (x) {}
   }
@@ -1901,7 +1904,7 @@ function fitBox(t) {
   }
   (function () {   // warm up: one app at a time, a little after the home screen has appeared
     if (navigator.connection && navigator.connection.saveData) return;
-    Object.keys(IAPPS).forEach(function (id, i) { setTimeout(function () { if (!icur) ensureFrame(id); }, 2200 + i * 1200); });
+    Object.keys(IAPPS).filter(function (id) { return id !== 'expenses'; }).forEach(function (id, i) { setTimeout(function () { if (!icur) ensureFrame(id); }, 2200 + i * 1200); });
   })();
   function openIApp(id, from) {
     if (ibusy || icur || !IAPPS[id]) return;
