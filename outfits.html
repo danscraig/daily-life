@@ -168,7 +168,8 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
 
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=16"></script>
+<script src="ofsync.js?v=1"></script>
+<script type="module" src="sync.js?v=17"></script>
 <script>
 (function () {
   'use strict';
@@ -178,7 +179,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
        days:   { 'tripId|YYYY-MM-DD': [pieceId, ...] }          the outfit of each day
        pk:     { tripId: [pieceId, ...] }                       pieces already packed
      The photos live in IndexedDB 'daily-outfits': store p = the picture shown (cut out or not), store o = the original.
-     Everything stays on this device (photos are too big for the cloud sync). */
+     ofsync.js adds r, del and m, and sends everything to the other devices (the photos one by one). */
   var LS = 'outfits-v1', WXK = 'outfits-wx-v1';
   var CATS = [['top', 'Top'], ['dress', 'Vestido'], ['bottom', 'Calças e saias'], ['coat', 'Casaco'], ['shoes', 'Sapatos'], ['hat', 'Chapéu'], ['bag', 'Mala'], ['acc', 'Acessório']];
   var CN = {}; CATS.forEach(function (c) { CN[c[0]] = c[1]; });
@@ -187,7 +188,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
   var DSC = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   var DSL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
-  var data = load(), wx = loadWx(), urls = {}, rurls = {}, G = null, askR = false;
+  var data = load(), snap = copy(data), wx = loadWx(), urls = {}, rurls = {}, G = null, askR = false;
   var S = { tab: 'trips', trip: '', vtab: 'days', day: '', pf: 'all', rv: '', err: '' };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -195,10 +196,15 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
   function pad(n) { return String(n).padStart(2, '0'); }
   function load() {
     var d = null; try { d = JSON.parse(localStorage.getItem(LS)); } catch (e) {}
-    d = d && typeof d === 'object' ? d : {};
-    return { trips: Array.isArray(d.trips) ? d.trips : [], pieces: Array.isArray(d.pieces) ? d.pieces : [], days: d.days && typeof d.days === 'object' ? d.days : {}, pk: d.pk && typeof d.pk === 'object' ? d.pk : {}, cx: d.cx && typeof d.cx === 'object' ? d.cx : {} };
+    return DLOutfits.norm(d);
   }
-  function save() { try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) {} }
+  function copy(d) { return JSON.parse(JSON.stringify(d)); }
+  function reload() { data = load(); snap = copy(data); }
+  /* what changed here is stamped and joined with what is stored, which the sync may have updated meanwhile */
+  function save() {
+    data = DLOutfits.union(DLOutfits.stamp(data, snap), load()); snap = copy(data);
+    try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) {}
+  }
   function loadWx() { try { var w = JSON.parse(localStorage.getItem(WXK)); return w && typeof w === 'object' ? w : {}; } catch (e) { return {}; } }
   function saveWx() { try { localStorage.setItem(WXK, JSON.stringify(wx)); } catch (e) {} }
 
@@ -684,6 +690,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
       return Promise.all(jobs).then(function () {
         if (isNew) { p = { id: id, k: ps.k, u: Date.now() }; data.pieces.push(p); }
         p.k = ps.k; if (ps.l && LEN[ps.k]) p.l = ps.l; else delete p.l; if (n) p.n = n; else delete p.n; p.cut = !!ps.outCut || (!ps.out && !!p.cut); p.u = Date.now();
+        if (ps.out) { p.ph = p.u; DLOutfits.changed(id, p.ph); }
         save();
         var again = ps.fromPick; PS = null; $('m').hidden = true; $('sh').innerHTML = ''; SM = null; render();
         if (again) { if (S.trip) { toggleLater(id); } }
@@ -703,6 +710,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     if (data.cx) Object.keys(data.cx).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete data.cx[k]; });
     data.trips = data.trips.filter(function (t) { return t.id !== id; });
     Object.keys(data.days).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete data.days[k]; });
+    Object.keys(data.r).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete data.r[k]; });
     delete data.pk[id]; delete wx[id]; save(); saveWx();
   }
 
@@ -732,7 +740,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
       else if (act === 'gpt') gptSheet();
       else if (act === 'delreal') {
         if (!askR) { askR = true; x.textContent = 'Remover?'; setTimeout(function () { askR = false; if (x.isConnected) x.textContent = 'Remover imagem'; }, 4000); return; }
-        askR = false; var rk2 = S.trip + '|' + S.day; if (rurls[rk2]) { URL.revokeObjectURL(rurls[rk2]); delete rurls[rk2]; } idb('r', 'readwrite', function (st) { return st.delete(rk2); }).catch(function () {}); S.rv = ''; render();
+        askR = false; var rk2 = S.trip + '|' + S.day; if (rurls[rk2]) { URL.revokeObjectURL(rurls[rk2]); delete rurls[rk2]; } idb('r', 'readwrite', function (st) { return st.delete(rk2); }).catch(function () {}); delete data.r[rk2]; save(); S.rv = ''; render();
       }
       else if (act === 'copyprev') { var tt = tripById(S.trip), ids = prevIds(tt, S.day); if (ids.length) { data.days[tt.id + '|' + S.day] = ids.slice(); save(); render(); } }
     }
@@ -804,7 +812,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     var f = e.target.files && e.target.files[0]; if (!f) return;
     var key = S.trip + '|' + S.day;
     fileToCanvas(f, 1400).then(function (c) { return toBlob(c, 'image/jpeg', .88); }).then(function (b) {
-      return putBlob('r', key, b).then(function () { if (rurls[key]) URL.revokeObjectURL(rurls[key]); rurls[key] = URL.createObjectURL(b); S.rv = 'real'; render(); });
+      return putBlob('r', key, b).then(function () { if (rurls[key]) URL.revokeObjectURL(rurls[key]); rurls[key] = URL.createObjectURL(b); S.rv = 'real'; data.r[key] = Date.now(); DLOutfits.changed('r_' + key.replace('|', '_'), data.r[key]); save(); render(); });
     }).catch(function () { S.err = 'Não consegui guardar esta imagem.'; render(); });
     e.target.value = '';
   });
@@ -854,7 +862,9 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     e.target.value = '';
   });
   $('m').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'td') { e.preventDefault(); geoSearch(); } });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && $('m').hidden) { var y = window.scrollY; data = load(); render(); window.scrollTo(0, y); } });
+  function refresh() { if (!$('m').hidden) return; var y = window.scrollY; reload(); render(); window.scrollTo(0, y); loadImgs().then(function () { if ($('m').hidden) render(); }); if (S.trip) loadReal(tripById(S.trip)); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  window.addEventListener('daily-photos', refresh);
   /* the browser Back button (see index.html): close the sheet, or go from a trip back to the trips */
   window.__dlBack = function () {
     if (!$('m').hidden) { if (PS && PS.fromPick) { var t0 = PS; PS = null; $('m').hidden = true; $('sh').innerHTML = ''; SM = null; render(); pickSheet(); return true; } closeM(); return true; }

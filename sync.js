@@ -3,7 +3,8 @@
    Shared by index.html (shows the sign-in box) and movies.html (just syncs when signed in). */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import './ofsync.js?v=1';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // local test copies must never touch the real cloud data
 if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) throw new Error('Cloud sync is off on localhost');
@@ -19,9 +20,9 @@ var app = initializeApp({
 var auth = getAuth(app), db = getFirestore(app);
 
 var LS = 'year-after-year-v1', LSA = 'year-after-year-acts-v1', LSN = 'year-after-year-notes-v1', MKEY = 'movies-and-series-v1';
-var EKEY = 'daily-life-events-v1', SKEY = 'skincare-v1', MLKEY = 'meals-v1', TDKEY = 'todo-v1', RSKEY = 'resolutions-v1';
+var EKEY = 'daily-life-events-v1', SKEY = 'skincare-v1', MLKEY = 'meals-v1', TDKEY = 'todo-v1', RSKEY = 'resolutions-v1', OFKEY = 'outfits-v1';
 var LBL = 'daily-life-cal-labels', LBU = 'daily-life-cal-labels-u';   // calendar colour names (array of 8) + time of the last edit
-var WATCH = [LS, LSA, LSN, MKEY, EKEY, SKEY, MLKEY, TDKEY, RSKEY, LBL], META = 'daily-life-sync-meta';
+var WATCH = [LS, LSA, LSN, MKEY, EKEY, SKEY, MLKEY, TDKEY, RSKEY, LBL, OFKEY], META = 'daily-life-sync-meta';
 /* the diary is kept as one object per month, named YYYY-MM. Anything else in there is junk (it breaks the Journal) and is dropped on every device and in the cloud. */
 var MONTH = /^\d{4}-\d{2}$/;
 function cleanStore(s) { var o = {}; if (s && typeof s === 'object') Object.keys(s).forEach(function (k) { if (MONTH.test(k)) o[k] = s[k]; }); return o; }
@@ -82,10 +83,13 @@ function unionTd(a, b) { a = normTd(a); b = normTd(b); return { lists: unionList
 function normRs(o) { return { items: (o && Array.isArray(o.items)) ? o.items : [] }; }
 function unionRs(a, b) { return { items: unionList(normRs(a).items, normRs(b).items, true) }; }
 
+function ofText(o) { return JSON.stringify(DLOutfits.union(o, null)); }
+function ofEmpty(o) { return !o.trips.length && !o.pieces.length && !Object.keys(o.del).length; }
+
 /* local data as one object */
 function readLocal() {
   var mv = lsGet(MKEY, null), ev = lsGet(EKEY, null);
-  return { store: cleanStore(lsGet(LS, {})), acts: lsGet(LSA, []), notes: lsGet(LSN, []), movies: (mv && Array.isArray(mv.items)) ? mv.items : [], events: (ev && Array.isArray(ev.items)) ? ev.items : [], skincare: normSk(lsGet(SKEY, null)), meals: normMl(lsGet(MLKEY, null)), todo: normTd(lsGet(TDKEY, null)), res: normRs(lsGet(RSKEY, null)), labels: normLb({ a: lsGet(LBL, null), u: +localStorage.getItem(LBU) || 0 }) };
+  return { store: cleanStore(lsGet(LS, {})), acts: lsGet(LSA, []), notes: lsGet(LSN, []), movies: (mv && Array.isArray(mv.items)) ? mv.items : [], events: (ev && Array.isArray(ev.items)) ? ev.items : [], skincare: normSk(lsGet(SKEY, null)), meals: normMl(lsGet(MLKEY, null)), todo: normTd(lsGet(TDKEY, null)), res: normRs(lsGet(RSKEY, null)), outfits: DLOutfits.norm(lsGet(OFKEY, null)), labels: normLb({ a: lsGet(LBL, null), u: +localStorage.getItem(LBU) || 0 }) };
 }
 /* calendar colour names: { a: [8 names] | null, u: time }; the newer edit wins */
 function normLb(o) { return (o && Array.isArray(o.a)) ? { a: o.a.map(function (x) { return String(x == null ? '' : x).slice(0, 30); }), u: +o.u || 0 } : { a: null, u: 0 }; }
@@ -102,7 +106,8 @@ function fromCloud(c, local) {
   var cl = c.labels === undefined ? null : normLb(p(c.labels, null));
   if (cs && local.skincare) ['rts', 'hist', 'cur'].forEach(function (f) { if (!cs[f] && local.skincare[f]) cs[f] = local.skincare[f]; });
   // an empty cloud skincare never wipes what this device has: it goes up instead (see sync)
-  return { res: (!cr || (!cr.items.length && local.res.items.length)) ? local.res : cr, labels: (cl && cl.a) ? cl : local.labels, store: cleanStore(p(c.store, {})), acts: p(c.acts, []), notes: p(c.notes, []), movies: p(c.movies, []), events: c.events === undefined ? local.events : p(c.events, []), skincare: (!cs || (skEmpty(cs) && !skEmpty(local.skincare))) ? local.skincare : cs, meals: (!cm || (mlEmpty(cm) && !mlEmpty(local.meals))) ? local.meals : cm, todo: (!ct || (tdEmpty(ct) && !tdEmpty(local.todo))) ? local.todo : ct };
+  var of = local.outfits; if (c.outfits !== undefined) of = DLOutfits.union(local.outfits, p(c.outfits, null));   // joined, never replaced: deletions are recorded in the data itself
+  return { outfits: of, res: (!cr || (!cr.items.length && local.res.items.length)) ? local.res : cr, labels: (cl && cl.a) ? cl : local.labels, store: cleanStore(p(c.store, {})), acts: p(c.acts, []), notes: p(c.notes, []), movies: p(c.movies, []), events: c.events === undefined ? local.events : p(c.events, []), skincare: (!cs || (skEmpty(cs) && !skEmpty(local.skincare))) ? local.skincare : cs, meals: (!cm || (mlEmpty(cm) && !mlEmpty(local.meals))) ? local.meals : cm, todo: (!ct || (tdEmpty(ct) && !tdEmpty(local.todo))) ? local.todo : ct };
 }
 /* write to localStorage without triggering a push; returns true when something changed */
 function applyLocal(d) {
@@ -124,6 +129,8 @@ function applyLocal(d) {
     if (!tdEmpty(td) || localStorage.getItem(TDKEY) !== null) put(TDKEY, td);
     var rs = normRs(d.res);
     if (rs.items.length || localStorage.getItem(RSKEY) !== null) put(RSKEY, rs);
+    var of = DLOutfits.norm(d.outfits);
+    if (!ofEmpty(of) || localStorage.getItem(OFKEY) !== null) { if (ofText(of) !== ofText(lsGet(OFKEY, null))) put(OFKEY, of); }
     var lb = normLb(d.labels);
     if (lb.a) { put(LBL, lb.a); if (String(lb.u) !== localStorage.getItem(LBU)) rawSet.call(localStorage, LBU, String(lb.u)); }
   } finally { applying = false; }
@@ -153,7 +160,7 @@ function union(a, b) {
     ['t', 'm', 'a', 'l'].forEach(function (f) { Object.keys(y[f]).forEach(function (d) { if (!(d in x[f])) x[f][d] = y[f][d]; }); });
     store[k] = x;
   });
-  return { store: store, acts: unionList(a.acts, b.acts, true), notes: unionList(a.notes, b.notes, true), movies: unionList(a.movies, b.movies, true), events: unionList(a.events, b.events, true), skincare: unionSk(a.skincare, b.skincare), meals: unionMl(a.meals, b.meals), todo: unionTd(a.todo, b.todo), res: unionRs(a.res, b.res), labels: unionLb(a.labels, b.labels) };
+  return { store: store, acts: unionList(a.acts, b.acts, true), notes: unionList(a.notes, b.notes, true), movies: unionList(a.movies, b.movies, true), events: unionList(a.events, b.events, true), skincare: unionSk(a.skincare, b.skincare), meals: unionMl(a.meals, b.meals), todo: unionTd(a.todo, b.todo), res: unionRs(a.res, b.res), outfits: DLOutfits.union(a.outfits, b.outfits), labels: unionLb(a.labels, b.labels) };
 }
 function unionSk(a, b) {   // steps and products by id (the newer edit wins); a day's ticks are joined
   a = normSk(a); b = normSk(b);
@@ -181,8 +188,8 @@ function unionSk(a, b) {   // steps and products by id (the newer edit wins); a 
 function ref() { return doc(db, 'users', user.uid); }
 async function push(d) {
   var r0 = rev, at = Date.now();
-  var body = { updated: at, store: JSON.stringify(d.store), acts: JSON.stringify(d.acts), notes: JSON.stringify(d.notes), movies: JSON.stringify(d.movies), events: JSON.stringify(d.events), skincare: JSON.stringify(normSk(d.skincare)), meals: JSON.stringify(normMl(d.meals)), todo: JSON.stringify(normTd(d.todo)), res: JSON.stringify(normRs(d.res)), labels: JSON.stringify(normLb(d.labels)) };
-  if (body.store.length + body.acts.length + body.notes.length + body.movies.length + body.events.length + body.skincare.length + body.meals.length + body.todo.length + body.res.length > 900000) throw new Error('too big');
+  var body = { updated: at, store: JSON.stringify(d.store), acts: JSON.stringify(d.acts), notes: JSON.stringify(d.notes), movies: JSON.stringify(d.movies), events: JSON.stringify(d.events), skincare: JSON.stringify(normSk(d.skincare)), meals: JSON.stringify(normMl(d.meals)), todo: JSON.stringify(normTd(d.todo)), res: JSON.stringify(normRs(d.res)), outfits: JSON.stringify(DLOutfits.norm(d.outfits)), labels: JSON.stringify(normLb(d.labels)) };
+  if (body.store.length + body.acts.length + body.notes.length + body.movies.length + body.events.length + body.skincare.length + body.meals.length + body.todo.length + body.res.length + body.outfits.length > 900000) throw new Error('too big');
   await setDoc(ref(), body, { merge: true });   // merge: a page that does not know a newer field yet never wipes it
   setMeta({ uid: user.uid, at: at, dirty: rev !== r0 });
 }
@@ -211,7 +218,13 @@ async function sync(reloadOk) {
   var junkLocal = Object.keys(lsGet(LS, {}) || {}).some(function (k) { return !MONTH.test(k); }), junkCloud = false;   // invalid months: clean this device and the cloud
   try { junkCloud = !!cloud && Object.keys(JSON.parse(cloud.store) || {}).some(function (k) { return !MONTH.test(k); }); } catch (e) {}
   if (junkLocal || junkCloud) changed = applyLocal(merged) || changed;
-  var needPush = !cloud || meta.uid !== user.uid || meta.dirty || skUp || mlUp || tdUp || rsUp || lbUp || junkLocal || junkCloud;
+  var cloudOf = null; try { cloudOf = cloud && cloud.outfits !== undefined ? JSON.parse(cloud.outfits) : null; } catch (e) {}
+  var ofUp = false;
+  if (cloud) {   // outfits are joined on every sync, so nothing written on either device is lost
+    merged.outfits = DLOutfits.union(merged.outfits, cloudOf);
+    if (!ofEmpty(merged.outfits)) { if (ofText(merged.outfits) !== ofText(local.outfits)) changed = applyLocal(merged) || changed; ofUp = !cloudOf || ofText(cloudOf) !== ofText(merged.outfits); }
+  }
+  var needPush = !cloud || meta.uid !== user.uid || meta.dirty || skUp || mlUp || tdUp || rsUp || lbUp || ofUp || junkLocal || junkCloud;
   if (needPush) await push(merged);
   if (changed && reloadOk && !sessionStorage.getItem('daily-life-synced')) { try { sessionStorage.setItem('daily-life-synced', '1'); } catch (e) {} location.reload(); }
 }
@@ -219,10 +232,22 @@ function run(reloadOk) {
   busy = busy.then(async function () {
     if (!user) return;
     say('Syncing…'); status('busy', 'Syncing…');
-    try { await sync(reloadOk); var ok = 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say(ok); status('ok', ok); }
+    try { await sync(reloadOk); var ok = 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say(ok); status('ok', ok); syncPhotos(); }
     catch (e) { var bad = navigator.onLine ? (e && e.message === 'too big' ? 'Too much data to sync' : 'Sync failed. Will try again') : 'Offline. Will sync when back online'; say(bad, true); status(navigator.onLine ? 'err' : 'off', bad); }
   });
   return busy;
+}
+/* outfit photos travel one per document, users/<uid>/fotos/<name>; only from the home page and the Outfits page */
+var photoBusy = false;
+async function syncPhotos() {
+  if (!user || photoBusy || !(document.getElementById('syncbox') || /outfits\.html$/.test(location.pathname))) return;
+  photoBusy = true;
+  var at = function (n) { return doc(db, 'users', user.uid, 'fotos', n); };
+  try {
+    var r = await DLOutfits.photos({ get: async function (n) { var s = await getDoc(at(n)); return s.exists() ? s.data() : null; }, put: function (n, d) { return setDoc(at(n), d); }, del: function (n) { return deleteDoc(at(n)); } });
+    if (r.failed) { var t = r.failed.code === 'permission-denied' ? 'Outfit photos: not allowed yet (Firebase rule missing)' : 'Some outfit photos not synced. Will try again'; say(t, true); status('err', t); }
+    if (r.got) window.dispatchEvent(new CustomEvent('daily-photos'));
+  } catch (e) {} finally { photoBusy = false; }
 }
 function schedule() { clearTimeout(timer); timer = setTimeout(function () { run(false); }, 2000); }
 

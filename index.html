@@ -531,6 +531,20 @@ html[data-ac="check"] { --accent: #7A7352; }
 html[data-ac="diary"] { --accent: #8F7376; }
 html[data-ac="notes"] { --accent: #5B5049; }
 .arow.off .aedit, .arow.off .meta { opacity: .45; }
+
+/* Notes list as a board with papers pinned to it */
+#nlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 14px; align-items: start; align-content: start; min-height: 55vh; padding: 24px 14px 28px; margin-bottom: 90px; border: 8px solid #8A5A44; border-radius: 16px; background: #C9A07A radial-gradient(rgba(92, 52, 30, .22) 1px, transparent 1.6px) 0 0 / 9px 9px; box-shadow: inset 0 2px 10px rgba(60, 30, 15, .35); }
+#nlist .empty { grid-column: 1 / -1; color: #3E2417; }
+button.ncard.paper { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-height: 130px; padding: 22px 12px 12px; border: 0; border-radius: 2px; background: #FFFDF4; box-shadow: 0 10px 14px -8px rgba(50, 25, 10, .6); rotate: -1.6deg; -webkit-backdrop-filter: none; backdrop-filter: none; }
+button.ncard.paper:nth-child(2n) { rotate: 1.4deg; background: #FDF0F2; }
+button.ncard.paper:nth-child(3n) { rotate: -.6deg; background: #FFF6CF; }
+button.ncard.paper.npage { background: #EAD9BC; }
+button.ncard.paper::before { content: ''; position: absolute; top: 6px; left: 50%; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #D9788A, #6E2233 70%); box-shadow: 0 3px 3px rgba(40, 15, 10, .45); }
+button.ncard.paper::after { content: none; }
+button.ncard.paper b { font-size: 15px; line-height: 1.3; }
+button.ncard.paper span { white-space: pre-line; -webkit-line-clamp: 6; font-size: 13px; }
+button.ncard.paper i { margin: auto 0 0; }
+button.ncard.paper.drop { outline: 3px solid #6E2233; background: #F3DDE1; }
 </style>
 <script>
 /* text boxes grow with what is typed. The page position is kept while the box is measured, so nothing jumps up and down. */
@@ -827,11 +841,12 @@ function fitBox(t) {
   }
   function dayHTML() {
     var m = sel.m, d = sel.d, isToday = m === TM && d === TD;
-    var j = app === 'diary', fy = sel.y;   // fy: the year of the day on screen; in the Journal it is the only one that can be written
+    var j = app === 'diary', fy = sel.y;   // fy: the year of the day on screen, the only one that can be written
     isToday = isToday && fy === TY;
     var wd = validDate(fy, m, d) ? WD[new Date(fy, m - 1, d).getDay()] : 'Leap day';
     var ys = dayYears(), canWrite = validDate(fy, m, d) && !isFuture(fy, m, d);
-    ys = (canWrite ? [fy] : []).concat(ys.filter(function (y) { return y !== fy && (!j || g(y, m, d)); }));
+    ys = (canWrite ? [fy] : []).concat(ys.filter(function (y) { return y !== fy && (!j || y === fy - 1 || g(y, m, d)); }));
+    if (j && ys.indexOf(fy - 1) < 0 && validDate(fy - 1, m, d)) ys.splice(canWrite ? 1 : 0, 0, fy - 1);   // last year is always there, even if empty
     var h = swHTML() + '<div class="nav"><button class="step" data-act="prev" aria-label="Previous day">‹</button>' +
       '<button class="center" data-act="cal" aria-label="Open calendar"><span class="dayname">' + d + ' ' + MN[m - 1] + (fy === TY ? '' : ' ' + fy) + '</span>' +
       '<span class="daysub">' + wd + (isToday ? '<span class="today-pill">Today</span>' : '') + '</span></button>' +
@@ -841,7 +856,7 @@ function fitBox(t) {
     ys.forEach(function (y) {
       var ago = TY - y, label = y === TY ? (isToday ? 'Today' : 'This year') : ago === 1 ? '1 year ago' : ago + ' years ago';
       var ph = '';
-      var mv = gm(y, m, d), da = ga(y, m, d), dis = loaded ? '' : ' disabled';
+      var mv = gm(y, m, d), da = ga(y, m, d), ro = y !== fy, dis = loaded && !ro ? '' : ' disabled';
       var mh = '<div class="mood" role="group" aria-label="Mood for ' + y + '">' + MOODS.map(function (x, i) {
         return '<button data-mood="' + (i + 1) + '" data-y="' + y + '" aria-pressed="' + (mv === i + 1) + '" aria-label="' + x[1] + '"' + dis + '>' + x[0] + '</button>';
       }).join('') + (mv ? '<span class="lbl">' + MOODS[mv - 1][1] + '</span>' : '') + '</div>';
@@ -852,7 +867,10 @@ function fitBox(t) {
         '</span><span class="wk">' + WD[new Date(y, m - 1, d).getDay()].slice(0, 3) + '</span></div>';
       var ta = '<span class="lone">Something to remember' + BULB + '</span><textarea data-y="' + y + '" rows="1" aria-label="Entry for ' + d + ' ' + MN[m - 1] + ' ' + y + '" placeholder="' + (loaded ? esc(ph) : 'Opening your diary…') + '"' + (loaded ? '' : ' disabled') + '>' + esc(g(y, m, d)) + '</textarea>';
       var lr = '<div class="learn"><span class="ll">Something I learned' + BULB + '</span><textarea data-y="' + y + '" data-f="l" rows="1" aria-label="Something learned on ' + d + ' ' + MN[m - 1] + ' ' + y + '" placeholder="' + '' + '"' + (loaded ? '' : ' disabled') + '>' + esc(gl(y, m, d)) + '</textarea></div>';
-      if (j && y !== fy) ta = '<p class="past">' + esc(g(y, m, d)) + '</p>';   // another year: to read only
+      if (ro) {   // another year: to read only
+        ta = '<p class="past">' + (esc(g(y, m, d)) || '—') + '</p>';
+        lr = gl(y, m, d) ? '<div class="learn"><span class="ll">Something I learned</span><p class="past">' + esc(gl(y, m, d)) + '</p></div>' : '';
+      }
       h += '<section class="row' + (y === fy ? ' now' : '') + (app === 'check' ? ' check' : '') + '">' + head + (j ? ta : mh + ch + lr) + '</section>';
     });
     h += '</div>';
@@ -1154,11 +1172,11 @@ function fitBox(t) {
     if (!items.length && !pgs.length) return '<p class="empty">' + (q ? 'No notes match.' : ngp ? 'This page is empty. Tap + to add a note or a page.' : 'No notes yet. Tap + to add one.') + '</p>';
     return pgs.map(function (p) {
       var c = notes.filter(function (x) { return !x.del && (x.g || '') === p.id; }).length;
-      return '<button class="ncard npage" data-n="pg" data-id="' + p.id + '"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>' + esc(p.t || 'Untitled page') + (p.pin ? PIN : '') + '</b><i>' + c + (c === 1 ? ' item' : ' items') + '</i></button>';
+      return '<button class="ncard paper npage" data-n="pg" data-id="' + p.id + '"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>' + esc(p.t || 'Untitled page') + (p.pin ? PIN : '') + '</b><i>' + c + (c === 1 ? ' item' : ' items') + '</i></button>';
     }).join('') + items.map(function (n) {
       var dt = new Date(n.u);
       var fl = firstLine(n.b);
-      return '<button class="ncard" data-n="open" data-id="' + n.id + '"><b>' + esc(n.t || 'Untitled') + (n.pin ? PIN : '') + '</b>' + (fl ? '<span>' + esc(fl) + '</span>' : '') + '<i>' + dt.getDate() + ' ' + MN[dt.getMonth()].slice(0, 3) + ' ' + dt.getFullYear() + '</i></button>';
+      return '<button class="ncard paper" data-n="open" data-id="' + n.id + '"><b>' + esc(n.t || 'Untitled') + (n.pin ? PIN : '') + '</b>' + (fl ? '<span>' + esc((n.b || '').split('\n').filter(function (l) { return l.trim(); }).slice(0, 8).join('\n')) + '</span>' : '') + '<i>' + dt.getDate() + ' ' + MN[dt.getMonth()].slice(0, 3) + ' ' + dt.getFullYear() + '</i></button>';
     }).join('');
   }
   /* rich pages: n.pg = [html, ...]; n.b = plain text of every page (search + preview) */
@@ -2086,7 +2104,7 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=16"></script>
+<script type="module" src="sync.js?v=17"></script>
 
 <script src="desk.js?v=6"></script>
 <script src="wrap.js?v=1" data-fields="#an,input[data-aid][data-f=n]"></script>
