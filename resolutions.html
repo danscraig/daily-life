@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();});});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script>
+<meta name="theme-color" content="#E3E2DF">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Resoluções</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #EEF1F5; --paper: #FCFDFE; --ink: #2F3640; --mute: #727C89; --line: #DDE2E9; --accent: #5B7799; --accent-ink: #FFFFFF;
+  --s0: #A9A8A4; --s1: #B79B52; --s2: #6C9378;
+  --shadow: rgba(47, 54, 64, .14); --bad: #C0392B; --font: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; overscroll-behavior-y: none; }
+html, body, button, a, input, select, label, textarea { touch-action: manipulation; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; transition: transform 140ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
+button:active { transform: scale(.97); }
+[hidden] { display: none !important; }
+.wrap { max-width: 640px; margin: 0 auto; }
+.top { position: sticky; top: 0; z-index: 15; background: var(--bg); margin: 0 -16px; display: flex; align-items: center; gap: 12px; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 10px; }
+.top h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.02em; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ibtn { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center; font-size: 22px; color: var(--ink); text-decoration: none; line-height: 1; }
+input[type="text"], select { width: 100%; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 16px var(--font); }
+input::placeholder { color: var(--mute); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { padding: 12px 18px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 500; font-size: 14px; }
+.btn.ghost { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.btn.bad { background: var(--bad); }
+.btn.full { width: 100%; padding: 14px; font-size: 15px; }
+.addrow { display: flex; gap: 8px; margin-bottom: 14px; }
+.addrow .btn { flex: none; width: 48px; padding: 0; font-size: 22px; line-height: 1; }
+.empty { text-align: center; color: var(--mute); padding: 34px 10px; }
+
+/* resolutions */
+.top select { flex: none; width: auto; padding: 8px 12px; border-radius: 999px; font-size: 14px; }
+.sum { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 4px 0; color: var(--mute); font-size: 13px; }
+.bar { height: 7px; border-radius: 4px; overflow: hidden; background: var(--line); margin: 8px 0 0; }
+.bar i { display: block; height: 100%; background: var(--s2); transition: width 220ms var(--ease-out); }
+.total { margin-bottom: 16px; }
+.res { display: flex; align-items: center; gap: 10px; background: var(--paper); border-radius: 20px; padding: 12px 12px 12px 16px; margin-bottom: 10px; box-shadow: 0 10px 26px -18px var(--shadow); }
+.res .tx { flex: 1; min-width: 0; text-align: left; }
+.res b { display: block; font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+.res small { display: block; color: var(--mute); font-size: 13px; }
+.res .do { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--s0); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+.res .do svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.res.done .do { border-color: var(--s2); background: var(--s2); }
+.res.done .do svg { opacity: 1; }
+.res.done .do span, .res:not(.done) .do svg { display: none; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+input[type="number"] { width: 100%; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 16px var(--font); }
+
+/* sheets */
+.modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-start; justify-content: center; background: color-mix(in srgb, var(--ink) 45%, transparent); padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 16px; }
+.modal:not([hidden]) { animation: fadein 160ms var(--ease-out); }
+.modal:not([hidden]) .sheet { animation: sheetin 220ms var(--ease-out); }
+.sheet { width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; background: var(--bg); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.sheet h2 { margin: 0; font-size: 20px; }
+.sheet label { font-size: 13px; color: var(--mute); display: block; margin: 0 0 4px 4px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg.two { grid-template-columns: 1fr 1fr; margin: 0 0 12px; }
+.seg.two button[aria-pressed="true"] { background: var(--ink); }
+.seg button { padding: 11px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); font-size: 14px; color: var(--mute); }
+.seg button[aria-pressed="true"] { color: #fff; border-color: transparent; background: var(--c); }
+.acts { display: flex; gap: 8px; }
+.acts .btn { flex: 1; }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes sheetin { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="glass.css?v=5">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="ibtn" href="index.html" aria-label="Voltar ao Daily">‹</a>
+    <h1>Resoluções</h1>
+    <select id="year" aria-label="Ano"></select>
+  </header>
+  <main id="main"></main>
+</div>
+<div class="modal" id="m" hidden><div class="sheet" id="sh"></div></div>
+
+<script src="kb.js?v=3"></script>
+<script src="backup.js?v=2"></script>
+<script type="module" src="sync.js?v=16"></script>
+<script>
+(function () {
+  'use strict';
+  var LS = 'resolutions-v1';
+  /* { items: [{id, y (year), t (title), g (goal number, 0 = just done / not done), un (unit), v (how far), c, u, del?}] }
+     Nothing is really deleted (del), and every edit carries u so the cloud can merge two devices. */
+  var data = load(), year = new Date().getFullYear(), askDel = 0;
+  var CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load() {
+    var d = null; try { d = JSON.parse(localStorage.getItem(LS)); } catch (e) {}
+    return { items: d && Array.isArray(d.items) ? d.items : [] };
+  }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) {} }
+  function byId(id) { return data.items.filter(function (x) { return x.id === id && !x.del; })[0]; }
+  function done(r) { return (r.v || 0) >= (r.g || 1); }
+  function part(r) { return Math.min(1, (r.v || 0) / (r.g || 1)); }
+  function render() {
+    var years = [year, new Date().getFullYear(), new Date().getFullYear() + 1].concat(data.items.filter(function (x) { return !x.del; }).map(function (x) { return x.y; }));
+    years = years.filter(function (y, i) { return years.indexOf(y) === i; }).sort();
+    $('year').innerHTML = years.map(function (y) { return '<option' + (y === year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+    var list = data.items.filter(function (x) { return !x.del && x.y === year; }).sort(function (a, b) { return done(a) - done(b) || (a.c || 0) - (b.c || 0); });
+    var h = '';
+    if (list.length) {
+      var p = Math.round(list.reduce(function (s, r) { return s + part(r); }, 0) / list.length * 100);
+      h += '<div class="total"><div class="sum"><span>' + list.filter(done).length + ' de ' + list.length + ' cumpridas</span><span>' + p + '%</span></div><div class="bar"><i style="width:' + p + '%"></i></div></div>';
+    }
+    h += list.map(function (r) {
+      return '<div class="res' + (done(r) ? ' done' : '') + '" data-id="' + r.id + '"><button class="tx" data-act="edit"><b>' + esc(r.t) + '</b>' +
+        (r.g ? '<small>' + (r.v || 0) + ' de ' + r.g + (r.un ? ' ' + esc(r.un) : '') + '</small><div class="bar"><i style="width:' + (part(r) * 100) + '%"></i></div>' : '') +
+        '</button><button class="do" data-act="do" aria-label="' + (r.g ? 'Somar 1' : 'Marcar como cumprida') + '">' + (r.g ? '<span>+1</span>' : '') + CK + '</button></div>';
+    }).join('');
+    if (!list.length) h += '<div class="empty">Sem resoluções em ' + year + '.</div>';
+    $('main').innerHTML = h + '<button class="btn full" data-act="new">Nova resolução</button>';
+  }
+  function closeM() { $('m').hidden = true; $('sh').innerHTML = ''; }
+  function edit(r) {
+    askDel = 0;
+    $('sh').innerHTML = '<h2>' + (r ? 'Resolução' : 'Nova resolução') + '</h2>' +
+      '<form id="f" style="display:contents"><input type="text" id="et" maxlength="120" placeholder="Resolução" aria-label="Resolução" autocomplete="off" value="' + esc(r ? r.t : '') + '">' +
+      '<div class="two"><div><label for="eg">Meta (opcional)</label><input type="number" id="eg" min="0" inputmode="numeric" value="' + (r && r.g ? r.g : '') + '"></div>' +
+      '<div><label for="eu">Unidade</label><input type="text" id="eu" maxlength="20" placeholder="livros, km…" autocomplete="off" value="' + esc(r ? r.un : '') + '"></div></div>' +
+      (r && r.g ? '<div><label for="ev">Já feito</label><input type="number" id="ev" min="0" inputmode="numeric" value="' + (r.v || 0) + '"></div>' : '') +
+      '<div class="acts">' + (r ? '<button type="button" class="btn ghost" data-m="del">Apagar</button>' : '<button type="button" class="btn ghost" data-m="no">Cancelar</button>') + '<button class="btn">Guardar</button></div></form>';
+    $('sh').dataset.id = r ? r.id : '';
+    $('m').hidden = false;
+    if (!r) $('et').focus();
+  }
+  function num(id) { return Math.max(0, Math.round(Number($(id).value) || 0)); }
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = $('et').value.trim(); if (!t) { $('et').focus(); return; }
+    var now = Date.now(), r = byId($('sh').dataset.id);
+    if (!r) { r = { id: 'r' + now.toString(36) + Math.random().toString(36).slice(2, 6), y: year, v: 0, c: now }; data.items.push(r); }
+    var g = num('eg');
+    if ($('ev')) r.v = num('ev'); else if (!r.g !== !g) r.v = 0;   // changing between "done / not done" and a number starts from zero
+    r.t = t; r.g = g; r.un = $('eu').value.trim(); r.u = now;
+    save(); closeM(); render();
+  });
+  $('main').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'new') { edit(null); return; }
+    var r = byId(b.closest('.res').dataset.id); if (!r) return;
+    if (b.dataset.act === 'edit') { edit(r); return; }
+    r.v = r.g ? (r.v || 0) + 1 : (done(r) ? 0 : 1); r.u = Date.now(); save(); render();
+  });
+  $('m').addEventListener('click', function (e) {
+    if (e.target === $('m')) { closeM(); return; }
+    var b = e.target.closest('[data-m]'); if (!b) return;
+    if (b.dataset.m === 'no') { closeM(); return; }
+    if (Date.now() - askDel > 4000) { askDel = Date.now(); b.textContent = 'Apagar?'; b.classList.remove('ghost'); b.classList.add('bad'); return; }
+    var r = byId($('sh').dataset.id); if (r) { r.del = true; r.u = Date.now(); save(); } closeM(); render();
+  });
+  $('year').addEventListener('change', function () { year = Number($('year').value); render(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('m').hidden) closeM(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && $('m').hidden) { data = load(); render(); } });
+  window.__dlBack = function () { if (!$('m').hidden) { closeM(); return true; } return false; };
+  render();
+})();
+</script>
+</body>
+</html>
