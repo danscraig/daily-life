@@ -149,6 +149,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   }
   function ord(t) { return t.o != null ? t.o : (t.c || t.u || 0); }   // o = the place she dragged it to; otherwise creation order
   function lists() { return data.lists.filter(function (l) { return !l.del; }); }
+  function homeList() { return lists().filter(function (l) { return l.home; }).sort(function (a, b) { return b.home - a.home; })[0]; }   // the one list shown on the home page (desk.js); home = when it was chosen
+  function homeLabel(on) { return on ? '✓ No início (tocar para tirar)' : 'Mostrar no início'; }
   function prog(l) { return !l || l.p !== false; }   // p:false = a plain checklist (no Por começar / Ongoing / Done)
   function listById(id) { return data.lists.filter(function (l) { return l.id === id && !l.del; })[0]; }
   function tasksOf(id) { return data.tasks.filter(function (t) { return t.l === id && !t.del; }); }
@@ -227,6 +229,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   function listMenu(l) {
     openM('<h2>Tópico</h2><input type="text" id="rl" value="' + esc(l.n) + '" autocomplete="off" aria-label="Nome do tópico">' +
       '<div class="seg two" id="lp" role="group" aria-label="Tipo de tópico"><button type="button" data-lp="1" aria-pressed="' + prog(l) + '">Com progresso</button><button type="button" data-lp="0" aria-pressed="' + !prog(l) + '">Lista simples</button></div>' +
+      '<button class="btn ghost full" data-m="home">' + homeLabel(homeList() === l) + '</button>' +
       '<button class="btn ghost full" data-m="copy">Copiar todos os itens</button>' +
       '<div class="acts"><button class="btn ghost" data-m="dell" id="dell">Apagar tópico</button><button class="btn" data-m="okl">Guardar</button></div>');
     $('sh').dataset.id = l.id; $('sh').dataset.p = prog(l) ? '1' : '0';
@@ -316,6 +319,12 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     var b = e.target.closest('[data-m]'); if (!b) return;
     var id = $('sh').dataset.id, now = Date.now();
     if (b.dataset.m === 'copy') { copyList(id, b); return; }
+    if (b.dataset.m === 'home') {
+      var hl = listById(id); if (!hl) return; var on = homeList() !== hl;
+      data.lists.forEach(function (x) { if (x.home) { delete x.home; x.u = now; } });
+      if (on) { hl.home = now; hl.u = now; }
+      save(); b.textContent = homeLabel(on); return;
+    }
     if (b.dataset.m === 'ok') {
       var t = taskById(id), v = $('et').value.trim(); if (!t) { closeM(); return; }
       if (!v) { $('et').focus(); return; }

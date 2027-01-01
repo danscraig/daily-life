@@ -75,6 +75,8 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .yr .y { font-weight: 700; font-size: 26px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--accent); }
 .yr .ago, .yr .wk { font: 400 12px var(--font-data); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 .yr .wk { margin-left: auto; }
+.ysel { font: inherit; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; cursor: pointer; }
+.past { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 textarea { display: block; width: 100%; border: 0; background: transparent; color: var(--ink); resize: none; overflow: hidden; padding: 2px 0; border-radius: 6px; font: 400 17px/1.65 var(--font-text); min-height: 2.6em; }
 .now textarea { min-height: 8.5em; }
 textarea::placeholder { color: var(--mute); opacity: .85; font-style: italic; }
@@ -553,7 +555,7 @@ function fitBox(t) {
 })();
 </script>
 <link rel="stylesheet" href="glass.css?v=6">
-<link rel="stylesheet" href="desk.css?v=1">
+<link rel="stylesheet" href="desk.css?v=4">
 </head>
 <body>
 
@@ -692,7 +694,7 @@ function fitBox(t) {
   var acts = [], delAsk = null;   // acts: [{id, e, n}] user-defined daily activities
   var store = {};            // "YYYY-MM" -> { t: {"DD": text}, m: {"DD": 1-5}, a: {"DD": [activityId]} }
   var dirty = new Set();
-  var sel = { m: TM, d: TD }, view = 'day', calM = TM, query = '', app = 'diary';   // app: 'diary' (text) or 'check' (mood, habits, learned)
+  var sel = { y: TY, m: TM, d: TD }, view = 'day', calM = TM, calY = TY, query = '', app = 'diary';   // app: 'diary' (text) or 'check' (mood, habits, learned)
   var loaded = false, mode = 'boot', col = null, timer = null, chain = Promise.resolve();
 
   var main = document.getElementById('main'), statusEl = document.getElementById('status'), banner = document.getElementById('banner');
@@ -817,7 +819,7 @@ function fitBox(t) {
   }
 
   /* day view */
-  function shift(n) { var t = new Date(2024, sel.m - 1, sel.d + n); sel = { m: t.getMonth() + 1, d: t.getDate() }; render(); }
+  function shift(n) { var t = new Date(sel.y, sel.m - 1, sel.d + n); sel = { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; render(); }
   function dayYears() {
     var min = Math.min.apply(null, entryYears().concat([TY])), out = [];
     for (var y = TY; y >= min; y--) if (validDate(y, sel.m, sel.d) && !isFuture(y, sel.m, sel.d)) out.push(y);
@@ -825,14 +827,17 @@ function fitBox(t) {
   }
   function dayHTML() {
     var m = sel.m, d = sel.d, isToday = m === TM && d === TD;
-    var wd = validDate(TY, m, d) ? WD[new Date(TY, m - 1, d).getDay()] : 'Leap day';
-    var ys = dayYears();
+    var j = app === 'diary', fy = sel.y;   // fy: the year of the day on screen; in the Journal it is the only one that can be written
+    isToday = isToday && fy === TY;
+    var wd = validDate(fy, m, d) ? WD[new Date(fy, m - 1, d).getDay()] : 'Leap day';
+    var ys = dayYears(), canWrite = validDate(fy, m, d) && !isFuture(fy, m, d);
+    ys = (canWrite ? [fy] : []).concat(ys.filter(function (y) { return y !== fy && (!j || g(y, m, d)); }));
     var h = swHTML() + '<div class="nav"><button class="step" data-act="prev" aria-label="Previous day">‹</button>' +
-      '<button class="center" data-act="cal" aria-label="Open calendar"><span class="dayname">' + d + ' ' + MN[m - 1] + '</span>' +
+      '<button class="center" data-act="cal" aria-label="Open calendar"><span class="dayname">' + d + ' ' + MN[m - 1] + (fy === TY ? '' : ' ' + fy) + '</span>' +
       '<span class="daysub">' + wd + (isToday ? '<span class="today-pill">Today</span>' : '') + '</span></button>' +
       '<button class="step" data-act="next" aria-label="Next day">›</button></div>';
     h += '<div class="rows">';
-    if (!ys.length || ys[0] !== TY) h += '<div class="future">This date has not happened yet this year.</div>';
+    if (!canWrite && isFuture(fy, m, d)) h += '<div class="future">This date has not happened yet.</div>';
     ys.forEach(function (y) {
       var ago = TY - y, label = y === TY ? (isToday ? 'Today' : 'This year') : ago === 1 ? '1 year ago' : ago + ' years ago';
       var ph = '';
@@ -847,7 +852,8 @@ function fitBox(t) {
         '</span><span class="wk">' + WD[new Date(y, m - 1, d).getDay()].slice(0, 3) + '</span></div>';
       var ta = '<span class="lone">Something to remember' + BULB + '</span><textarea data-y="' + y + '" rows="1" aria-label="Entry for ' + d + ' ' + MN[m - 1] + ' ' + y + '" placeholder="' + (loaded ? esc(ph) : 'Opening your diary…') + '"' + (loaded ? '' : ' disabled') + '>' + esc(g(y, m, d)) + '</textarea>';
       var lr = '<div class="learn"><span class="ll">Something I learned' + BULB + '</span><textarea data-y="' + y + '" data-f="l" rows="1" aria-label="Something learned on ' + d + ' ' + MN[m - 1] + ' ' + y + '" placeholder="' + '' + '"' + (loaded ? '' : ' disabled') + '>' + esc(gl(y, m, d)) + '</textarea></div>';
-      h += '<section class="row' + (y === TY ? ' now' : '') + (app === 'check' ? ' check' : '') + '">' + head + (app === 'diary' ? ta : mh + ch + lr) + '</section>';
+      if (j && y !== fy) ta = '<p class="past">' + esc(g(y, m, d)) + '</p>';   // another year: to read only
+      h += '<section class="row' + (y === fy ? ' now' : '') + (app === 'check' ? ' check' : '') + '">' + head + (j ? ta : mh + ch + lr) + '</section>';
     });
     h += '</div>';
     return h;
@@ -956,19 +962,25 @@ function fitBox(t) {
     h += '<div class="pcal">' + body + '</div>';
     return h;
   }
+  function yearPick(yrs) {   // every year with something written, plus this one and the one on screen
+    var from = Math.min.apply(null, yrs.concat([TY, calY])), to = Math.max(TY, calY), o = '';
+    for (var y = to; y >= from; y--) o += '<option' + (y === calY ? ' selected' : '') + '>' + y + '</option>';
+    return '<select class="ysel" aria-label="Year">' + o + '</select>';
+  }
   function calHTML() {
     var all = allEntries(), yrs = entryYears(), counts = {}, mood = {};
-    all.forEach(function (e) { if (e.m === calM) { counts[e.d] = (counts[e.d] || 0) + 1; if (e.mood && app === 'check') mood[e.d] = e.mood; } });
-    var h = swHTML() + '<div class="ctop"><div class="stats"><div class="stat"><b>' + all.length + '</b><span>Days logged</span></div>' +
+    var inY = all.filter(function (e) { return e.y === calY; });
+    inY.forEach(function (e) { if (e.m === calM) { counts[e.d] = (counts[e.d] || 0) + 1; if (e.mood && app === 'check') mood[e.d] = e.mood; } });
+    var h = swHTML() + '<div class="ctop"><div class="stats"><div class="stat"><b>' + inY.length + '</b><span>Days logged</span></div>' +
       '<div class="stat"><b>' + streak() + '</b><span>Days in a row</span></div>' +
       '<div class="stat"><b>' + (yrs.length ? Math.min.apply(null, yrs) : TY) + '</b><span>First year</span></div></div><button class="lupa" data-act="search" aria-label="Search entries"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button></div>';
-    h += '<div class="mnav"><button class="step" data-act="mprev" aria-label="Previous month">‹</button><h2>' + MN[calM - 1] + '</h2><button class="step" data-act="mnext" aria-label="Next month">›</button></div>';
+    h += '<div class="mnav"><button class="step" data-act="mprev" aria-label="Previous month">‹</button><h2>' + MN[calM - 1] + ' ' + yearPick(yrs) + '</h2><button class="step" data-act="mnext" aria-label="Next month">›</button></div>';
     h += '<div class="grid">' + ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('');
-    var lead = (new Date(TY, calM - 1, 1).getDay() + 6) % 7, n = new Date(2024, calM, 0).getDate();
+    var lead = (new Date(calY, calM - 1, 1).getDay() + 6) % 7, n = new Date(2024, calM, 0).getDate();
     for (var i = 0; i < lead; i++) h += '<div class="cell pad"></div>';
     for (var d = 1; d <= n; d++) {
       var c = counts[d] || 0;
-      h += '<button class="cell ' + (c ? 'on' : 'c0') + (calM === TM && d === TD ? ' today' : '') + (mood[d] ? '' : ' nm') + '" data-m="' + calM + '" data-d="' + d + '" aria-label="' + d + ' ' + MN[calM - 1] + (c ? ', ' + c + (c === 1 ? ' year' : ' years') + ' written' : '') + '"><span>' + d + '</span>' + (mood[d] ? '<b class="mj">' + MOODS[mood[d] - 1][0] + '</b>' : '') + '</button>';
+      h += '<button class="cell ' + (c ? 'on' : 'c0') + (calY === TY && calM === TM && d === TD ? ' today' : '') + (mood[d] ? '' : ' nm') + '" data-m="' + calM + '" data-d="' + d + '" aria-label="' + d + ' ' + MN[calM - 1] + (c ? ', written' : '') + '"><span>' + d + '</span>' + (mood[d] ? '<b class="mj">' + MOODS[mood[d] - 1][0] + '</b>' : '') + '</button>';
     }
     h += '</div>';
     h += '<button class="btn" data-act="export">Export all entries (.txt)</button>';
@@ -984,7 +996,7 @@ function fitBox(t) {
     return hits.slice(0, 100).map(function (e) {
       var s = e.s, i = s.toLowerCase().indexOf(q), a = Math.max(0, i - 60), b = Math.min(s.length, i + q.length + 100);
       var snip = (a ? '…' : '') + esc(s.slice(a, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length, b)) + (b < s.length ? '…' : '');
-      return '<button class="hit" data-m="' + e.m + '" data-d="' + e.d + '"><span class="when">' + e.d + ' ' + MN[e.m - 1] + ' ' + e.y + '</span><span class="snip">' + snip + '</span></button>';
+      return '<button class="hit" data-y="' + e.y + '" data-m="' + e.m + '" data-d="' + e.d + '"><span class="when">' + e.d + ' ' + MN[e.m - 1] + ' ' + e.y + '</span><span class="snip">' + snip + '</span></button>';
     }).join('') + (hits.length > 100 ? '<p class="empty">Showing the 100 most recent matches.</p>' : '');
   }
 
@@ -995,9 +1007,9 @@ function fitBox(t) {
     else if (view === 'cal') main.innerHTML = calHTML();
     else if (view === 'ov') main.innerHTML = ovHTML();
     if (!am.hidden) abody.innerHTML = actsHTML();
-    document.getElementById('jtoday').hidden = !(view === 'day' && !(sel.m === TM && sel.d === TD));   // top-right: back to today
+    document.getElementById('jtoday').hidden = !(view === 'day' && !(sel.m === TM && sel.d === TD && sel.y === TY));   // top-right: back to today
   }
-  document.getElementById('jtoday').addEventListener('click', function () { sel = { m: TM, d: TD }; render(); window.scrollTo(0, 0); });
+  document.getElementById('jtoday').addEventListener('click', function () { sel = { y: TY, m: TM, d: TD }; render(); window.scrollTo(0, 0); });
   function refreshAfterData() {
     var a = document.activeElement;
     if (!sm.hidden) resEl.innerHTML = resultsHTML();
@@ -1013,10 +1025,11 @@ function fitBox(t) {
     }
     if (t.tagName === 'TEXTAREA' && t.dataset.y) { autosize(t); put(+t.dataset.y, sel.m, sel.d, t.value, t.dataset.f); setStatus('Saving…'); }
   });
+  main.addEventListener('change', function (e) { if (e.target.classList.contains('ysel')) { calY = +e.target.value; render(); } });
   main.addEventListener('focusout', function (e) { if (e.target.tagName === 'TEXTAREA') { flush(); } });
   main.addEventListener('click', function (e) {
     var sq = e.target.closest('.sq');
-    if (sq && sq.dataset.m) { sel = { m: +sq.dataset.m, d: +sq.dataset.d }; view = 'day'; render(); window.scrollTo(0, 0); return; }
+    if (sq && sq.dataset.m) { sel = { y: pv.y, m: +sq.dataset.m, d: +sq.dataset.d }; view = 'day'; render(); window.scrollTo(0, 0); return; }
     var b = e.target.closest('button'); if (!b) return;
     var act = b.dataset.act;
     if (b.dataset.sw) switchApp(b.dataset.sw);
@@ -1024,11 +1037,11 @@ function fitBox(t) {
     else if (b.dataset.aid && !act) { toggleAct(+b.dataset.y, sel.m, sel.d, b.dataset.aid); render(); }
     else if (b.dataset.bul) { var bt = (b.closest('.learn') || b.closest('.row')).querySelector('textarea'); if (bt && !bt.disabled) toggleBullets(bt); }
     else if (act === 'editacts') openActs();
-    else if (b.dataset.m) { sel = { m: +b.dataset.m, d: +b.dataset.d }; view = 'day'; render(); window.scrollTo(0, 0); }
+    else if (b.dataset.m) { sel = { y: calY, m: +b.dataset.m, d: +b.dataset.d }; view = 'day'; render(); window.scrollTo(0, 0); }
     else if (act === 'prev') shift(-1);
     else if (act === 'next') shift(1);
-    else if (act === 'today') { sel = { m: TM, d: TD }; render(); }
-    else if (act === 'cal') { calM = sel.m; view = 'cal'; render(); }
+    else if (act === 'today') { sel = { y: TY, m: TM, d: TD }; render(); }
+    else if (act === 'cal') { calM = sel.m; calY = sel.y; view = 'cal'; render(); }
     else if (b.dataset.pick) { pick = b.dataset.pick === 'all' ? null : b.dataset.pick; render(); }
     else if (b.dataset.pv) { pv.mode = b.dataset.pv; render(); }
     else if (act === 'pprev' || act === 'pnext') {
@@ -1038,14 +1051,14 @@ function fitBox(t) {
       render();
     }
     else if (act === 'search') openSearch();
-    else if (act === 'mprev') { calM = calM === 1 ? 12 : calM - 1; render(); }
-    else if (act === 'mnext') { calM = calM === 12 ? 1 : calM + 1; render(); }
+    else if (act === 'mprev') { if (calM === 1) { calM = 12; calY--; } else calM--; render(); }
+    else if (act === 'mnext') { if (calM === 12) { calM = 1; calY++; } else calM++; render(); }
     else if (act === 'export') doExport(b);
   });
   document.querySelector('.tabs').addEventListener('click', function (e) {
     var b = e.target.closest('.tab'); if (!b) return;
     if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') flush();
-    view = b.dataset.view; if (view === 'cal') calM = sel.m; render(); window.scrollTo(0, 0);
+    view = b.dataset.view; if (view === 'cal') { calM = sel.m; calY = sel.y; } render(); window.scrollTo(0, 0);
   });
 
   /* activities window */
@@ -1084,7 +1097,7 @@ function fitBox(t) {
   sm.addEventListener('click', function (e) {
     if (e.target === sm) { closeSearch(); return; }
     var h = e.target.closest('.hit');
-    if (h) { sel = { m: +h.dataset.m, d: +h.dataset.d }; view = 'day'; closeSearch(); render(); window.scrollTo(0, 0); }
+    if (h) { sel = { y: +h.dataset.y, m: +h.dataset.m, d: +h.dataset.d }; view = 'day'; closeSearch(); render(); window.scrollTo(0, 0); }
   });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (!sm.hidden) closeSearch(); else if (!am.hidden) closeActs(); });
 
@@ -1685,7 +1698,7 @@ function fitBox(t) {
     app = a; ovTab.hidden = a === 'diary'; document.getElementById('actset').hidden = a !== 'check';
     tabsIn.style.gridTemplateColumns = 'repeat(' + (a === 'diary' ? 2 : 3) + ', 1fr)';
     document.getElementById('appname').textContent = a === 'diary' ? 'Journal' : 'Daily Check-in';
-    view = 'day'; query = ''; sel = { m: TM, d: TD }; calM = TM;   // every time an app is opened it starts on today
+    view = 'day'; query = ''; sel = { y: TY, m: TM, d: TD }; calM = TM; calY = TY;   // every time an app is opened it starts on today
   }
   function show(s) {
     if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') flush();
@@ -2075,6 +2088,6 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=16"></script>
 
-<script src="desk.js?v=1"></script>
+<script src="desk.js?v=4"></script>
 </body>
 </html>

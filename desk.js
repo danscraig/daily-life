@@ -16,36 +16,72 @@
     items.push({ id: b.dataset.open || b.dataset.app, n: b.querySelector('.lb').textContent, i: svg ? svg.outerHTML : '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>' });
   });
   side.innerHTML = items.map(function (x) { return '<button data-go="' + x.id + '">' + x.i + '<span>' + esc(x.n) + '</span></button>'; }).join('');
+  /* account and settings, at the bottom of the bar: they press the phone's own buttons on the home page */
+  var foot = document.createElement('div'); foot.className = 'foot';
+  var real = { acct: document.getElementById('acct'), setb: document.getElementById('setb') };
+  foot.innerHTML = [['acct', 'Conta'], ['setb', 'Definições']].map(function (x) { var s = real[x[0]].querySelector('svg'); return '<button data-press="' + x[0] + '">' + s.outerHTML + '<span>' + x[1] + '</span><i></i></button>'; }).join('');
+  side.appendChild(foot);
+  foot.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-press]'); if (!b) return;
+    e.stopPropagation();   // otherwise this same click would close the card it opens
+    if (api.current() !== 'home') { api.go('home'); mark(); }
+    real[b.dataset.press].click();
+  });
+  function dots() {   // cloud status and backup reminder, copied from the real buttons
+    var a = foot.querySelector('[data-press="acct"] i'), s = foot.querySelector('[data-press="setb"] i'), bk = document.getElementById('bkdot');
+    a.className = real.acct.dataset.sy ? 'sy ' + real.acct.dataset.sy : ''; s.className = bk && !bk.hidden ? 'sy' : '';
+  }
+  var dmo = new MutationObserver(dots);
+  dmo.observe(real.acct, { attributes: true }); dmo.observe(real.setb, { attributes: true, subtree: true }); dots();
   document.body.appendChild(side);
   side.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
 
   var dk = document.createElement('section'); dk.id = 'dk'; home.appendChild(dk);
   dk.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
+  /* computer only (CSS hides it on the phone): today's events sit in the same card as Check-in and Journal, and the meals go to the bottom row.
+     Both copy what the phone's own widgets already show. */
+  var ihEv = document.getElementById('ih_ev'), ihL = document.getElementById('ih_l'), ihS = document.getElementById('ih_s');
+  var today = document.createElement('button'); today.type = 'button'; today.className = 'dkev';
+  var hb = home.querySelector('.ihw .hb'); hb.parentNode.insertBefore(today, hb);
+  today.addEventListener('click', function (e) { e.stopPropagation(); api.go('calendar'); mark(); });
+  function copyToday() { today.innerHTML = ihEv.innerHTML; }
+  var wmo = new MutationObserver(function () { copyToday(); paint(); });
+  [ihEv, ihL, ihS].forEach(function (el) { wmo.observe(el, { childList: true, subtree: true, characterData: true }); });
+  copyToday();
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function paint() {
     if (!root.classList.contains('desk') || home.hidden) return;
     var now = new Date(), tds = ymd(now), ev = arr(ls('daily-life-events-v1').items).filter(function (e) { return e && !e.del && e.d; });
-    var WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], week = '';
+    var WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], week = '', days = [];
     for (var i = 0; i < 7; i++) {   // today and the next six days
       var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), ds = ymd(d);
-      var list = ev.filter(function (e) { return api.occurs(e, ds); }).sort(function (a, b) { return (a.ad ? 0 : 1) - (b.ad ? 0 : 1) || String(a.st || '').localeCompare(String(b.st || '')); });
-      week += '<span class="dy' + (ds === tds ? ' today' : '') + '"><b>' + WD[d.getDay()] + ' ' + d.getDate() + '</b>' + list.map(function (e) {
-        var c = e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#86688F';
-        return '<span class="ev1" style="background:' + esc(c) + '">' + (e.ad || !e.st ? '' : esc(e.st) + ' ') + esc(e.t || '(sem título)') + '</span>';
-      }).join('') + '</span>';
+      var list = ev.filter(function (e) { return api.occurs(e, ds); }).sort(function (a, b) { return String(a.st || '').localeCompare(String(b.st || '')); });
+      days.push({ d: d, ds: ds, ad: list.filter(function (e) { return e.ad || !e.st; }), tm: list.filter(function (e) { return !e.ad && e.st; }) });
     }
+    var rows = Math.max.apply(null, days.map(function (x) { return x.ad.length; }));   // same all-day space in every column, so the line sits level
+    var col = function (e) { return esc(e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#86688F'); };
+    days.forEach(function (x) {
+      var ad = x.ad.map(function (e) { return '<span class="ev1" style="background:' + col(e) + '">' + esc(e.t || '(sem título)') + '</span>'; }).join('');
+      var tm = x.tm.map(function (e) { return '<span class="evt" style="border-left-color:' + col(e) + '"><small>' + esc(e.st) + '</small>' + esc(e.t || '(sem título)') + '</span>'; }).join('');
+      week += '<span class="dy' + (x.ds === tds ? ' today' : '') + '"><b>' + WD[x.d.getDay()] + ' ' + x.d.getDate() + '</b>' +
+        (rows ? '<span class="adz" style="min-height:' + (rows * 27 - 3) + 'px">' + ad + '</span>' : '') + tm + '</span>';
+    });
     var td = ls('todo-v1'), lists = {}; arr(td.lists).forEach(function (l) { if (l && !l.del) lists[l.id] = l.n; });
-    var open = arr(td.tasks).filter(function (t) { return t && !t.del && t.s !== 2 && lists[t.l] != null; }).sort(function (a, b) { return (b.s === 1) - (a.s === 1) || (b.u || 0) - (a.u || 0); });
-    var todo = open.slice(0, 6).map(function (t) { return '<span class="row1"><span>' + esc(t.t) + '</span><small>' + esc(lists[t.l]) + '</small></span>'; }).join('') || '<span class="none">Nada por fazer</span>';
+    var pick = arr(td.lists).filter(function (l) { return l && !l.del && l.home; }).sort(function (a, b) { return b.home - a.home; })[0];   // the list chosen in To do; none chosen = all lists
+    var ord = function (t) { return t.o != null ? t.o : (t.c || t.u || 0); };   // same order as inside the list
+    var open = arr(td.tasks).filter(function (t) { return t && !t.del && t.s !== 2 && lists[t.l] != null && (!pick || t.l === pick.id); }).sort(function (a, b) { return (b.s === 1) - (a.s === 1) || (pick ? ord(a) - ord(b) : (b.u || 0) - (a.u || 0)); });
+    var todo = open.slice(0, 6).map(function (t) { return '<span class="row1"><span>' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
+    if (pick && open.length > 6) todo += '<span class="none">+' + (open.length - 6) + ' por fazer</span>';
     var res = arr(ls('resolutions-v1').items).filter(function (r) { return r && !r.del && r.y === now.getFullYear(); }).slice(0, 6).map(function (r) {
       return '<span class="row1"><span>' + esc(r.t) + '</span><small>' + (r.g ? (r.v || 0) + ' de ' + r.g + (r.un ? ' ' + esc(r.un) : '') : (r.v ? 'cumprida' : 'por cumprir')) + '</small></span>';
     }).join('') || '<span class="none">Sem resoluções</span>';
     dk.innerHTML = '<button class="pn wide" data-go="calendar"><h3>Próximos 7 dias</h3><span class="wk">' + week + '</span></button>' +
-      '<button class="pn" data-go="todo"><h3>To do</h3>' + todo + '</button><button class="pn" data-go="resolutions"><h3>Resoluções ' + now.getFullYear() + '</h3>' + res + '</button>';
+      '<button class="pn" data-go="meals"><h3>Refeições</h3><span class="ml"><small>Almoço</small><span>' + ihL.innerHTML + '</span></span><span class="ml"><small>Lanche</small><span>' + ihS.innerHTML + '</span></span></button>' +
+      '<button class="pn" data-go="todo"><h3>' + (pick ? esc(pick.n) : 'To do') + '</h3>' + todo + '</button><button class="pn" data-go="resolutions"><h3>Resoluções ' + now.getFullYear() + '</h3>' + res + '</button>';
   }
   function mark() {
     var cur = api.current();
-    [].forEach.call(side.children, function (b) { if (b.dataset.go === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    [].forEach.call(side.querySelectorAll('[data-go]'), function (b) { if (b.dataset.go === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     paint();
   }
   function apply() { root.classList.toggle('desk', mq.matches); window.dispatchEvent(new Event('resize')); mark(); }
