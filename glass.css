@@ -140,3 +140,12 @@ html:not([data-plain]) .ihw .chip:not(.on) { background: rgba(110, 34, 51, .09);
 html:not([data-plain]) .igrid .ic .sq svg { stroke: var(--accent); }
 html:not([data-plain]) .igrid .ic .sq svg [fill="#fff"] { fill: var(--accent); }
 html:not([data-plain]) .ibtn, html:not([data-plain]) .back, html:not([data-plain]) .acct, html:not([data-plain]) #home.ios .acct { color: var(--accent); }
+
+/* Computer (mouse): every mini app uses the whole page. The phone is not affected. */
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .wrap { max-width: none; }
+  .wrap:not(#home) { padding-left: 32px; padding-right: 32px; }
+  .wrap:not(#home) > .top { margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; }
+  .tabbar, .tabs .in, .ntb { max-width: none; }
+  .wrap:has(.tgrid) { max-width: none; }
+}
