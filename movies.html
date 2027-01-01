@@ -149,6 +149,16 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 /* motion polish: strong ease-out curves, press feedback, panels that arrive instead of appearing */
 :root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1); }
+/* use all the room there is */
+body { padding-left: 10px; padding-right: 10px; }
+.top { margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
+.filters { margin: 10px 0 12px; }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .wrap { display: flex; flex-direction: column; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 18px 14px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .card .pst { width: 104px; height: 156px; }
+}
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheetin { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 .modal:not([hidden]) { animation: fadein 160ms var(--ease-out); }

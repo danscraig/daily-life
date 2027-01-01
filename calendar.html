@@ -234,6 +234,22 @@ html.bk-on .nav { justify-content: flex-end; margin-bottom: 0; }
 body.tgv .book { height: calc(100% - 44px); display: flex; flex-direction: column; }
 body.tgv .spread { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 body.tgv .book .tg { box-shadow: none; }
+/* week: all-day events are small pale pills, so they read differently from the timed blocks */
+.tgad .chip, .book .adp { box-shadow: inset 0 0 0 40px rgba(255, 255, 255, .74); color: var(--ink); border-radius: 999px; font-size: 10px; line-height: 14px; font-weight: 500; }
+.tgad .chip { min-height: 0; height: 16px; padding-top: 1px; padding-bottom: 1px; }
+.ads { display: flex; flex-wrap: wrap; gap: 4px; }
+.ads:empty { display: none; }
+.book .adp { padding: 1px 9px; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.tgad .chip.lb { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.tgad .chip.rb { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+/* today stands out */
+.book .mc.wd.today { background: #F6E1E6; box-shadow: inset 0 0 0 2px var(--accent); border-radius: 12px; padding-left: 10px; padding-right: 10px; }
+.book .mc.wd.today .wdh b { display: grid; place-items: center; align-self: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 20px; }
+.book .mc.wd.today .wdh span { color: var(--accent); font-weight: 600; }
+.book .mc.wd.today .wdh span::before { content: "Today · "; }
+.tgh button.today { background: var(--accent); color: #fff; border-radius: 12px 12px 0 0; }
+.tgh button.today b { background: #fff; color: var(--accent); }
+.col.today { background-color: rgba(110, 34, 51, .1); box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
 </style>
 <link rel="stylesheet" href="glass.css?v=8">
 </head>
@@ -359,16 +375,16 @@ body.tgv .book .tg { box-shadow: none; }
   function bookHTML(inner) {
     var h = '<div class="book"><div class="btabs">';
     MN.forEach(function (n, i) { h += '<button data-mon="' + i + '" aria-pressed="' + (i === cur.getMonth()) + '">' + n.slice(0, 3) + '</button>'; });
-    h += '</div><div class="bside">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(function (x) { return '<button data-bv="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') +
-      (window.parent !== window && window.parent.__desk ? '<button data-goapp="diary">Journal</button><button data-goapp="notes">Notes</button>' : '') + '</div>';
+    h += '</div><div class="bside">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(function (x) { return '<button data-bv="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     return h + '<div class="spread' + (view === 'day' ? ' one' : '') + '">' + inner + '</div></div>';
   }
   function weekBookHTML() {
     var a = weekStart(cur), pages = ['<div class="bhd"><i>Week of</i><b>' + MN[a.getMonth()] + ' ' + a.getDate() + '</b></div>', ''];
     for (var i = 0; i < 7; i++) {
-      var d = addDays(a, i), ds = ymd(d), list = eventsOn(ds);
+      var d = addDays(a, i), ds = ymd(d), list = eventsOn(ds), timed = function (e) { return !e.ad && !!e.st; };
       pages[i < 3 ? 0 : 1] += '<div class="mc wd' + (ds === todayS ? ' today' : '') + '" data-d="' + ds + '"><div class="wdh"><span>' + WD[d.getDay()].slice(0, 3) + '</span><b>' + d.getDate() + '</b><button data-new="' + ds + '" aria-label="Add event">+</button></div>' +
-        list.map(function (e) { return '<button class="ln" data-ev="' + e.id + '" data-id="' + e.id + '" data-d="' + ds + '" style="border-left-color:' + esc(e.c || COLORS[0]) + '">' + (e.ad || !e.st ? '' : '<small>' + esc(e.st) + '</small>') + esc(e.t || '(No title)') + '</button>'; }).join('') + '</div>';
+        '<div class="ads">' + list.filter(function (e) { return !timed(e); }).map(function (e) { return '<button class="adp" data-ev="' + e.id + '" data-id="' + e.id + '" data-d="' + ds + '" style="background:' + esc(e.c || COLORS[0]) + '">' + esc(e.t || '(No title)') + '</button>'; }).join('') + '</div>' +
+        list.filter(timed).map(function (e) { return '<button class="ln" data-ev="' + e.id + '" data-id="' + e.id + '" data-d="' + ds + '" style="border-left-color:' + esc(e.c || COLORS[0]) + '">' + '<small>' + esc(e.st) + '</small>' + esc(e.t || '(No title)') + '</button>'; }).join('') + '</div>';
     }
     return '<div class="pg">' + pages[0] + '</div><div class="pg">' + pages[1] + '</div>';
   }
@@ -511,7 +527,7 @@ body.tgv .book .tg { box-shadow: none; }
         if (!f && l && mins(c.en) <= 0) c.en = '00:30';
         return c;
       });
-      h += '<div class="col" data-col="' + ds + '">';
+      h += '<div class="col' + (ds === todayS && days.length > 1 ? ' today' : '') + '" data-col="' + ds + '">';
       layout(timed).forEach(function (x) {
         if (x.en <= START) return;   // ends before the grid starts
         var w = 100 / x.n, s0 = Math.max(x.s, START);
@@ -798,8 +814,6 @@ body.tgv .book .tg { box-shadow: none; }
     if (bm) { if (edit) closeEditor(); cur = new Date(cur.getFullYear(), +bm.dataset.mon, 1); sel = null; render(); return; }
     var bv = ev.target.closest('[data-bv]');
     if (bv) { if (edit) closeEditor(); view = bv.dataset.bv; try { localStorage.setItem('daily-life-cal-view', view); } catch (x) {} render(); return; }
-    var ga = ev.target.closest('[data-goapp]');
-    if (ga) { window.parent.__desk.go(ga.dataset.goapp); return; }
     var nw = ev.target.closest('[data-new]');
     if (nw) { openEditor(newEvent(nw.dataset.new)); return; }
     var t = ev.target.closest('[data-id]');

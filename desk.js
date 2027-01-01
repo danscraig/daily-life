@@ -31,7 +31,17 @@
   side.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
 
   var dk = document.createElement('section'); dk.id = 'dk'; home.appendChild(dk);
-  dk.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
+  dk.addEventListener('click', function (e) { if (e.target.closest('.qa')) return; var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
+  dk.addEventListener('submit', function (e) {   // a task typed straight into the To do panel
+    e.preventDefault();
+    var f = e.target.closest('.qa'); if (!f) return;
+    var input = f.querySelector('input'), text = input.value.trim(); if (!text) return;
+    var td = ls('todo-v1'), l = arr(td.lists).filter(function (x) { return x && x.id === f.dataset.l && !x.del; })[0]; if (!l) return;
+    var now = Date.now(); td.tasks = arr(td.tasks); td.tasks.push({ id: 't' + now.toString(36) + Math.random().toString(36).slice(2, 6), l: l.id, t: text, s: 0, c: now, u: now }); l.u = now;
+    try { localStorage.setItem('todo-v1', JSON.stringify(td)); } catch (err) { return; }   // sync.js watches this and sends it to the cloud
+    try { var mt = ls('daily-life-sync-meta'); mt.dirty = true; localStorage.setItem('daily-life-sync-meta', JSON.stringify(mt)); } catch (err) {}
+    input.value = ''; paint(); var n = dk.querySelector('.qa input'); if (n) n.focus();
+  });
   /* computer only (CSS hides it on the phone): today's events sit in the same card as Check-in and Journal, and the meals go to the bottom row.
      Both copy what the phone's own widgets already show. */
   var ihEv = document.getElementById('ih_ev'), ihL = document.getElementById('ih_l'), ihS = document.getElementById('ih_s');
@@ -64,6 +74,10 @@
     var pick = arr(td.lists).filter(function (l) { return l && !l.del && l.home; }).sort(function (a, b) { return b.home - a.home; })[0];   // the list chosen in To do; none chosen = all lists
     var ord = function (t) { return t.o != null ? t.o : (t.c || t.u || 0); };   // same order as inside the list
     var open = arr(td.tasks).filter(function (t) { return t && !t.del && t.s !== 2 && lists[t.l] != null && (!pick || t.l === pick.id); }).sort(function (a, b) { return (b.s === 1) - (a.s === 1) || (pick ? ord(a) - ord(b) : (b.u || 0) - (a.u || 0)); });
+    /* the list a task typed here goes to: the one shown on the home page; if none was chosen, the one changed last */
+    var into = pick || arr(td.lists).filter(function (l) { return l && !l.del; }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); })[0];
+    var old = dk.querySelector('.qa input'), typed = old ? old.value : '', had = old && document.activeElement === old;
+    var qa = into ? '<form class="qa" data-l="' + esc(into.id) + '"><input type="text" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nova tarefa em ' + esc(into.n) + '" placeholder="' + (pick ? 'Nova tarefa' : 'Nova tarefa em ' + esc(into.n)) + '"><button aria-label="Adicionar tarefa">+</button></form>' : '';
     var todo = open.slice(0, 6).map(function (t) { return '<span class="row1"><span>' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
     if (pick && open.length > 6) todo += '<span class="none">+' + (open.length - 6) + ' por fazer</span>';
     var res = arr(ls('resolutions-v1').items).filter(function (r) { return r && !r.del && r.y === now.getFullYear(); }).sort(function (a, b) {   // same order as inside Resoluções
@@ -73,7 +87,7 @@
     }).join('') || '<span class="none">Sem resoluções</span>';
     dk.innerHTML = '<button class="pn wide" data-go="calendar"><h3>Próximos 7 dias</h3><span class="wk">' + week + '</span></button>' +
       '<button class="pn" data-go="meals"><h3>Refeições</h3><span class="ml"><small>Almoço</small><span>' + ihL.innerHTML + '</span></span><span class="ml"><small>Lanche</small><span>' + ihS.innerHTML + '</span></span></button>' +
-      '<button class="pn" data-go="todo"><h3>' + (pick ? esc(pick.n) : 'To do') + '</h3>' + todo + '</button><button class="pn" data-go="resolutions"><h3>Resoluções ' + now.getFullYear() + '</h3>' + res + '</button>';
+      '<div class="pn" data-go="todo"><button type="button" class="pt"><h3>' + (pick ? esc(pick.n) : 'To do') + '</h3></button>' + todo + qa + '</div><button class="pn" data-go="resolutions"><h3>Resoluções ' + now.getFullYear() + '</h3>' + res + '</button>';
   }
   function mark() {
     var cur = api.current();

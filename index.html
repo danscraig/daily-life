@@ -532,19 +532,25 @@ html[data-ac="diary"] { --accent: #8F7376; }
 html[data-ac="notes"] { --accent: #5B5049; }
 .arow.off .aedit, .arow.off .meta { opacity: .45; }
 
-/* Notes list as a board with papers pinned to it */
-#nlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 14px; align-items: start; align-content: start; min-height: 55vh; padding: 24px 14px 28px; margin-bottom: 90px; border: 8px solid #8A5A44; border-radius: 16px; background: #C9A07A radial-gradient(rgba(92, 52, 30, .22) 1px, transparent 1.6px) 0 0 / 9px 9px; box-shadow: inset 0 2px 10px rgba(60, 30, 15, .35); }
-#nlist .empty { grid-column: 1 / -1; color: #3E2417; }
-button.ncard.paper { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-height: 130px; padding: 22px 12px 12px; border: 0; border-radius: 2px; background: #FFFDF4; box-shadow: 0 10px 14px -8px rgba(50, 25, 10, .6); rotate: -1.6deg; -webkit-backdrop-filter: none; backdrop-filter: none; }
-button.ncard.paper:nth-child(2n) { rotate: 1.4deg; background: #FDF0F2; }
-button.ncard.paper:nth-child(3n) { rotate: -.6deg; background: #FFF6CF; }
-button.ncard.paper.npage { background: #EAD9BC; }
-button.ncard.paper::before { content: ''; position: absolute; top: 6px; left: 50%; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #D9788A, #6E2233 70%); box-shadow: 0 3px 3px rgba(40, 15, 10, .45); }
-button.ncard.paper::after { content: none; }
-button.ncard.paper b { font-size: 15px; line-height: 1.3; }
-button.ncard.paper span { white-space: pre-line; -webkit-line-clamp: 6; font-size: 13px; }
+/* Notes: an open planner with the calendar's leopard cover; pages are folders like the ones on the home screen */
+#nlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 14px; align-items: start; align-content: start; min-height: calc(100vh - 260px); min-height: calc(100dvh - 260px); padding: 18px 14px 24px; margin-bottom: 90px; border: 10px solid transparent; border-radius: 22px; background: linear-gradient(#FFFDF9, #FFFDF9) padding-box, var(--tx-leo) border-box; box-shadow: 0 26px 46px -28px rgba(60, 20, 20, .6); }
+#nlist .empty { grid-column: 1 / -1; }
+button.ncard.paper { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-height: 140px; padding: 14px 13px 12px; border: 1px solid #EFE2E4; border-top: 5px solid var(--accent); border-radius: 4px 14px 14px 4px; background: #fff repeating-linear-gradient(transparent 0 21px, #F6ECEE 21px 22px); box-shadow: 0 10px 18px -14px rgba(90, 30, 40, .55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+button.ncard.paper b { font: 500 17px/1.3 var(--serif); overflow-wrap: anywhere; }
+button.ncard.paper span { white-space: pre-line; -webkit-line-clamp: 5; font-size: 13px; line-height: 22px; }
 button.ncard.paper i { margin: auto 0 0; }
-button.ncard.paper.drop { outline: 3px solid #6E2233; background: #F3DDE1; }
+button.ncard.paper::before, button.ncard.paper::after { content: none; }
+button.ncard.paper.npage { min-height: 124px; padding: 0 8px 8px; justify-content: flex-end; align-items: stretch; border: 0; border-radius: 0; box-shadow: none; background: var(--tx-margarida); background-size: 64px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q0 1 6 1H36Q41 1 44 6L47 10H94Q100 10 100 16V73Q100 79 94 79H6Q0 79 0 73Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q0 1 6 1H36Q41 1 44 6L47 10H94Q100 10 100 16V73Q100 79 94 79H6Q0 79 0 73Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+button.ncard.paper.npage:nth-of-type(6n+2) { background-image: var(--tx-leo); }
+button.ncard.paper.npage:nth-of-type(6n+3) { background-image: var(--tx-flor); }
+button.ncard.paper.npage:nth-of-type(6n+4) { background-image: var(--tx-vaca); }
+button.ncard.paper.npage:nth-of-type(6n+5) { background-image: var(--tx-rosa); }
+button.ncard.paper.npage:nth-of-type(6n+6) { background-image: var(--tx-zebra); }
+button.ncard.paper.npage b { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px 10px 0 0; background: #FFFDFC; font-size: 15px; }
+button.ncard.paper.npage i { margin: -6px 0 0; padding: 0 10px 6px; border-radius: 0 0 10px 10px; background: #FFFDFC; }
+button.ncard.paper.npage::after { content: none; }
+button.ncard.paper.drop { outline: 3px solid var(--accent); background-color: #F3DDE1; }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) { #nlist { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px; padding: 26px; } }
 </style>
 <script>
 /* text boxes grow with what is typed. The page position is kept while the box is measured, so nothing jumps up and down. */
@@ -569,8 +575,9 @@ function fitBox(t) {
 })();
 </script>
 <link rel="stylesheet" href="glass.css?v=8">
-<link rel="stylesheet" href="desk.css?v=5">
+<link rel="stylesheet" href="desk.css?v=6">
 <link rel="stylesheet" href="folders.css?v=1">
+<link rel="stylesheet" href="tex.css?v=1">
 </head>
 <body>
 
@@ -1732,10 +1739,11 @@ function fitBox(t) {
   }
   /* home: when everything fits on the screen the page cannot be dragged up or down */
   function fitHome() {   // too tall for this screen? use the tighter layout, so no app is pushed off the bottom
-    homeEl.classList.remove('tight', 'tight2', 'tight3');
-    if (homeEl.hidden || document.documentElement.classList.contains('desk')) return;   // the computer layout simply scrolls
+    homeEl.classList.remove('tight', 'tight2', 'tight3'); homeEl.style.removeProperty('--z');
+    if (homeEl.hidden) return;
     var over = function () { return homeEl.scrollHeight > homeEl.clientHeight + 1; };
-    if (over()) { homeEl.classList.add('tight'); if (over()) { homeEl.classList.add('tight2'); if (over()) homeEl.classList.add('tight3'); } }
+    if (!document.documentElement.classList.contains('desk') && over()) { homeEl.classList.add('tight'); if (over()) { homeEl.classList.add('tight2'); if (over()) homeEl.classList.add('tight3'); } }
+    for (var z = 0.97; over() && z >= 0.5; z -= 0.03) homeEl.style.setProperty('--z', z.toFixed(2));   // still too tall: shrink everything a little until it fits
   }
   function lockHome() {
     var el = document.documentElement; fitHome();
@@ -1743,6 +1751,7 @@ function fitBox(t) {
     if (!homeEl.hidden && el.scrollHeight <= window.innerHeight + 1) { el.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; }
   }
   window.addEventListener('resize', lockHome); window.addEventListener('load', lockHome);
+  var fitQ = 0; new MutationObserver(function () { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fitHome); }).observe(homeEl, { childList: true, subtree: true, characterData: true });   // the panels fill in after the page opens
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockHome);
   setTimeout(lockHome, 300);
   homeEl.addEventListener('click', function (e) { var b = e.target.closest('[data-app]'); if (b) show(b.dataset.app); });
@@ -2107,7 +2116,7 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=17"></script>
 
-<script src="desk.js?v=6"></script>
+<script src="desk.js?v=7"></script>
 <script src="wrap.js?v=1" data-fields="#an,input[data-aid][data-f=n]"></script>
 </body>
 </html>
