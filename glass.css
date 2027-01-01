@@ -123,3 +123,20 @@ input[type="search"]:not(:placeholder-shown), input[placeholder*="esquis" i]:not
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23a59cae'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center; background-size: 20px 20px;
 }
+
+/* burgundy mixed into the light tones: pale blush ground and glass, burgundy titles and icons. The Calendar (data-plain) is left out. */
+html:not([data-plain]) {
+  --bg: #E8E0DF; --paper: #F8F3F2; --line: #DDD0D1; --mute: #8A7A7C;
+  --orchid: #E6D3D6; --violet: #E6D3D6; --mark: #E6D3D6;
+  --shadow: rgba(110, 34, 51, .18);
+  --glass: linear-gradient(180deg, rgba(255, 253, 253, .86), rgba(250, 236, 238, .62));
+  --drop: 0 14px 30px -20px rgba(110, 34, 51, .45);
+}
+html:not([data-plain]) .sheet, html:not([data-plain]) .ned, html:not([data-plain]) .bksh { background: linear-gradient(180deg, rgba(249, 244, 243, .96), rgba(238, 228, 228, .96)); }
+html:not([data-plain]) .setpanel, html:not([data-plain]) .acpanel, html:not([data-plain]) .nmenu, html:not([data-plain]) .nsortm, html:not([data-plain]) #home.ios .acpanel, html:not([data-plain]) .ntb { background: linear-gradient(180deg, #FBF7F6, #F1E7E8); }
+html:not([data-plain]) h1, html:not([data-plain]) h2, html:not([data-plain]) .top h1, html:not([data-plain]) .sheet h2, html:not([data-plain]) .modal h2 { color: var(--accent); }
+html:not([data-plain]) .ihw .t { color: var(--accent) !important; }
+html:not([data-plain]) .ihw .chip:not(.on) { background: rgba(110, 34, 51, .09); }
+html:not([data-plain]) .igrid .ic .sq svg { stroke: var(--accent); }
+html:not([data-plain]) .igrid .ic .sq svg [fill="#fff"] { fill: var(--accent); }
+html:not([data-plain]) .ibtn, html:not([data-plain]) .back, html:not([data-plain]) .acct, html:not([data-plain]) #home.ios .acct { color: var(--accent); }
