@@ -1,10 +1,10 @@
-/* Glass theme for every page of Daily Life: pearl-grey ground, frosted white surfaces with a bright rim, serif titles, round glass buttons, charcoal for the one thing to press.
+/* Glass theme for every page of Daily Life: pearl-grey ground, frosted white surfaces with a bright rim, serif titles, round glass buttons, burgundy for the one thing to press.
    Loaded after each page's own styles, so it only has to change the colour tokens and a handful of shared shapes. */
 @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap');
 
 :root {
   --bg: #E3E2DF; --paper: #F5F4F2; --ink: #2A2A29; --mute: #84837E; --line: #D4D3CF;
-  --accent: #2F2F2E; --accent-ink: #FFFFFF;
+  --accent: #6E2233; --accent-ink: #FFFFFF;
   --orchid: #D8D7D3; --violet: #D8D7D3; --violet-ink: #2A2A29; --mark: #D8D7D3;
   --shadow: rgba(40, 40, 38, .2); --glow1: transparent; --glow2: transparent;
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -20,7 +20,7 @@ meta[name="theme-color"] { color: #E3E2DF; }
 h1, h2, .top h1, .hello h1, .bar .brand, .sheet h2, .modal h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
 .top h1, .bar .brand { font-size: 31px; line-height: 1.1; }
 .hello h1 { font-size: 40px; line-height: 1.05; }
-.hello h1 .nm2 { color: var(--ink); font-style: italic; }
+.hello h1 .nm2 { color: var(--accent); font-style: italic; }
 .sheet h2, .modal h2 { font-size: 24px; }
 
 /* surfaces: frosted glass with a bright rim */
@@ -87,12 +87,12 @@ html.onhome body { background: var(--bg); }
 .igrid .ic .sq svg [fill="#fff"] { fill: #3B3B39; }
 .igrid .ic .lb { color: var(--ink); text-shadow: none; }
 .igrid .ic.cal .sq { background: var(--glass) !important; }
-.igrid .ic.cal .wd { color: #8C6A66; }
+.igrid .ic.cal .wd { color: var(--accent); }
 #home.ios .hello h1 { font-family: var(--serif); font-weight: 400; font-size: 38px; line-height: 1.1; letter-spacing: -.015em; color: var(--ink); text-shadow: none; }
-#home.ios .hello h1 .nm2 { color: var(--ink); font-style: italic; }
+#home.ios .hello h1 .nm2 { color: var(--accent); font-style: italic; }
 
 /* each app of the hub had its own accent colour: now one charcoal */
-html[data-ac] { --accent: #2F2F2E; }
+html[data-ac] { --accent: #6E2233; }
 .ncard.npage { background: linear-gradient(180deg, rgba(60, 60, 58, .09), rgba(60, 60, 58, .05)); box-shadow: var(--rim); }
 .tg, .tgtop { --line: #E4E3DF; }
 #title { font-size: 25px; }
