@@ -19,7 +19,7 @@
   /* account and settings, at the bottom of the bar: they press the phone's own buttons on the home page */
   var foot = document.createElement('div'); foot.className = 'foot';
   var real = { acct: document.getElementById('acct'), setb: document.getElementById('setb') };
-  foot.innerHTML = [['acct', 'Conta'], ['setb', 'Definições']].map(function (x) { var s = real[x[0]].querySelector('svg'); return '<button data-press="' + x[0] + '">' + s.outerHTML + '<span>' + x[1] + '</span><i></i></button>'; }).join('');
+  foot.innerHTML = [['acct', 'Conta'], ['setb', 'Definições']].map(function (x) { var s = real[x[0]].querySelector('svg'); return '<button data-press="' + x[0] + '">' + s.outerHTML + '<span>' + x[1] + '</span></button>'; }).join('');
   side.appendChild(foot);
   foot.addEventListener('click', function (e) {
     var b = e.target.closest('[data-press]'); if (!b) return;
@@ -27,12 +27,6 @@
     if (api.current() !== 'home') { api.go('home'); mark(); }
     real[b.dataset.press].click();
   });
-  function dots() {   // cloud status and backup reminder, copied from the real buttons
-    var a = foot.querySelector('[data-press="acct"] i'), s = foot.querySelector('[data-press="setb"] i'), bk = document.getElementById('bkdot');
-    a.className = real.acct.dataset.sy ? 'sy ' + real.acct.dataset.sy : ''; s.className = bk && !bk.hidden ? 'sy' : '';
-  }
-  var dmo = new MutationObserver(dots);
-  dmo.observe(real.acct, { attributes: true }); dmo.observe(real.setb, { attributes: true, subtree: true }); dots();
   document.body.appendChild(side);
   side.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
 
@@ -72,7 +66,9 @@
     var open = arr(td.tasks).filter(function (t) { return t && !t.del && t.s !== 2 && lists[t.l] != null && (!pick || t.l === pick.id); }).sort(function (a, b) { return (b.s === 1) - (a.s === 1) || (pick ? ord(a) - ord(b) : (b.u || 0) - (a.u || 0)); });
     var todo = open.slice(0, 6).map(function (t) { return '<span class="row1"><span>' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
     if (pick && open.length > 6) todo += '<span class="none">+' + (open.length - 6) + ' por fazer</span>';
-    var res = arr(ls('resolutions-v1').items).filter(function (r) { return r && !r.del && r.y === now.getFullYear(); }).slice(0, 6).map(function (r) {
+    var res = arr(ls('resolutions-v1').items).filter(function (r) { return r && !r.del && r.y === now.getFullYear(); }).sort(function (a, b) {   // same order as inside Resoluções
+      return ((a.v || 0) >= (a.g || 1)) - ((b.v || 0) >= (b.g || 1)) || (a.o != null ? a.o : (a.c || a.u || 0)) - (b.o != null ? b.o : (b.c || b.u || 0));
+    }).slice(0, 6).map(function (r) {
       return '<span class="row1"><span>' + esc(r.t) + '</span><small>' + (r.g ? (r.v || 0) + ' de ' + r.g + (r.un ? ' ' + esc(r.un) : '') : (r.v ? 'cumprida' : 'por cumprir')) + '</small></span>';
     }).join('') || '<span class="none">Sem resoluções</span>';
     dk.innerHTML = '<button class="pn wide" data-go="calendar"><h3>Próximos 7 dias</h3><span class="wk">' + week + '</span></button>' +
