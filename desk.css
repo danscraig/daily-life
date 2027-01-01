@@ -1,0 +1,35 @@
+/* Computer layout (wide screen with a mouse): a menu on the left and a home panel that uses the whole screen. The phone never gets the class "desk". */
+#side, #dk { display: none; }
+html.desk { --side: 220px; }
+html.desk #side { display: flex; position: fixed; left: 0; top: 0; bottom: 0; width: var(--side); z-index: 20; flex-direction: column; gap: 2px; padding: 22px 12px; overflow-y: auto; background: var(--paper); border-right: 1px solid var(--line); }
+#side button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 500 14px var(--font, "Outfit", sans-serif); text-align: left; cursor: pointer; }
+#side button:hover { background: rgba(110, 34, 51, .08); }
+#side button[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+#side svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#side svg [fill="#fff"] { fill: currentColor; }
+
+html.desk .iwin { left: var(--side); }
+html.desk #app-journal, html.desk #app-notes { padding-left: var(--side); }
+html.desk .tabs, html.desk .ntb { left: var(--side); }
+
+html.desk #home.ios { max-width: none; margin: 0; padding: 28px 40px 40px calc(var(--side) + 40px); overflow-y: auto; touch-action: auto; display: block; }
+html.desk #home.ios .igrid { display: none; }
+html.desk #home.ios .hello { padding: 0 0 20px; }
+html.desk .ihw { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+html.desk .ihw .wg { min-height: 150px; padding: 16px 18px; }
+html.desk .ihw .wg.bdw { min-height: 0; padding: 12px 18px; }
+html.desk #dk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+#dk .pn { background: var(--glass); box-shadow: var(--rim), var(--drop); border-radius: 24px; padding: 16px 18px; text-align: left; border: 0; color: var(--ink); font: inherit; cursor: pointer; min-width: 0; display: block; }
+#dk .wide { grid-column: 1 / -1; }
+#dk h3 { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+#dk .wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+#dk .dy { min-height: 150px; border-radius: 14px; background: rgba(255, 255, 255, .55); padding: 8px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+#dk .dy.today { box-shadow: inset 0 0 0 2px var(--accent); }
+#dk .dy > b { font-size: 12px; font-weight: 600; color: var(--mute); }
+#dk .ev1 { display: block; border-radius: 7px; padding: 3px 7px; font-size: 12px; line-height: 1.3; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dk .row1 { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; border-top: 1px solid var(--line); min-width: 0; }
+#dk .row1:first-of-type { border-top: 0; }
+#dk .row1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dk .row1 small { flex: none; color: var(--mute); font-size: 12.5px; }
+#dk .none { color: var(--mute); font-size: 13.5px; }
+@media (max-width: 1250px) { html.desk .ihw { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

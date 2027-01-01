@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();});});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script>
-<meta name="theme-color" content="#E3E2DF">
+<meta name="theme-color" content="#E8E0DF">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
@@ -553,6 +553,7 @@ function fitBox(t) {
 })();
 </script>
 <link rel="stylesheet" href="glass.css?v=6">
+<link rel="stylesheet" href="desk.css?v=1">
 </head>
 <body>
 
@@ -1700,7 +1701,7 @@ function fitBox(t) {
   /* home: when everything fits on the screen the page cannot be dragged up or down */
   function fitHome() {   // too tall for this screen? use the tighter layout, so no app is pushed off the bottom
     homeEl.classList.remove('tight', 'tight2', 'tight3');
-    if (homeEl.hidden) return;
+    if (homeEl.hidden || document.documentElement.classList.contains('desk')) return;   // the computer layout simply scrolls
     var over = function () { return homeEl.scrollHeight > homeEl.clientHeight + 1; };
     if (over()) { homeEl.classList.add('tight'); if (over()) { homeEl.classList.add('tight2'); if (over()) homeEl.classList.add('tight3'); } }
   }
@@ -1883,6 +1884,25 @@ function fitBox(t) {
       homeInfo(); refreshFrames(500);
     };
   }
+  /* for the computer layout (desk.js): go straight from one app to another, without the zoom from an icon */
+  window.__desk = {
+    occurs: occursOn,
+    current: function () { return icur || (!homeEl.hidden ? 'home' : !NE.hidden ? 'notes' : app); },
+    go: function (id) {
+      if (ibusy) return;
+      var was = icur;
+      if (icur && icur !== id) {
+        iwin.classList.add('off'); frames[icur].style.visibility = 'hidden'; icur = null;
+        iwin.getAnimations().concat(homeEl.getAnimations()).forEach(function (x) { x.cancel(); });
+      }
+      if (IAPPS[id]) {
+        if (icur === id) return;
+        if (homeEl.hidden) _show('home');
+        var fr = ensureFrame(id); icur = id; fr.style.visibility = 'visible'; fr.style.opacity = fr.__ready ? '1' : '0';
+        iwin.classList.remove('off');
+      } else { _show(id); if (was) refreshFrames(500); }
+    }
+  };
   /* the apps that live in this page (Check-in, Journal, Notes) fade and zoom in and out too, instead of cutting */
   var _show = show, tbusy = false;
   show = function (s) {
@@ -2055,5 +2075,6 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=16"></script>
 
+<script src="desk.js?v=1"></script>
 </body>
 </html>
