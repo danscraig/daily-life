@@ -125,6 +125,10 @@ button:active:not(:disabled):not(.te):not(.draft) { transform: scale(.97); }
 .gut > div:first-child { visibility: hidden; }
 .col { position: relative; height: calc(var(--hr) * var(--hrs)); border-left: 1px solid var(--line); background-image: linear-gradient(var(--line) 1px, transparent 1px); background-size: 100% var(--hr); }
 .te { position: absolute; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; padding: 2px 4px; border-radius: 7px; border: 1px solid var(--paper); color: #fff; font-size: 10.5px; line-height: 1.25; overflow: hidden; text-align: left; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.mc .chip, .tgad .chip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.mc.drop, .col.drop, .tgh button.drop { box-shadow: inset 0 0 0 2px var(--accent); }
+.moving { opacity: .35; }
+.ghost { position: fixed; left: 0; top: 0; z-index: 60; max-width: 160px; padding: 4px 10px; border-radius: 8px; color: #fff; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 12px 26px -8px rgba(58, 50, 45, .65); }
 .te.lift { z-index: 9; opacity: .92; box-shadow: 0 12px 26px -8px rgba(58, 50, 45, .65); border: 2px solid #fff; }
 .te b { display: block; font-weight: 600; }
 .te span { opacity: .9; }
@@ -218,7 +222,7 @@ function fitBox(t) {
 <div class="wrap">
   <div class="stick" id="stick">
   <header class="top">
-    <a class="ibtn" href="./" aria-label="Back to home">‹</a>
+    <a class="ibtn" href="index.html" aria-label="Back to home">‹</a>
     <h1 id="title"></h1>
     <button class="pill" id="today">Today</button>
   </header>
@@ -356,7 +360,7 @@ function fitBox(t) {
       h += '<button class="mc' + (d.getMonth() !== cur.getMonth() ? ' out' : '') + (ds === todayS ? ' today' : '') + (ds === sel ? ' sel' : '') + '" data-d="' + ds + '"><span class="n">' + d.getDate() + '</span>';
       h += laneCells(lanes, i % 7, ds, 3, 3, true);
       var room = Math.max(1, 3 - lanes.length);
-      ev.slice(0, room).forEach(function (e) { h += '<span class="chip' + (e.rp ? ' rp' : '') + '" style="background:' + esc(e.c || COLORS[0]) + '">' + esc(e.t || '(No title)') + '</span>'; });
+      ev.slice(0, room).forEach(function (e) { h += '<span class="chip' + (e.rp ? ' rp' : '') + '" data-ev="' + e.id + '" style="background:' + esc(e.c || COLORS[0]) + '">' + esc(e.t || '(No title)') + '</span>'; });
       if (ev.length > room) h += '<span class="more">+' + (ev.length - room) + '</span>';
       h += '</button>';
     }
@@ -395,7 +399,7 @@ function fitBox(t) {
       var one = !isMulti(e);
       var cls = 'chip seg' + (one || ds === e.d ? ' s' : '') + (one || ds === e.un ? ' e' : '') + (i < sg.en ? ' rb' : '') + (i > sg.s ? ' lb' : '') + (first ? ' fi' : '') + (e.rp ? ' rp' : '');
       var inner = first ? '<i style="width:' + (n > 1 ? 'calc(' + n + '*100% + ' + ((n - 1) * 3 - (month ? 6 : 0)) + 'px)' : '100%') + '">' + esc(e.t || '(No title)') + '</i>' : '&nbsp;';
-      h += (month ? '<span' : '<button') + ' class="' + cls + '"' + (month ? '' : ' data-id="' + e.id + '" data-d="' + ds + '"') + ' style="background:' + esc(e.c || COLORS[0]) + '">' + inner + (month ? '</span>' : '</button>');
+      h += (month ? '<span' : '<button') + ' class="' + cls + '"' + (month ? ' data-ev="' + e.id + '"' : ' data-id="' + e.id + '" data-d="' + ds + '"') + ' style="background:' + esc(e.c || COLORS[0]) + '">' + inner + (month ? '</span>' : '</button>');
     });
     return h;
   }
@@ -800,7 +804,7 @@ function fitBox(t) {
   }
   main.addEventListener('pointerdown', function (ev) {
     var te = ev.target.closest('.te'); if (!te || te.classList.contains('draft') || edit || pend || !te.dataset.id) return;
-    var e = byId(te.dataset.id); if (!e || !e.st || isMulti(e)) return;   // multi-day events are changed in the form
+    var e = byId(te.dataset.id); if (!e || !e.st || isMulti(e)) return;   // multi-day events move by whole days (below)
     var s0 = mins(e.st), en0 = e.en ? mins(e.en) : s0 + 60; if (en0 <= s0) en0 = s0 + 30;
     mdrag = { el: te, id: ev.pointerId, touch: ev.pointerType !== 'mouse', active: false, e: e, occ: te.dataset.d, s0: s0, en0: en0, s: s0,
       idx0: shown.findIndex(function (d) { return ymd(d) === te.dataset.d; }), cx: ev.clientX, cy: ev.clientY, x0: ev.clientX, y0: ev.clientY + sY(), c0y: ev.clientY };
@@ -841,6 +845,85 @@ function fitBox(t) {
   }
   main.addEventListener('pointerup', function (ev) { mdEnd(ev, false); });
   main.addEventListener('pointercancel', function (ev) { mdEnd(ev, true); });
+  /* drag an all-day or multi-day event to another day (month view, and the "all day" row of the week view):
+     it moves by whole days and keeps its length and hours. Same gestures and same question for repeating events. */
+  var ddrag = null;
+  function dayAt(x, y) {   // the day under the pointer: a month cell, or a column of the week
+    var list = main.querySelectorAll(view === 'month' ? '.mc' : '.col');
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right && (view !== 'month' || (y >= r.top && y <= r.bottom))) return list[i].dataset.d || list[i].dataset.col;
+    }
+    return '';
+  }
+  function dayDiff(a, b) { return Math.round((parse(b) - parse(a)) / 864e5); }
+  function ddMark() {   // light up the days the event would cover
+    var m = ddrag, from = ymd(addDays(parse(m.start), dayDiff(m.grab, m.to))), to = ymd(addDays(parse(from), m.len));
+    main.querySelectorAll('.mc, .col, .tgh button').forEach(function (el) { var d = el.dataset.d || el.dataset.col || el.dataset.open; el.classList.toggle('drop', d >= from && d <= to); });
+    m.ghost.style.transform = 'translate(' + (m.cx + 8) + 'px,' + (m.cy - 28) + 'px)';
+  }
+  function ddStop() {
+    var m = ddrag; if (!m) return;
+    clearTimeout(m.timer); clearInterval(m.scroller); if (m.ghost) m.ghost.remove(); ddrag = null;
+  }
+  function ddActivate() {
+    var m = ddrag; if (!m || m.active) return;
+    m.active = true;
+    var g = document.createElement('div'); g.className = 'ghost'; g.textContent = m.e.t || '(No title)'; g.style.background = m.e.c || COLORS[0]; document.body.appendChild(g); m.ghost = g;
+    main.querySelectorAll('[data-ev="' + m.e.id + '"], [data-id="' + m.e.id + '"]').forEach(function (el) { el.classList.add('moving'); });
+    try { main.setPointerCapture(m.id); } catch (x) {}
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {}
+    if (view === 'month') m.scroller = setInterval(function () {
+      if (m.cy > window.innerHeight - 70) window.scrollBy(0, 12);
+      else if (m.cy < document.getElementById('stick').offsetHeight + 30) window.scrollBy(0, -12);
+      else return;
+      m.to = dayAt(m.cx, m.cy) || m.to; ddMark();
+    }, 30);
+    ddMark();
+  }
+  main.addEventListener('pointerdown', function (ev) {
+    if (edit || pend || peek || ev.button > 0) return;
+    var el = ev.target.closest('.mc [data-ev], .tgad [data-id], .te[data-id]'); if (!el) return;
+    var e = byId(el.dataset.ev || el.dataset.id); if (!e || e.hol) return;
+    if (el.classList.contains('te') && !isMulti(e)) return;   // one-day timed blocks have their own drag
+    var grab = dayAt(ev.clientX, ev.clientY); if (!grab) return;
+    var multi = isMulti(e);
+    ddStop();
+    ddrag = { e: e, id: ev.pointerId, touch: ev.pointerType !== 'mouse', active: false, grab: grab, to: grab, occ: grab, start: multi ? e.d : grab, len: multi ? dayDiff(e.d, e.un) : 0, x0: ev.clientX, y0: ev.clientY, cx: ev.clientX, cy: ev.clientY };
+    if (ddrag.touch) ddrag.timer = setTimeout(ddActivate, 380);
+  });
+  document.addEventListener('pointermove', function (ev) {
+    var m = ddrag; if (!m || ev.pointerId !== m.id) return;
+    m.cx = ev.clientX; m.cy = ev.clientY;
+    if (!m.active) {
+      var moved = Math.abs(m.cx - m.x0) + Math.abs(m.cy - m.y0);
+      if (m.touch && moved > 10) ddStop();   // the finger scrolls instead
+      else if (!m.touch && moved > 5) ddActivate();
+      return;
+    }
+    m.to = dayAt(m.cx, m.cy) || m.to; ddMark();
+  });
+  function ddEnd(ev, cancelled) {
+    var m = ddrag; if (!m || ev.pointerId !== m.id) return;
+    var was = m.active; ddStop();
+    if (!was) return;
+    noClick = Date.now();
+    var delta = dayDiff(m.grab, m.to);
+    if (cancelled || !delta) { render(true); return; }
+    var e = m.e, ne = JSON.parse(JSON.stringify(e));
+    if (e.rp) {   // repeating: ne.d is the new date of the occurrence that was dragged
+      ne.d = ymd(addDays(parse(m.occ), delta)); pend = { orig: e, occ: m.occ, ne: ne };
+      em.className = 'modal'; showPop('Which events should move?', 'mv', true); em.hidden = false; render(true); return;
+    }
+    ne.d = ymd(addDays(parse(e.d), delta)); if (e.un) ne.un = ymd(addDays(parse(e.un), delta));
+    ne.u = Date.now();
+    for (var i = 0; i < items.length; i++) if (items[i].id === e.id) items[i] = ne;
+    save(); sel = ymd(addDays(parse(m.grab), delta)); render(true);
+  }
+  document.addEventListener('pointerup', function (ev) { ddEnd(ev, false); });
+  document.addEventListener('pointercancel', function (ev) { ddEnd(ev, true); });
+  document.addEventListener('touchmove', function (ev) { if (ddrag && ddrag.active) ev.preventDefault(); }, { passive: false });
+  main.addEventListener('contextmenu', function (ev) { if (ev.target.closest('.chip')) ev.preventDefault(); });
   function endDrag(ev) { if (drag && ev.pointerId === drag.id) drag = null; }
   main.addEventListener('pointerup', endDrag);
   main.addEventListener('pointercancel', endDrag);
@@ -868,6 +951,7 @@ function fitBox(t) {
     document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) ok = false; }, { passive: true });
     document.addEventListener('touchend', function (e) {
       if (!ok) return; ok = false;
+      if (Date.now() - noClick < 450) return;
       var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - st < 700) go(dx < 0 ? 1 : -1);
     }, { passive: true });
