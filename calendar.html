@@ -218,7 +218,9 @@ html.bk-on .nav { justify-content: flex-end; margin-bottom: 0; }
 .btabs button[aria-pressed="true"], .bside button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .book .mc { border-radius: 0; background: transparent; border-top: 1px solid var(--line); }
 .book .mgrid { gap: 0 3px; }
-.book .mc:not(.wd) { min-height: 88px; }
+.book .mc:not(.wd) { min-height: 82px; }   /* six-week months stay as tall as the Week pages */
+.seemore { display: block; margin: 10px auto 0; padding: 5px 16px; border-radius: 999px; background: #F3E0E4; color: #761F28; font: 500 12px var(--font); }
+.book .ag [hidden] { display: none; }
 .bhd { display: flex; flex-direction: column; margin-bottom: 12px; }
 .bhd i { font: 400 30px/1 "Pinyon Script", cursive; color: var(--accent); }
 .bhd b { font: 400 26px/1.2 var(--serif); }
@@ -256,7 +258,7 @@ html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; ma
 .col.today { background-color: rgba(118, 31, 40, .1); box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
 </style>
 <link rel="stylesheet" href="glass.css?v=8">
-<link rel="stylesheet" href="palette.css?v=2">
+<link rel="stylesheet" href="palette.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -550,6 +552,30 @@ html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; ma
   function weekHTML() { var a = weekStart(cur), d = []; for (var i = 0; i < 7; i++) d.push(addDays(a, i)); return gridHTML(d); }
   function dayHTML() { return gridHTML([cur]); }
 
+  /* Month in the book: the book stays as tall as it is in Week, and "Coming up" shows only what fits; "See more" opens the rest. */
+  var moreFor = '';   // the month whose whole list is open
+  function fitComing() {
+    if (!book() || view !== 'month') return;
+    var spread = main.querySelector('.spread'), pgs = spread.children, ag = pgs[1].querySelector('.ag'), key = cur.getFullYear() + '-' + cur.getMonth(), open = moreFor === key;
+    var old = pgs[1].querySelector('.seemore'); if (old) old.remove();
+    [].forEach.call(ag.children, function (c) { c.hidden = false; });
+    var ghost = document.createElement('div'); ghost.style.cssText = 'position:absolute;left:0;right:0;visibility:hidden';
+    ghost.innerHTML = bookHTML(weekBookHTML()); main.appendChild(ghost);
+    var tall = ghost.querySelector('.spread').offsetHeight; ghost.remove();
+    pgs[0].style.alignSelf = 'start'; tall = Math.max(tall, pgs[0].offsetHeight); pgs[0].style.alignSelf = '';
+    pgs[1].style.alignSelf = 'start';
+    var full = pgs[1].offsetHeight; pgs[1].style.alignSelf = '';
+    spread.style.height = open ? '' : tall + 'px';
+    if (full <= tall) return;
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'seemore'; btn.textContent = open ? 'See less' : 'See more';
+    pgs[1].appendChild(btn);
+    if (open) return;
+    var end = spread.getBoundingClientRect().top + tall - btn.offsetHeight - 34, cut = false, shown = [];
+    [].forEach.call(ag.children, function (c) { if (!cut && c.getBoundingClientRect().bottom > end) cut = true; c.hidden = cut; if (!cut) shown.push(c); });
+    if (shown.length && shown[shown.length - 1].classList.contains('upd')) shown[shown.length - 1].hidden = true;   // no day name left on its own
+  }
+  var fitT = 0;
+  window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { if (view === 'month' && book() && !edit) render(true); }, 150); });
   function render(keep) {   // keep: leave the scroll position alone; otherwise the page goes back to the top
     setTitle();
     document.body.classList.toggle('tgv', !flat());
@@ -559,6 +585,7 @@ html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; ma
     lay.hidden = !bookMq.matches; lay.textContent = phoneLay ? 'Book' : 'Calendar';
     var html = view === 'month' ? monthHTML() : view === 'week' ? (book() ? weekBookHTML() : weekHTML()) : dayHTML();
     main.innerHTML = book() ? bookHTML(html) : html;
+    fitComing();
     if (!keep) { window.scrollTo(0, 0); var t = tgEl(); if (t) t.scrollTop = 0; }
     lockMonth();
   }
@@ -821,6 +848,7 @@ html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; ma
   /* clicks on the page */
   main.addEventListener('click', function (ev) {
     if (Date.now() - noClick < 450) return;   // the click that ends a drag
+    if (ev.target.closest('.seemore')) { var mk = cur.getFullYear() + '-' + cur.getMonth(); moreFor = moreFor === mk ? '' : mk; render(true); return; }
     var bm = ev.target.closest('[data-mon]');
     if (bm) { if (edit) closeEditor(); cur = new Date(cur.getFullYear(), +bm.dataset.mon, 1); sel = null; render(); return; }
     var bv = ev.target.closest('[data-bv]');

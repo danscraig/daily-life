@@ -44,6 +44,9 @@ html.desk #dk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
 #dk .row1 { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; border-top: 1px solid var(--line); min-width: 0; }
 #dk .row1:first-of-type { border-top: 0; }
 #dk .row1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dk .tk { flex: none; align-self: center; width: 18px; height: 18px; padding: 0; border: 1.6px solid var(--accent); border-radius: 50%; background: transparent; cursor: pointer; }
+#dk .tk:hover { background: rgba(118, 31, 40, .18); }
+#dk .row1 .tx { flex: 1; min-width: 0; }
 #dk .row1 small { flex: none; color: var(--mute); font-size: 12.5px; }
 #dk .none { color: var(--mute); font-size: 13.5px; }
 

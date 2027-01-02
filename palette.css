@@ -48,3 +48,8 @@ html body.pl-todo > .wrap, html body.pl-meals > .wrap { padding-left: 0; padding
   html.bk-on .wrap { max-width: none; }
   html.bk-on .stick > .nav, html.bk-on #main { width: 100%; max-width: 1176px; margin-left: auto; margin-right: auto; }   /* the agenda keeps the size it had; only the header spans the page */
 }
+
+/* bottom bar of every mini app: the tabs sit together in the middle, they do not stretch across the bar */
+html .navbar .tabbar, html .tabs .in { display: flex; justify-content: center; gap: 6px; max-width: none; }
+html .tabbar button, html .tabs .tab { flex: 0 1 84px; min-width: 0; }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) { html .tabbar button, html .tabs .tab { flex-basis: 110px; } }

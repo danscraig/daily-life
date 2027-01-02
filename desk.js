@@ -31,15 +31,29 @@
   side.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
 
   var dk = document.createElement('section'); dk.id = 'dk'; home.appendChild(dk);
-  dk.addEventListener('click', function (e) { if (e.target.closest('.qa')) return; var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
+  function saveTd(td) {
+    try { localStorage.setItem('todo-v1', JSON.stringify(td)); } catch (err) { return false; }   // sync.js watches this and sends it to the cloud
+    try { var mt = ls('daily-life-sync-meta'); mt.dirty = true; localStorage.setItem('daily-life-sync-meta', JSON.stringify(mt)); } catch (err) {}
+    return true;
+  }
+  function setDone(id, s, o) {   // same fields as ticking inside To do; gives back what was there before
+    var td = ls('todo-v1'), t = arr(td.tasks).filter(function (x) { return x && x.id === id && !x.del; })[0]; if (!t) return null;
+    var was = { s: t.s, o: t.o }, now = Date.now(); t.s = s; t.u = now; if (o == null) delete t.o; else t.o = o;
+    arr(td.lists).forEach(function (l) { if (l && l.id === t.l) l.u = now; });
+    if (!saveTd(td)) return null; paint(); return was;
+  }
+  dk.addEventListener('click', function (e) {
+    var tk = e.target.closest('.tk');
+    if (tk) { var id = tk.dataset.id, was = setDone(id, 2); if (was && window.dlUndo) window.dlUndo('Feita', function () { setDone(id, was.s, was.o); }, 'Anular'); return; }
+  });
+  dk.addEventListener('click', function (e) { if (e.target.closest('.qa') || e.target.closest('.tk')) return; var b = e.target.closest('[data-go]'); if (b) { api.go(b.dataset.go); mark(); } });
   dk.addEventListener('submit', function (e) {   // a task typed straight into the To do panel
     e.preventDefault();
     var f = e.target.closest('.qa'); if (!f) return;
     var input = f.querySelector('input'), text = input.value.trim(); if (!text) return;
     var td = ls('todo-v1'), l = arr(td.lists).filter(function (x) { return x && x.id === f.dataset.l && !x.del; })[0]; if (!l) return;
     var now = Date.now(); td.tasks = arr(td.tasks); td.tasks.push({ id: 't' + now.toString(36) + Math.random().toString(36).slice(2, 6), l: l.id, t: text, s: 0, c: now, u: now }); l.u = now;
-    try { localStorage.setItem('todo-v1', JSON.stringify(td)); } catch (err) { return; }   // sync.js watches this and sends it to the cloud
-    try { var mt = ls('daily-life-sync-meta'); mt.dirty = true; localStorage.setItem('daily-life-sync-meta', JSON.stringify(mt)); } catch (err) {}
+    if (!saveTd(td)) return;
     input.value = ''; paint(); var n = dk.querySelector('.qa input'); if (n) n.focus();
   });
   /* computer only (CSS hides it on the phone): today's events sit in the same card as Check-in and Journal, and the meals go to the bottom row.
@@ -78,7 +92,7 @@
     var into = pick || arr(td.lists).filter(function (l) { return l && !l.del; }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); })[0];
     var old = dk.querySelector('.qa input'), typed = old ? old.value : '', had = old && document.activeElement === old;
     var qa = into ? '<form class="qa" data-l="' + esc(into.id) + '"><input type="text" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nova tarefa em ' + esc(into.n) + '" placeholder="' + (pick ? 'Nova tarefa' : 'Nova tarefa em ' + esc(into.n)) + '"><button aria-label="Adicionar tarefa">+</button></form>' : '';
-    var todo = open.map(function (t) { return '<span class="row1"><span>' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
+    var todo = open.map(function (t) { return '<span class="row1"><button type="button" class="tk" data-id="' + esc(t.id) + '" aria-label="Marcar como feita: ' + esc(t.t) + '"></button><span class="tx">' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
     var res = arr(ls('resolutions-v1').items).filter(function (r) { return r && !r.del && r.y === now.getFullYear(); }).sort(function (a, b) {   // same order as inside Resoluções
       return ((a.v || 0) >= (a.g || 1)) - ((b.v || 0) >= (b.g || 1)) || (a.o != null ? a.o : (a.c || a.u || 0)) - (b.o != null ? b.o : (b.c || b.u || 0));
     }).slice(0, 6).map(function (r) {
