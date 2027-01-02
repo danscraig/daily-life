@@ -204,7 +204,7 @@ html.bk-on .nav { justify-content: flex-end; margin-bottom: 0; }
 .book .mc.wd { padding: 8px 8px 10px; }
 .book .mc.wd.today { box-shadow: none; background: #FCF1F3; }
 .book .mc.drop { box-shadow: inset 0 0 0 2px var(--accent); }
-.book { position: relative; margin: 34px 54px 0 0; padding: 14px; border-radius: 22px; background: #E6E2D0 url("p-calendar.jpg"); background-size: 150px; box-shadow: 0 26px 46px -26px rgba(60, 20, 20, .6); }
+.book { position: relative; margin: 34px 54px 0 0; padding: 14px; border-radius: 22px; background: #E6E2D0 url("p-check.jpg"); background-size: 150px; box-shadow: 0 26px 46px -26px rgba(60, 20, 20, .6); }
 .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 62vh; border-radius: 10px; background: #FFFDF9; }
 .spread.one { grid-template-columns: 1fr; }
 .spread:not(.one)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 44px; margin-left: -22px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(90, 50, 40, .13) 48%, rgba(90, 50, 40, .22) 50%, rgba(90, 50, 40, .13) 52%, transparent); }
@@ -235,7 +235,7 @@ body.tgv .book { height: calc(100% - 44px); display: flex; flex-direction: colum
 body.tgv .spread { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 body.tgv .book .tg { box-shadow: none; }
 /* week: all-day events are small pale pills, so they read differently from the timed blocks */
-.tgad .chip, .book .adp { box-shadow: inset 0 0 0 40px rgba(255, 255, 255, .74); color: var(--ink); border-radius: 999px; font-size: 10px; line-height: 14px; font-weight: 500; }
+.tgad .chip, .book .adp { box-shadow: inset 0 0 0 40px rgba(255, 255, 255, .58); color: var(--ink); border-radius: 999px; font-size: 10px; line-height: 14px; font-weight: 500; }
 .tgad .chip { min-height: 0; height: 16px; padding-top: 1px; padding-bottom: 1px; }
 .ads { display: flex; flex-wrap: wrap; gap: 4px; }
 .ads:empty { display: none; }
@@ -252,7 +252,7 @@ body.tgv .book .tg { box-shadow: none; }
 .col.today { background-color: rgba(118, 31, 40, .1); box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
 </style>
 <link rel="stylesheet" href="glass.css?v=8">
-<link rel="stylesheet" href="palette.css?v=1">
+<link rel="stylesheet" href="palette.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -281,8 +281,8 @@ body.tgv .book .tg { box-shadow: none; }
   var EKEY = 'daily-life-events-v1';
   var MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  var COLORS = ['#86688F', '#B5697F', '#BE8458', '#B79B52', '#6C9378', '#5F8D8F', '#6A82AE', '#6F6B7C'];
-  var OLDCOL = {'#8f7376': '#86688F', '#bc6f63': '#B5697F', '#5f7e7c': '#BE8458', '#a9703f': '#B79B52', '#7f8060': '#6C9378', '#7a7352': '#5F8D8F', '#c79b6d': '#6A82AE', '#5b5049': '#6F6B7C', '#a064b0': '#86688F', '#d9709c': '#B5697F', '#e08a4f': '#BE8458', '#c99a2e': '#B79B52', '#5ba06e': '#6C9378', '#3e9da3': '#5F8D8F', '#5c80d0': '#6A82AE', '#7c7590': '#6F6B7C', '#e0568a': '#B5697F', '#f0883e': '#BE8458', '#e5b422': '#B79B52', '#4fae6a': '#6C9378', '#2fa3a8': '#5F8D8F', '#4f7fe0': '#6A82AE', '#6b6488': '#6F6B7C'};   // events saved with earlier colours show in the vivid set (nothing is rewritten until you edit the event)
+  var COLORS = ['#6E3A6B', '#C4808A', '#A8322D', '#BA8A3E', '#849A5C', '#2F5446', '#33466E', '#857A6E'];
+  var OLDCOL = {'#8f7376': '#6E3A6B', '#bc6f63': '#C4808A', '#5f7e7c': '#A8322D', '#a9703f': '#BA8A3E', '#7f8060': '#849A5C', '#7a7352': '#2F5446', '#c79b6d': '#33466E', '#5b5049': '#857A6E', '#a064b0': '#6E3A6B', '#d9709c': '#C4808A', '#e08a4f': '#A8322D', '#c99a2e': '#BA8A3E', '#5ba06e': '#849A5C', '#3e9da3': '#2F5446', '#5c80d0': '#33466E', '#7c7590': '#857A6E', '#e0568a': '#C4808A', '#f0883e': '#A8322D', '#e5b422': '#BA8A3E', '#4fae6a': '#849A5C', '#2fa3a8': '#2F5446', '#4f7fe0': '#33466E', '#6b6488': '#857A6E', '#86688f': '#6E3A6B', '#b5697f': '#C4808A', '#be8458': '#A8322D', '#b79b52': '#BA8A3E', '#6c9378': '#849A5C', '#5f8d8f': '#2F5446', '#6a82ae': '#33466E', '#6f6b7c': '#857A6E'};   // events saved with earlier colours show in the vivid set (nothing is rewritten until you edit the event)
   var CLABD = ['Personal', 'Birthdays', 'Work & study', 'Appointments', 'Health & sport', 'Travel', 'Family & friends', 'Public holidays'];
   var CLAB = CLABD.slice();   // what each colour is for; she can rename them (kept on this device only, so cloud sync leaves it alone)
   try { var cl = JSON.parse(localStorage.getItem('daily-life-cal-labels')); if (Array.isArray(cl)) cl.forEach(function (x, i) { if (i < CLAB.length && typeof x === 'string' && x.trim()) CLAB[i] = x.trim().slice(0, 30); }); } catch (e) {}

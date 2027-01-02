@@ -68,3 +68,6 @@ html.desk #dk .row1 { padding: 2px 0; }
 #dk .qa { display: flex; gap: 6px; margin-top: 8px; cursor: default; }
 #dk .qa input { flex: 1; min-width: 0; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 13.5px var(--font, "Outfit", sans-serif); }
 #dk .qa button { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 20px; line-height: 1; cursor: pointer; }
+
+/* the To do panel holds the whole list: a long one scrolls inside the panel */
+html.desk #dk .tl { display: block; max-height: 22vh; overflow-y: auto; overscroll-behavior: contain; }

@@ -3,7 +3,7 @@
   var api = window.__desk; if (!api || window.parent !== window || /[?&]embed=1/.test(location.search)) return;
   var root = document.documentElement, mq = window.matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)');
   var home = document.getElementById('home'), jr = document.getElementById('app-journal'), nt = document.getElementById('app-notes'), iwin = document.getElementById('iwin');
-  var VIVID = { '#8f7376': '#86688F', '#bc6f63': '#B5697F', '#5f7e7c': '#BE8458', '#a9703f': '#B79B52', '#7f8060': '#6C9378', '#7a7352': '#5F8D8F', '#c79b6d': '#6A82AE', '#5b5049': '#6F6B7C', '#a064b0': '#86688F', '#e0568a': '#B5697F', '#f0883e': '#BE8458', '#e5b422': '#B79B52', '#4fae6a': '#6C9378', '#2fa3a8': '#5F8D8F', '#4f7fe0': '#6A82AE', '#6b6488': '#6F6B7C' };   // same colour set as calendar.html
+  var VIVID = { '#8f7376': '#6E3A6B', '#bc6f63': '#C4808A', '#5f7e7c': '#A8322D', '#a9703f': '#BA8A3E', '#7f8060': '#849A5C', '#7a7352': '#2F5446', '#c79b6d': '#33466E', '#5b5049': '#857A6E', '#a064b0': '#6E3A6B', '#e0568a': '#C4808A', '#f0883e': '#A8322D', '#e5b422': '#BA8A3E', '#4fae6a': '#849A5C', '#2fa3a8': '#2F5446', '#4f7fe0': '#33466E', '#6b6488': '#857A6E' , '#86688f': '#6E3A6B', '#b5697f': '#C4808A', '#be8458': '#A8322D', '#b79b52': '#BA8A3E', '#6c9378': '#849A5C', '#5f8d8f': '#2F5446', '#6a82ae': '#33466E', '#6f6b7c': '#857A6E'};   // same colour set as calendar.html
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function arr(a) { return Array.isArray(a) ? a : []; }
@@ -63,7 +63,7 @@
       days.push({ d: d, ds: ds, ad: list.filter(function (e) { return e.ad || !e.st; }), tm: list.filter(function (e) { return !e.ad && e.st; }) });
     }
     var rows = Math.max.apply(null, days.map(function (x) { return x.ad.length; }));   // same all-day space in every column, so the line sits level
-    var col = function (e) { return esc(e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#86688F'); };
+    var col = function (e) { return esc(e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#6E3A6B'); };
     days.forEach(function (x) {
       var ad = x.ad.map(function (e) { return '<span class="ev1" style="background:' + col(e) + '">' + esc(e.t || '(sem título)') + '</span>'; }).join('');
       var tm = x.tm.map(function (e) { return '<span class="evt" style="border-left-color:' + col(e) + '"><small>' + esc(e.st) + '</small>' + esc(e.t || '(sem título)') + '</span>'; }).join('');
@@ -78,8 +78,7 @@
     var into = pick || arr(td.lists).filter(function (l) { return l && !l.del; }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); })[0];
     var old = dk.querySelector('.qa input'), typed = old ? old.value : '', had = old && document.activeElement === old;
     var qa = into ? '<form class="qa" data-l="' + esc(into.id) + '"><input type="text" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nova tarefa em ' + esc(into.n) + '" placeholder="' + (pick ? 'Nova tarefa' : 'Nova tarefa em ' + esc(into.n)) + '"><button aria-label="Adicionar tarefa">+</button></form>' : '';
-    var todo = open.slice(0, 6).map(function (t) { return '<span class="row1"><span>' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
-    if (pick && open.length > 6) todo += '<span class="none">+' + (open.length - 6) + ' por fazer</span>';
+    var todo = open.map(function (t) { return '<span class="row1"><span>' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
     var res = arr(ls('resolutions-v1').items).filter(function (r) { return r && !r.del && r.y === now.getFullYear(); }).sort(function (a, b) {   // same order as inside Resoluções
       return ((a.v || 0) >= (a.g || 1)) - ((b.v || 0) >= (b.g || 1)) || (a.o != null ? a.o : (a.c || a.u || 0)) - (b.o != null ? b.o : (b.c || b.u || 0));
     }).slice(0, 6).map(function (r) {
@@ -87,7 +86,7 @@
     }).join('') || '<span class="none">Sem resoluções</span>';
     dk.innerHTML = '<button class="pn wide" data-go="calendar"><h3>Próximos 7 dias</h3><span class="wk">' + week + '</span></button>' +
       '<button class="pn" data-go="meals"><h3>Refeições</h3><span class="ml"><small>Almoço</small><span>' + ihL.innerHTML + '</span></span><span class="ml"><small>Lanche</small><span>' + ihS.innerHTML + '</span></span></button>' +
-      '<div class="pn" data-go="todo"><button type="button" class="pt"><h3>' + (pick ? esc(pick.n) : 'To do') + '</h3></button>' + todo + qa + '</div><button class="pn" data-go="resolutions"><h3>Resoluções ' + now.getFullYear() + '</h3>' + res + '</button>';
+      '<div class="pn" data-go="todo"><button type="button" class="pt"><h3>' + (pick ? esc(pick.n) : 'To do') + '</h3></button><span class="tl">' + todo + '</span>' + qa + '</div><button class="pn" data-go="resolutions"><h3>Resoluções ' + now.getFullYear() + '</h3>' + res + '</button>';
   }
   function mark() {
     var cur = api.current();

@@ -123,9 +123,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <link rel="stylesheet" href="glass.css?v=8">
-<link rel="stylesheet" href="tex.css?v=4">
-<link rel="stylesheet" href="planner.css?v=2">
-<link rel="stylesheet" href="palette.css?v=1">
+<link rel="stylesheet" href="tex.css?v=5">
+<link rel="stylesheet" href="planner.css?v=3">
+<link rel="stylesheet" href="palette.css?v=2">
 </head>
 <body class="pl-todo">
 <div class="wrap">
@@ -177,29 +177,12 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     $('home').hidden = !!cur; $('up').hidden = !cur; $('more').hidden = !cur;
     $('ttl').textContent = cur ? l.n : 'To do';
     $('main').innerHTML = cur ? topicHTML(l) : topicsHTML();
-    fit();
   }
-  /* each topic card shows as much of its list as fits: at most the height of the screen below the "new topic" row */
-  function fit() {
-    var g = document.querySelector('.tgrid'); if (!g) return;
-    var max = Math.max(260, window.innerHeight - (g.getBoundingClientRect().top + window.scrollY) - 16);
-    [].forEach.call(g.children, function (card) {
-      var rows = card.querySelectorAll('.pv'), more = card.querySelector('.pm'), n = rows.length; if (!more) return;
-      [].forEach.call(rows, function (r) { r.hidden = false; }); more.hidden = true;
-      while (card.offsetHeight > max && n > 1) {
-        rows[--n].hidden = true;
-        more.hidden = false; more.textContent = '+' + (rows.length - n) + more.dataset.w;
-      }
-    });
-  }
-  window.addEventListener('resize', fit);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   function previewHTML(l, ts) {   // the first open tasks of the topic (ongoing first); done ones only when nothing else is left
     var open = ts.filter(function (t) { return t.s !== 2; }).sort(function (a, b) { return ((b.s || 0) === 1) - ((a.s || 0) === 1) || ord(a) - ord(b); });
     var list = open.length ? open : ts.slice().sort(function (a, b) { return (b.u || 0) - (a.u || 0); }), h = '';
     if (!list.length) return '';
     list.forEach(function (t) { h += '<span class="pv" data-s="' + (t.s === 2 ? 2 : (prog(l) ? (t.s || 0) : 0)) + '"><i></i><span>' + esc(t.t) + '</span></span>'; });
-    h += '<span class="pm" data-w="' + (open.length ? ' por fazer' : ' feitas') + '" hidden></span>';   // filled in by fit()
     return '<span class="pvs">' + h + '</span>';
   }
   function topicsHTML() {

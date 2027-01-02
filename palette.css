@@ -19,3 +19,11 @@ html #side button:hover { background: rgba(127, 143, 94, .16); }
 html .ihw .chip:not(.on) { background: var(--orchid); }
 /* the cards' coloured edge is sage */
 html body[class*="pl-"] .step, html body[class*="pl-"] .pcard, html body.pl-todo .task, html body.pl-meals .day, html body.pl-meals .rc, html body.pl-outfits .dcard, html #app-journal .row { border-left-color: var(--sage); }
+
+/* one header for every app: same back button, title size and side margin */
+html .top h1, html .bar .brand { font-size: 28px; line-height: 1.2; text-align: left; margin-left: 0; }
+html .top > .ibtn, html .bar > .back { width: 40px; height: 40px; font-size: 22px; }
+html #title { font-size: 24px; }
+body.pl-todo .wrap, body.pl-meals .wrap { padding-left: 16px; padding-right: 16px; }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) { body.pl-todo .wrap, body.pl-meals .wrap { padding-left: 32px; padding-right: 32px; } }
+html .bar .brand { color: var(--accent); }
