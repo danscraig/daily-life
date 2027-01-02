@@ -89,3 +89,7 @@ html .midadd svg { width: 24px; height: 24px; fill: none; stroke: currentColor; 
 html body #addp.plusfab.plusfab { display: none; }
 html body #nmenu.nmenu.nmenu:not(.nsortm) { left: 50%; right: auto; translate: -50% 0; min-width: 180px; bottom: calc(max(2px, env(safe-area-inset-bottom, 0px) - 18px) + 84px); }
 html.desk body #nmenu.nmenu.nmenu:not(.nsortm) { left: calc(50% + var(--side) / 2); }
+html .tabs .in.mid2j > .tab:nth-child(2) { margin-right: 70px; }
+html.jbook #app-journal::after { content: ""; position: fixed; left: var(--side); right: 0; bottom: 0; z-index: 19; height: 60px; background: #FFFCF6; border-top: 1px solid rgba(118, 31, 40, .25); box-shadow: 0 -6px 18px rgba(40, 20, 20, .08); }
+html.desk #app-journal .plusfab.plusfab.plusfab { left: calc(50% + var(--side) / 2 - 28px); }
+html.desk:not(.jbook) #app-journal .plusfab.plusfab.plusfab { left: calc(50% + var(--side) / 2 - 28px); }

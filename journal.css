@@ -221,3 +221,9 @@ html.desk #app-journal .now .chips .chip .aic { margin: 0; width: 36px; height: 
   #app-journal .pfilters .pf .n { font-size: 10px; }
 }
 @media (max-height: 760px) { html.desk #app-journal .now .chips .chip[data-aid] { height: 50px; min-height: 50px; } }
+/* computer: the agenda ends above the white bar with the + */
+html.jbook.jday #app-journal .book .spread { height: min(max(62vh, 500px), calc(100vh - 240px)); }
+html.jbook #app-journal > .wrap { padding-bottom: 60px; }
+html.jbook:not(.jday) #app-journal .book .spread { height: min(max(62vh, 500px), calc(100vh - 240px)); }
+html.jbook.jov #app-journal .book .spread { height: calc(100vh - 240px); }
+html.jbook:not(.jday) #app-journal .book .pg { min-height: 0; overflow-y: auto; }
