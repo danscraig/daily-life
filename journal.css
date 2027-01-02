@@ -227,3 +227,26 @@ html.jbook #app-journal > .wrap { padding-bottom: 60px; }
 html.jbook:not(.jday) #app-journal .book .spread { height: min(max(62vh, 500px), calc(100vh - 240px)); }
 html.jbook.jov #app-journal .book .spread { height: calc(100vh - 240px); }
 html.jbook:not(.jday) #app-journal .book .pg { min-height: 0; overflow-y: auto; }
+
+/* a day longer than the screen: everything written is shown. Phone: the page scrolls. Computer: the book grows downwards. */
+html.jday.jlong:not(.jbook):not(.kb) #app-journal > .wrap { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; padding-bottom: calc(var(--tabh, 74px) + 30px); }
+html.jday.jlong:not(.jbook):not(.kb) #app-journal #main, html.jday.jlong:not(.jbook):not(.kb) #app-journal #main > .rows { flex: none; }
+html.jday.jlong:not(.jbook):not(.kb) #app-journal #main .rows > .now { flex: none; overflow: visible; }
+html.jday.jlong:not(.jbook) #app-journal .pasts { max-height: none; overflow: visible; }
+html.jbook.jday.jlong #app-journal .book .spread, html.jbook:not(.jday) #app-journal .book .spread:has(.wd) { height: auto; min-height: min(max(62vh, 500px), calc(100vh - 240px)); grid-template-rows: auto; }
+html.jbook.jday.jlong #app-journal .book .pg, html.jbook.jday.jlong #app-journal .book .pg > .rows, html.jbook:not(.jday) #app-journal .book .spread:has(.wd) .pg { overflow: visible; }
+html.jbook.jday.jlong #app-journal .book .pg > .rows { flex: none; }
+html.jbook.jday.jlong #app-journal .book .rows > .now { flex: none; }
+html.jbook.jday.jlong #app-journal > .wrap, html.jbook #app-journal > .wrap:has(.wd) { padding-bottom: 92px; }
+/* week: the whole text of each day */
+#app-journal .wd .tx { display: block; overflow: visible; -webkit-line-clamp: none; }
+/* small screens: a day with little text still fits without scrolling */
+@media (max-height: 700px) {
+  html.jday:not(.jbook) #app-journal .pasts { max-height: 82px; }
+  html:not(.desk) #app-journal .now .chips { row-gap: 2px; }
+  html:not(.desk) #app-journal .now .chips .chip[data-aid] { height: 54px; min-height: 54px; gap: 1px; line-height: 1.05; }
+  html:not(.desk) #app-journal .now .chips .chip[data-aid] .aic { width: 30px; height: 30px; padding: 7px; }
+  html.desk #app-journal .now .chips .chip[data-aid] { height: 46px; min-height: 46px; line-height: 1; }
+  html.desk #app-journal .now .chips .chip[data-aid] .aic { width: 24px; height: 24px; }
+  html.jbook #app-journal .mood { margin-bottom: 4px; }
+}

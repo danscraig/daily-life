@@ -592,7 +592,7 @@ function fitBox(t) {
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
 <link rel="stylesheet" href="palette.css?v=7">
-<link rel="stylesheet" href="journal.css?v=9">
+<link rel="stylesheet" href="journal.css?v=10">
 </head>
 <body>
 
@@ -960,14 +960,15 @@ function fitBox(t) {
   });
   function autosize(t) { fitBox(t); }
   /* Day page: "remember" and "learned" share the room that is there. What is written stays in sight: the box with less text
-     gives up its empty lines; only when both are long do they split it and scroll. */
-  function fitDay() {
+     gives up its empty lines; when the day is longer than the screen (class jlong) the page or the book grows and everything can be read. */
+  function fitDay(typed) {
     var now = main.querySelector('.rows > .now'); if (!now || !now.getClientRects().length) return;
     var boxes = [now.querySelector('.rem'), now.querySelector('.learn')]; if (!boxes[0] || !boxes[1]) return;
     var ta = boxes.map(function (b) { return b.querySelector('textarea'); });
     boxes.forEach(function (b) { b.style.flex = ''; b.style.minHeight = ''; });
     if (document.documentElement.classList.contains('kb') && !book()) return;   // keyboard open: the page scrolls and the boxes grow with the text
-    var keep = now.scrollTop, caret = document.activeElement;
+    var root = document.documentElement, se = document.scrollingElement || root, pageTop = se.scrollTop, caret = document.activeElement;
+    root.classList.remove('jlong');   // measure on the page of normal size
     // what each box needs: its text, measured in a box of no height
     var need = boxes.map(function (b, i) {
       var t = ta[i], was = t.style.flex; b.style.flex = '0 0 auto'; b.style.minHeight = '0px';
@@ -980,15 +981,16 @@ function fitBox(t) {
     var cs = getComputedStyle(now), used = 0;
     [].forEach.call(now.children, function (c) { var s = getComputedStyle(c); used += c.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); });
     var room = now.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used - 1;
-    var min = need.map(function (n) { return Math.min(n, 70); }), h;
+    var h, other = book() ? main.querySelector('.pg + .pg > .rows') : main.querySelector('.pasts');
+    var long = need[0] + need[1] > room || !!other && other.scrollHeight > other.clientHeight + 1;
     if (need[0] + need[1] <= room) { var free = room - need[0] - need[1]; h = [need[0] + free * 2 / 3, need[1] + free / 3]; }
-    else {
-      var half = room / 2;
-      h = need[1] <= half ? [room - need[1], need[1]] : need[0] <= half ? [need[0], room - need[0]] : [half, half];
+    else h = need;
+    boxes.forEach(function (b, i) { b.style.flex = '0 0 ' + (long ? Math.ceil(h[i]) : Math.floor(h[i])) + 'px'; });
+    root.classList.toggle('jlong', long);
+    if (se.scrollTop !== pageTop) se.scrollTop = pageTop;
+    if (typed && long && caret && caret.tagName === 'TEXTAREA' && caret.selectionStart === caret.value.length) {   // writing at the end: the last line stays above the bar
+      var over = caret.getBoundingClientRect().bottom + 100 - window.innerHeight; if (over > 0) se.scrollTop += over;
     }
-    boxes.forEach(function (b, i) { b.style.flex = '0 0 ' + Math.floor(Math.max(min[i], h[i])) + 'px'; });
-    now.scrollTop = keep;
-    if (caret && caret.tagName === 'TEXTAREA' && caret.selectionStart === caret.value.length) caret.scrollTop = caret.scrollHeight;
   }
   var fitT;
   function fitLater() { clearTimeout(fitT); fitT = setTimeout(fitDay, 120); }
@@ -1165,7 +1167,7 @@ function fitBox(t) {
       var cv = t.value, cs = t.selectionStart, ca = lineStart(cv, cs), cl = cv.slice(ca, cs);
       if (cl === '- ' || cl === '* ') { t.setSelectionRange(ca, cs); putText(t, BUL); return; }
     }
-    if (t.tagName === 'TEXTAREA' && t.dataset.y) { autosize(t); put(+t.dataset.y, sel.m, sel.d, t.value, t.dataset.f); setStatus('Saving…'); fitDay(); }
+    if (t.tagName === 'TEXTAREA' && t.dataset.y) { autosize(t); put(+t.dataset.y, sel.m, sel.d, t.value, t.dataset.f); setStatus('Saving…'); fitDay(true); }
   });
   main.addEventListener('change', function (e) { if (e.target.classList.contains('ysel')) { calY = +e.target.value; render(); } });
   main.addEventListener('focusout', function (e) { if (e.target.tagName === 'TEXTAREA') { flush(); } });
