@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();});});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script>
 <meta name="theme-color" content="#F3EDDF">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Daily</title>
@@ -475,7 +475,7 @@ html.onhome body::before { display: none; }
 .ic svg { width: 32px; height: 32px; stroke: #fff; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; position: relative; z-index: 1; }
 .ic .lb { font-size: 11.5px; font-weight: 500; letter-spacing: .01em; text-align: center; line-height: 1.15; text-shadow: 0 1px 6px rgba(255, 255, 255, .7); max-width: 74px; }
 .ic.cal { grid-column: 1; }   /* first row: calendar and to do */
-.ic[data-app="check"] { grid-column-start: 1; }
+.ic[data-app="diary"] { grid-column-start: 1; }
 .ic.cal .sq { background: #fff; }
 .ic.cal .sq::after { display: none; }
 .ic .wd { position: absolute; top: 9px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 600; color: #BC6F63; text-transform: uppercase; letter-spacing: .08em; z-index: 1; }
@@ -592,6 +592,7 @@ function fitBox(t) {
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=3">
 <link rel="stylesheet" href="palette.css?v=3">
+<link rel="stylesheet" href="journal.css?v=1">
 </head>
 <body>
 
@@ -604,11 +605,6 @@ function fitBox(t) {
     <h1>Hi, <span class="nm2">Daniela!</span></h1>
   </header>
   <nav class="apps" aria-label="Your apps" hidden>
-    <button class="app" data-app="check">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
-      <span class="atxt"><span class="aname">Daily Check-in<span class="sk" id="csk"></span></span><span class="ameta" id="cmeta"></span></span>
-      <span class="go" aria-hidden="true">›</span>
-    </button>
     <button class="app" data-app="diary">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.6 7.6"></path><circle cx="11" cy="11" r="2"></circle></svg></span>
       <span class="atxt"><span class="aname">Journal<span class="sk" id="jsk"></span></span><span class="ameta" id="jmeta"></span></span>
@@ -647,7 +643,6 @@ function fitBox(t) {
     <button class="wg" data-open="meals" style="animation-delay:70ms"><span class="t" style="color:#A9703F">Refeições</span><span class="mr"><small>Almoço</small><b id="ih_l"></b></span><span class="mr"><small>Lanche</small><b id="ih_s"></b></span></button>
     <button class="wg" data-open="skincare" style="animation-delay:100ms"><span class="t" style="color:#7F8060">Skincare</span><span class="night" id="ih_n"></span><span class="chips" id="ih_chips"></span></button>
     <div class="wg" style="animation-delay:130ms"><span class="t" style="color:#7A7352">Hoje</span>
-      <button class="hb" data-app="check"><span class="tick" id="ih_ct"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm">Check-in</span><span class="fl" id="ih_cf"></span></button>
       <button class="hb" data-app="diary"><span class="tick" id="ih_jt"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm">Journal</span><span class="fl" id="ih_jf"></span></button>
     </div>
   </section>
@@ -656,7 +651,6 @@ function fitBox(t) {
     <button class="ic cal" data-open="calendar" aria-label="Calendar" style="animation-delay:160ms"><span class="sq"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="lb">Calendar</span></button>
     <button class="ic" data-open="todo" aria-label="To do" style="animation-delay:185ms"><span class="sq" style="background:linear-gradient(160deg,#93A9C4,#5B7799)"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5"/><path d="M12 7.5h8"/><path d="M4 16l2 2 3.5-3.5"/><path d="M12 16.5h8"/></svg></span><span class="lb">To do</span></button>
     <button class="ic" data-open="expenses" aria-label="Despesas" style="animation-delay:198ms"><span class="sq" style="background:linear-gradient(160deg,#A8788A,#761F28)"><svg viewBox="0 0 24 24"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10h9M4 14h8"/></svg></span><span class="lb">Despesas</span></button>
-    <button class="ic" data-app="check" style="animation-delay:210ms"><span class="sq" style="background:linear-gradient(160deg,#A8A17E,#7A7352)"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="lb">Check-in</span></button>
     <button class="ic" data-app="diary" style="animation-delay:235ms"><span class="sq" style="background:linear-gradient(160deg,#C0A7A8,#8F7376)"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></span><span class="lb">Journal</span></button>
     <button class="ic" data-open="movies" style="animation-delay:260ms"><span class="sq" style="background:linear-gradient(160deg,#9FB1AF,#5F7E7C)"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12.5" rx="3"/><path d="M10 8.5v5l4.2-2.5z" fill="#fff"/><path d="M8 20.5h8"/></svg></span><span class="lb">Movies</span></button>
     <button class="ic" data-open="skincare" aria-label="Skincare" style="animation-delay:285ms"><span class="sq" style="background:linear-gradient(160deg,#B7B79B,#7F8060)"><svg viewBox="0 0 24 24"><rect x="8" y="9" width="8" height="12" rx="2"/><path d="M10 9V5h4v4M9 3h6"/></svg></span><span class="lb">Skincare</span></button>
@@ -678,9 +672,8 @@ function fitBox(t) {
   <header class="bar">
     <button class="back" id="back" aria-label="Back to home">‹</button>
     <span class="brand" id="appname"></span>
-    <button class="swl" id="swl"></button>
     <button class="jtoday" id="jtoday" hidden>Today</button>
-    <button class="hb" id="actset" hidden aria-label="Activity settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+    <button class="hb" id="actset" aria-label="Activity settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
     <span class="status" id="status" role="status"></span>
   </header>
   <div id="banner"></div>
@@ -688,7 +681,8 @@ function fitBox(t) {
 </div>
 <nav class="tabs" aria-label="Sections"><div class="in">
   <button class="tab" data-view="day"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>Day</button>
-  <button class="tab" data-view="cal"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M3 9h18M8 2v4M16 2v4"></path></svg>Calendar</button>
+  <button class="tab" data-view="week"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M3 9h18M9 9v12M15 9v12"></path></svg>Week</button>
+  <button class="tab" data-view="month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M3 9h18M8 2v4M16 2v4"></path></svg>Month</button>
   <button class="tab" data-view="ov"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>Overview</button>
 </div></nav>
 </div>
@@ -750,7 +744,7 @@ function fitBox(t) {
   function gl(y, m, d) { var o = store[y + '-' + pad(m)]; return (o && o.l && o.l[pad(d)]) || ''; }
   function gm(y, m, d) { var o = store[y + '-' + pad(m)]; return (o && o.m[pad(d)]) || 0; }
   function ga(y, m, d) { var o = store[y + '-' + pad(m)]; return (o && o.a[pad(d)]) || []; }
-  function hasApp(a, y, m, d) { return a === 'diary' ? !!g(y, m, d) : !!(gl(y, m, d) || gm(y, m, d) || ga(y, m, d).length); }
+  function hasApp(a, y, m, d) { return !!(g(y, m, d) || gl(y, m, d) || gm(y, m, d) || ga(y, m, d).length); }
   function has(y, m, d) { return hasApp(app, y, m, d); }
   function empty(o) { return !Object.keys(o.t).length && !Object.keys(o.m).length && !Object.keys(o.a).length && !Object.keys(o.l || {}).length; }
   function touch(k) { dirty.add(k); clearTimeout(timer); timer = setTimeout(flush, 800); setStatus('Saving…'); }
@@ -779,7 +773,7 @@ function fitBox(t) {
   }
   function allEntries(a) {
     a = a || app;
-    return allRaw().filter(function (e) { return a === 'diary' ? !!e.t : !!(e.l || e.mood || e.a.length); });
+    return allRaw().filter(function (e) { return !!(e.t || e.l || e.mood || e.a.length); });
   }
   function allRaw() {
     var out = [];
@@ -840,19 +834,6 @@ function fitBox(t) {
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
   window.addEventListener('pagehide', flush);
 
-  /* Check-in | Journal switch: same day, same calendar, just the other half of it */
-  function switchApp(a) {
-    if (a === app) return;
-    if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') flush();
-    app = a; query = '';
-    ovTab.hidden = a === 'diary'; document.getElementById('actset').hidden = a !== 'check';
-    tabsIn.style.gridTemplateColumns = 'repeat(' + (a === 'diary' ? 2 : 3) + ', 1fr)';
-    document.getElementById('appname').textContent = a === 'diary' ? 'Journal' : 'Check-in';
-    if (view === 'ov' && a === 'diary') view = 'day';
-    document.documentElement.dataset.ac = a;
-    render();
-  }
-
   /* day view */
   function shift(n) { var t = new Date(sel.y, sel.m - 1, sel.d + n); sel = { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; render(); }
   function dayYears() {
@@ -860,42 +841,85 @@ function fitBox(t) {
     for (var y = TY; y >= min; y--) if (validDate(y, sel.m, sel.d) && !isFuture(y, sel.m, sel.d)) out.push(y);
     return out;
   }
+  /* the agenda: on a computer an open book (like the Calendar), on the phone one page under the other */
+  var bookMq = window.matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)');
+  function book() { return bookMq.matches; }
+  function dayBlock(y, m, d, ro, label) {   // one year's entry for this day; only the day on screen can be written
+    var mv = gm(y, m, d), da = ga(y, m, d), t = g(y, m, d), l = gl(y, m, d), dis = loaded ? '' : ' disabled';
+    var head = '<div class="yr"><span class="y">' + y + '</span><span class="ago">' + label + '</span><span class="wk">' + WD[new Date(y, m - 1, d).getDay()].slice(0, 3) + '</span></div>';
+    if (ro) {
+      var tags = da.map(actName).filter(Boolean).map(function (n) { return '<span class="tg1">' + esc(n) + '</span>'; }).join('');
+      var body = (mv || tags ? '<div class="tags">' + (mv ? '<span class="mj" title="' + MOODS[mv - 1][1] + '">' + MOODS[mv - 1][0] + '</span>' : '') + tags + '</div>' : '') +
+        (t ? '<p class="past">' + esc(t) + '</p>' : '') + (l ? '<div class="learn"><span class="ll">Something I learned</span><p class="past">' + esc(l) + '</p></div>' : '');
+      return '<section class="row">' + head + (body || '<p class="past">—</p>') + '</section>';
+    }
+    var mh = '<div class="mood" role="group" aria-label="Mood">' + MOODS.map(function (x, i) {
+      return '<button data-mood="' + (i + 1) + '" data-y="' + y + '" aria-pressed="' + (mv === i + 1) + '" aria-label="' + x[1] + '"' + dis + '>' + x[0] + '</button>';
+    }).join('') + (mv ? '<span class="lbl">' + MOODS[mv - 1][1] + '</span>' : '') + '</div>';
+    var ch = acts.length ? '<div class="chips" role="group" aria-label="Activities">' + visActs().map(function (a) {
+      return '<button class="chip" data-aid="' + a.id + '" data-y="' + y + '" aria-pressed="' + (da.indexOf(a.id) !== -1) + '"' + dis + '>' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + '</button>';
+    }).join('') + '</div>' : '<div class="chips"><button class="chip ghost" data-act="editacts">+ Add daily activities</button></div>';
+    var ta = '<div class="rem"><span class="lone">Something to remember' + BULB + '</span><textarea data-y="' + y + '" rows="1" aria-label="Something to remember"' + (loaded ? '' : ' placeholder="Opening your diary…" disabled') + '>' + esc(t) + '</textarea></div>';
+    var lr = '<div class="learn"><span class="ll">Something I learned' + BULB + '</span><textarea data-y="' + y + '" data-f="l" rows="1" aria-label="Something I learned"' + dis + '>' + esc(l) + '</textarea></div>';
+    return '<section class="row now">' + head + mh + ch + ta + lr + '</section>';
+  }
+  function navHTML(title, sub, label) {
+    return '<div class="nav"><button class="step" data-act="prev" aria-label="Previous ' + label + '">‹</button>' +
+      '<div class="center"><span class="dayname">' + title + '</span>' + (sub ? '<span class="daysub">' + sub + '</span>' : '') + '</div>' +
+      '<button class="step" data-act="next" aria-label="Next ' + label + '">›</button></div>';
+  }
   function dayHTML() {
-    var m = sel.m, d = sel.d, isToday = m === TM && d === TD;
-    var j = app === 'diary', fy = sel.y;   // fy: the year of the day on screen, the only one that can be written
-    isToday = isToday && fy === TY;
-    var wd = validDate(fy, m, d) ? WD[new Date(fy, m - 1, d).getDay()] : 'Leap day';
-    var ys = dayYears(), canWrite = validDate(fy, m, d) && !isFuture(fy, m, d);
-    ys = (canWrite ? [fy] : []).concat(ys.filter(function (y) { return y !== fy && (!j || y === fy - 1 || g(y, m, d)); }));
-    if (j && ys.indexOf(fy - 1) < 0 && validDate(fy - 1, m, d)) ys.splice(canWrite ? 1 : 0, 0, fy - 1);   // last year is always there, even if empty
-    var h = '<div class="nav"><button class="step" data-act="prev" aria-label="Previous day">‹</button>' +
-      '<button class="center" data-act="cal" aria-label="Open calendar"><span class="dayname">' + d + ' ' + MN[m - 1] + (fy === TY ? '' : ' ' + fy) + '</span>' +
-      '<span class="daysub">' + wd + (isToday ? '<span class="today-pill">Today</span>' : '') + '</span></button>' +
-      '<button class="step" data-act="next" aria-label="Next day">›</button></div>';
-    h += '<div class="rows">';
-    if (!canWrite && isFuture(fy, m, d)) h += '<div class="future">This date has not happened yet.</div>';
-    ys.forEach(function (y) {
-      var ago = TY - y, label = y === TY ? (isToday ? 'Today' : 'This year') : ago === 1 ? '1 year ago' : ago + ' years ago';
-      var ph = '';
-      var mv = gm(y, m, d), da = ga(y, m, d), ro = y !== fy, dis = loaded && !ro ? '' : ' disabled';
-      var mh = '<div class="mood" role="group" aria-label="Mood for ' + y + '">' + MOODS.map(function (x, i) {
-        return '<button data-mood="' + (i + 1) + '" data-y="' + y + '" aria-pressed="' + (mv === i + 1) + '" aria-label="' + x[1] + '"' + dis + '>' + x[0] + '</button>';
-      }).join('') + (mv ? '<span class="lbl">' + MOODS[mv - 1][1] + '</span>' : '') + '</div>';
-      var ch = acts.length ? '<div class="chips" role="group" aria-label="Activities for ' + y + '">' + visActs().map(function (a) {
-        return '<button class="chip" data-aid="' + a.id + '" data-y="' + y + '" aria-pressed="' + (da.indexOf(a.id) !== -1) + '"' + dis + '>' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + '</button>';
-      }).join('') + '</div>' : y === TY ? '<div class="chips"><button class="chip ghost" data-act="editacts">+ Add daily activities</button></div>' : '';
-      var head = '<div class="yr"><span class="y">' + y + '</span><span class="ago">' + label +
-        '</span><span class="wk">' + WD[new Date(y, m - 1, d).getDay()].slice(0, 3) + '</span></div>';
-      var ta = '<span class="lone">Something to remember' + BULB + '</span><textarea data-y="' + y + '" rows="1" aria-label="Entry for ' + d + ' ' + MN[m - 1] + ' ' + y + '" placeholder="' + (loaded ? esc(ph) : 'Opening your diary…') + '"' + (loaded ? '' : ' disabled') + '>' + esc(g(y, m, d)) + '</textarea>';
-      var lr = '<div class="learn"><span class="ll">Something I learned' + BULB + '</span><textarea data-y="' + y + '" data-f="l" rows="1" aria-label="Something learned on ' + d + ' ' + MN[m - 1] + ' ' + y + '" placeholder="' + '' + '"' + (loaded ? '' : ' disabled') + '>' + esc(gl(y, m, d)) + '</textarea></div>';
-      if (ro) {   // another year: to read only
-        ta = '<p class="past">' + (esc(g(y, m, d)) || '—') + '</p>';
-        lr = gl(y, m, d) ? '<div class="learn"><span class="ll">Something I learned</span><p class="past">' + esc(gl(y, m, d)) + '</p></div>' : '';
-      }
-      h += '<section class="row' + (y === fy ? ' now' : '') + (app === 'check' ? ' check' : '') + '">' + head + (j ? ta : mh + ch + lr) + '</section>';
-    });
-    h += '</div>';
-    return h;
+    var m = sel.m, d = sel.d, fy = sel.y;
+    var isToday = m === TM && d === TD && fy === TY;
+    var canWrite = validDate(fy, m, d) && !isFuture(fy, m, d);
+    var ys = dayYears().filter(function (y) { return y !== fy && (y === fy - 1 || hasApp(app, y, m, d)); });
+    if (ys.indexOf(fy - 1) < 0 && validDate(fy - 1, m, d)) ys.unshift(fy - 1);   // last year is always there, even if empty
+    var ago = function (y) { var n = TY - y; return n === 0 ? 'This year' : n === 1 ? '1 year ago' : n + ' years ago'; };
+    var wd = WD[new Date(fy, m - 1, d).getDay()];
+    var h = navHTML(d + ' ' + MN[m - 1] + (fy === TY ? '' : ' ' + fy), wd + (isToday ? '<span class="today-pill">Today</span>' : ''), 'day');
+    var now = canWrite ? dayBlock(fy, m, d, false, isToday ? 'Today' : ago(fy)) : '<div class="future">This date has not happened yet.</div>';
+    var past = ys.map(function (y) { return dayBlock(y, m, d, true, ago(y)); }).join('');
+    if (book()) return h + spread('<div class="rows">' + now + '</div>', '<div class="bhd"><i>Same day</i><b>Other years</b></div><div class="rows">' + past + '</div>');
+    return h + '<div class="rows">' + now + past + '</div>';
+  }
+
+  /* week page */
+  function weekStart() { var t = new Date(sel.y, sel.m - 1, sel.d); t.setDate(t.getDate() - t.getDay()); return t; }   // weeks start on Sunday, as in the Calendar
+  function wdHTML(dt) {
+    var y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate(), mv = gm(y, m, d), t = g(y, m, d), l = gl(y, m, d);
+    var isToday = y === TY && m === TM && d === TD, fut = isFuture(y, m, d);
+    var tags = ga(y, m, d).map(actName).filter(Boolean).map(function (n) { return '<span class="tg1">' + esc(n) + '</span>'; }).join('');
+    return '<button class="wd' + (isToday ? ' today' : '') + (fut ? ' fut' : '') + '" data-go="' + y + '-' + m + '-' + d + '"' + (fut ? ' disabled' : '') + '>' +
+      '<span class="wdh"><span>' + WD[dt.getDay()].slice(0, 3) + '</span><b>' + d + '</b>' + (mv ? '<span class="mj">' + MOODS[mv - 1][0] + '</span>' : '') + '</span>' +
+      (tags ? '<span class="tags">' + tags + '</span>' : '') + (t ? '<span class="tx">' + esc(t) + '</span>' : '') + (l ? '<span class="tx lx"><small>Learned</small> ' + esc(l) + '</span>' : '') + '</button>';
+  }
+  function weekHTML() {
+    var a = weekStart(), days = [];
+    for (var i = 0; i < 7; i++) days.push(new Date(a.getFullYear(), a.getMonth(), a.getDate() + i));
+    var b = days[6];
+    var h = navHTML(a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + MN[a.getMonth()].slice(0, 3)) + ' – ' + b.getDate() + ' ' + MN[b.getMonth()].slice(0, 3), String(b.getFullYear()), 'week');
+    if (book()) return h + spread(days.slice(0, 3).map(wdHTML).join(''), days.slice(3).map(wdHTML).join(''));
+    return h + '<div class="sheetp">' + days.map(wdHTML).join('') + '</div>';
+  }
+  function spread(l, r) { return '<div class="spread' + (r === null ? ' one' : '') + '"><div class="pg">' + l + '</div>' + (r === null ? '' : '<div class="pg">' + r + '</div>') + '</div>'; }
+  function bookHTML(inner) {   // month tabs on top, Day / Week / Month / Overview on the side
+    var mon = view === 'month' ? calM : view === 'ov' ? pv.m : sel.m;
+    var h = '<div class="book"><div class="btabs">' + MN.map(function (n, i) { return '<button data-mon="' + (i + 1) + '" aria-pressed="' + (i + 1 === mon) + '">' + n.slice(0, 3) + '</button>'; }).join('') + '</div>';
+    h += '<div class="bside">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['ov', 'Overview']].map(function (x) { return '<button data-bv="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var nav = '', at = inner.indexOf('<div class="spread');
+    if (at > 0) { nav = inner.slice(0, at); inner = inner.slice(at); }   // the arrows and date stay above the book, as in the Calendar
+    return nav + h + inner + '</div>';
+  }
+  function goMonth(m) {   // a month tab of the book
+    if (view === 'month') calM = m;
+    else if (view === 'ov') pv.m = m;
+    else { sel = { y: sel.y, m: m, d: Math.min(sel.d, new Date(sel.y, m, 0).getDate()) }; }
+    render();
+  }
+  function setView(v) {
+    if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') flush();
+    if (v === 'month') { calM = sel.m; calY = sel.y; }
+    view = v; render(); window.scrollTo(0, 0);
   }
   /* bullet points in the entries: the round button, or type "- " at the start of a line; Enter continues the list and Enter on an empty bullet ends it */
   var BUL = '• ', BULB = '<button class="bul" data-bul="1" aria-label="Bullet points">•</button>';
@@ -985,8 +1009,8 @@ function fitBox(t) {
     }).join('') + '</div>';
     var body;
     if (pv.mode === 'month') {
-      var lead = (new Date(pv.y, pv.m - 1, 1).getDay() + 6) % 7, n = new Date(pv.y, pv.m, 0).getDate();
-      body = '<div class="mgrid">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (x) { return '<span class="dw">' + x + '</span>'; }).join('');
+      var lead = new Date(pv.y, pv.m - 1, 1).getDay(), n = new Date(pv.y, pv.m, 0).getDate();
+      body = '<div class="mgrid">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (x) { return '<span class="dw">' + x + '</span>'; }).join('');
       for (var i = 0; i < lead; i++) body += '<i class="sq x"></i>';
       for (var d = 1; d <= n; d++) body += sqHTML(pv.y, pv.m, d, shown, true);
       body += '</div>';
@@ -1009,28 +1033,34 @@ function fitBox(t) {
   function calHTML() {
     var all = allEntries(), yrs = entryYears(), counts = {}, mood = {};
     var inY = all.filter(function (e) { return e.y === calY; });
-    inY.forEach(function (e) { if (e.m === calM) { counts[e.d] = (counts[e.d] || 0) + 1; if (e.mood && app === 'check') mood[e.d] = e.mood; } });
+    inY.forEach(function (e) { if (e.m === calM) { counts[e.d] = (counts[e.d] || 0) + 1; if (e.mood) mood[e.d] = e.mood; } });
     var h = '<div class="ctop"><div class="stats"><div class="stat"><b>' + inY.length + '</b><span>Days logged</span></div>' +
       '<div class="stat"><b>' + streak() + '</b><span>Days in a row</span></div>' +
       '<div class="stat"><b>' + (yrs.length ? Math.min.apply(null, yrs) : TY) + '</b><span>First year</span></div></div><button class="lupa" data-act="search" aria-label="Search entries"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button></div>';
     h += '<div class="mnav"><button class="step" data-act="mprev" aria-label="Previous month">‹</button><h2>' + MN[calM - 1] + ' ' + yearPick(yrs) + '</h2><button class="step" data-act="mnext" aria-label="Next month">›</button></div>';
-    h += '<div class="grid">' + ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('');
-    var lead = (new Date(calY, calM - 1, 1).getDay() + 6) % 7, n = new Date(2024, calM, 0).getDate();
+    h += '<div class="grid">' + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('');
+    var lead = new Date(calY, calM - 1, 1).getDay(), n = new Date(calY, calM, 0).getDate();
     for (var i = 0; i < lead; i++) h += '<div class="cell pad"></div>';
     for (var d = 1; d <= n; d++) {
       var c = counts[d] || 0;
       h += '<button class="cell ' + (c ? 'on' : 'c0') + (calY === TY && calM === TM && d === TD ? ' today' : '') + (mood[d] ? '' : ' nm') + '" data-m="' + calM + '" data-d="' + d + '" aria-label="' + d + ' ' + MN[calM - 1] + (c ? ', written' : '') + '"><span>' + d + '</span>' + (mood[d] ? '<b class="mj">' + MOODS[mood[d] - 1][0] + '</b>' : '') + '</button>';
     }
     h += '</div>';
-    h += '<button class="btn" data-act="export">Export all entries (.txt)</button>';
-    return h;
+    var ex = '<button class="btn" data-act="export">Export all entries (.txt)</button>';
+    var list = inY.filter(function (e) { return e.m === calM; }).reverse().map(function (e) {
+      var tags = e.a.map(actName).filter(Boolean).join(', ');
+      return '<button class="hit" data-go="' + e.y + '-' + e.m + '-' + e.d + '"><span class="when">' + WD[new Date(e.y, e.m - 1, e.d).getDay()].slice(0, 3) + ' ' + e.d + (e.mood ? ' ' + MOODS[e.mood - 1][0] : '') + '</span><span class="snip">' + esc(e.t || e.l || tags || MOODS[e.mood - 1][1]) + '</span></button>';
+    }).join('') || '<p class="empty">Nothing written this month.</p>';
+    var right = '<div class="bhd"><i>Entries</i><b>' + MN[calM - 1] + '</b></div><div class="mlist">' + list + '</div>';
+    if (book()) return spread(h + ex, right);
+    return '<div class="sheetp">' + h + '</div><div class="sheetp">' + right + '</div>' + ex;
   }
 
   /* search view */
   function resultsHTML() {
     var q = query.trim().toLowerCase();
     if (!q) return '<p class="empty">Type a word or name to find it across every year.</p>';
-    var hits = allEntries().map(function (e) { e.s = app === 'diary' ? e.t : e.l; return e; }).filter(function (e) { return e.s && e.s.toLowerCase().indexOf(q) !== -1; }).reverse();
+    var hits = allEntries().map(function (e) { e.s = [e.t, e.l].filter(Boolean).join(' · '); return e; }).filter(function (e) { return e.s && e.s.toLowerCase().indexOf(q) !== -1; }).reverse();
     if (!hits.length) return '<p class="empty">No entries mention “' + esc(query.trim()) + '”.</p>';
     return hits.slice(0, 100).map(function (e) {
       var s = e.s, i = s.toLowerCase().indexOf(q), a = Math.max(0, i - 60), b = Math.min(s.length, i + q.length + 100);
@@ -1041,17 +1071,17 @@ function fitBox(t) {
 
   function render() {
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    var other = app === 'diary' ? 'Check-in' : 'Journal', swl = document.getElementById('swl');
-    swl.textContent = other; swl.setAttribute('aria-label', 'Go to ' + other);
     banner.innerHTML = '';
-    if (view === 'day') { main.innerHTML = dayHTML(); main.querySelectorAll('textarea').forEach(autosize); }
-    else if (view === 'cal') main.innerHTML = calHTML();
-    else if (view === 'ov') main.innerHTML = ovHTML();
+    var html = view === 'week' ? weekHTML() : view === 'month' ? calHTML() : view === 'ov' ? ovHTML() : dayHTML();
+    if (book() && view === 'ov') html = spread(html, null);
+    document.documentElement.classList.toggle('jbook', book());
+    main.innerHTML = book() ? bookHTML(html) : html;
+    main.querySelectorAll('textarea').forEach(autosize);
     if (!am.hidden) abody.innerHTML = actsHTML();
-    document.getElementById('jtoday').hidden = !(view === 'day' && !(sel.m === TM && sel.d === TD && sel.y === TY));   // top-right: back to today
+    document.getElementById('jtoday').hidden = view === 'month' ? calM === TM && calY === TY : view === 'ov' || (sel.m === TM && sel.d === TD && sel.y === TY);   // top-right: back to today
   }
-  document.getElementById('swl').addEventListener('click', function () { switchApp(app === 'diary' ? 'check' : 'diary'); window.scrollTo(0, 0); });
-  document.getElementById('jtoday').addEventListener('click', function () { sel = { y: TY, m: TM, d: TD }; render(); window.scrollTo(0, 0); });
+  document.getElementById('jtoday').addEventListener('click', function () { sel = { y: TY, m: TM, d: TD }; calM = TM; calY = TY; render(); window.scrollTo(0, 0); });
+  bookMq.addEventListener && bookMq.addEventListener('change', function () { if (!document.getElementById('app-journal').hidden) render(); });
   function refreshAfterData() {
     var a = document.activeElement;
     if (!sm.hidden) resEl.innerHTML = resultsHTML();
@@ -1074,15 +1104,17 @@ function fitBox(t) {
     if (sq && sq.dataset.m) { sel = { y: pv.y, m: +sq.dataset.m, d: +sq.dataset.d }; view = 'day'; render(); window.scrollTo(0, 0); return; }
     var b = e.target.closest('button'); if (!b) return;
     var act = b.dataset.act;
-    if (b.dataset.mood) { putMood(+b.dataset.y, sel.m, sel.d, +b.dataset.mood); render(); }
+    if (b.dataset.go) { var p = b.dataset.go.split('-'); sel = { y: +p[0], m: +p[1], d: +p[2] }; setView('day'); }
+    else if (b.dataset.mon) goMonth(+b.dataset.mon);
+    else if (b.dataset.bv) setView(b.dataset.bv);
+    else if (b.dataset.mood) { putMood(+b.dataset.y, sel.m, sel.d, +b.dataset.mood); render(); }
     else if (b.dataset.aid && !act) { toggleAct(+b.dataset.y, sel.m, sel.d, b.dataset.aid); render(); }
-    else if (b.dataset.bul) { var bt = (b.closest('.learn') || b.closest('.row')).querySelector('textarea'); if (bt && !bt.disabled) toggleBullets(bt); }
+    else if (b.dataset.bul) { var bt = (b.closest('.learn') || b.closest('.rem')).querySelector('textarea'); if (bt && !bt.disabled) toggleBullets(bt); }
     else if (act === 'editacts') openActs();
     else if (b.dataset.m) { sel = { y: calY, m: +b.dataset.m, d: +b.dataset.d }; view = 'day'; render(); window.scrollTo(0, 0); }
-    else if (act === 'prev') shift(-1);
-    else if (act === 'next') shift(1);
+    else if (act === 'prev') shift(view === 'week' ? -7 : -1);
+    else if (act === 'next') shift(view === 'week' ? 7 : 1);
     else if (act === 'today') { sel = { y: TY, m: TM, d: TD }; render(); }
-    else if (act === 'cal') { calM = sel.m; calY = sel.y; view = 'cal'; render(); }
     else if (b.dataset.pick) { pick = b.dataset.pick === 'all' ? null : b.dataset.pick; render(); }
     else if (b.dataset.pv) { pv.mode = b.dataset.pv; render(); }
     else if (act === 'pprev' || act === 'pnext') {
@@ -1098,8 +1130,7 @@ function fitBox(t) {
   });
   document.querySelector('.tabs').addEventListener('click', function (e) {
     var b = e.target.closest('.tab'); if (!b) return;
-    if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') flush();
-    view = b.dataset.view; if (view === 'cal') { calM = sel.m; calY = sel.y; } render(); window.scrollTo(0, 0);
+    setView(b.dataset.view);
   });
 
   /* activities window */
@@ -1158,10 +1189,9 @@ function fitBox(t) {
       var names = e.a.map(actName).filter(Boolean);
       if (names.length) meta.push('Done: ' + names.join(', '));
       var head = e.y + '-' + pad(e.m) + '-' + pad(e.d);
-      if (app === 'diary') return head + '\n' + e.t.trim() + '\n';
-      return head + (meta.length ? '\n' + meta.join(' | ') : '') + (e.l.trim() ? '\nLearned: ' + e.l.trim() : '') + '\n';
+      return head + (meta.length ? '\n' + meta.join(' | ') : '') + (e.t.trim() ? '\n' + e.t.trim() : '') + (e.l.trim() ? '\nLearned: ' + e.l.trim() : '') + '\n';
     }).join('\n');
-    try { await dl.save({ filename: (app === 'diary' ? 'year-after-year-' : 'daily-check-in-') + TY + '-' + pad(TM) + '-' + pad(TD) + '.txt', data: txt }); btn.textContent = 'Export saved'; }
+    try { await dl.save({ filename: 'journal-' + TY + '-' + pad(TM) + '-' + pad(TD) + '.txt', data: txt }); btn.textContent = 'Export saved'; }
     catch (e) { if (e && e.code !== 'declined') btn.textContent = 'Export failed. Try again.'; }
   }
 
@@ -1709,16 +1739,14 @@ function fitBox(t) {
   var homeEl = document.getElementById('home'), jEl = document.getElementById('app-journal');
   /* the date is not shown on the home screen any more */
   function homeInfo() {
-    [['diary', 'jmeta', 'Today is written', 'Nothing written today yet'], ['check', 'cmeta', 'Checked in today', 'Not checked in today yet']].forEach(function (x) {
-      var t = '';
-      if (loaded) {
-        var earlier = entryYears(x[0]).filter(function (y) { return y < TY && hasApp(x[0], y, TM, TD); }).length;
-        t = (hasApp(x[0], TY, TM, TD) ? x[2] : x[3]) + (earlier ? ' · ' + earlier + (earlier === 1 ? ' earlier year' : ' earlier years') + ' on this day' : '');
-      }
-      document.getElementById(x[1]).textContent = t;
-      var sk = loaded ? streak(function (y, m, d) { return hasApp(x[0], y, m, d); }) : 0;   // days in a row, next to the name of the app
-      document.getElementById(x[0] === 'diary' ? 'jsk' : 'csk').textContent = sk >= 1 ? sk + '🔥' : '';
-    });
+    var jt = '';
+    if (loaded) {
+      var earlier = entryYears().filter(function (y) { return y < TY && hasApp('diary', y, TM, TD); }).length;
+      jt = (hasApp('diary', TY, TM, TD) ? 'Today is written' : 'Nothing written today yet') + (earlier ? ' · ' + earlier + (earlier === 1 ? ' earlier year' : ' earlier years') + ' on this day' : '');
+    }
+    document.getElementById('jmeta').textContent = jt;
+    var jsk = loaded ? streak(function (y, m, d) { return hasApp('diary', y, m, d); }) : 0;   // days in a row, next to the name of the app
+    document.getElementById('jsk').textContent = jsk >= 1 ? jsk + '🔥' : '';
     document.getElementById('nmeta').textContent = loaded && notes.filter(function (x) { return !x.k && !x.del; }).length ? notes.filter(function (x) { return !x.k && !x.del; }).length + (notes.filter(function (x) { return !x.k && !x.del; }).length === 1 ? ' note' : ' notes') : '';
     var evd = lsGet(EKEY, null), evn = 0, tds = TY + '-' + pad(TM) + '-' + pad(TD);
     if (evd && Array.isArray(evd.items)) evd.items.forEach(function (e) { if (occursOn(e, tds)) evn++; });
@@ -1739,18 +1767,16 @@ function fitBox(t) {
     var ml = lsGet('meals-v1', null), mt = ml && ml.plan && ml.plan[tds] ? ml.plan[tds] : {}, mn = function (m) { if (!m || m.x) return ''; var r = m.r && Array.isArray(ml.recipes) ? ml.recipes.filter(function (x) { return x.id === m.r; })[0] : null; return r ? r.n : (m.t || ''); };
     document.getElementById('mlmeta').textContent = [mn(mt.l) ? 'Lunch: ' + mn(mt.l) : '', mn(mt.s) ? 'Snack: ' + mn(mt.s) : ''].filter(Boolean).join(' · ');
   }
-  var ovTab = document.querySelector('.tab[data-view="ov"]'), tabsIn = document.querySelector('.tabs .in');
-  function setApp(a) {
-    app = a; ovTab.hidden = a === 'diary'; document.getElementById('actset').hidden = a !== 'check';
-    tabsIn.style.gridTemplateColumns = 'repeat(' + (a === 'diary' ? 2 : 3) + ', 1fr)';
-    document.getElementById('appname').textContent = a === 'diary' ? 'Journal' : 'Check-in';
-    view = 'day'; query = ''; sel = { y: TY, m: TM, d: TD }; calM = TM; calY = TY;   // every time an app is opened it starts on today
+  function setApp() {
+    document.getElementById('appname').textContent = 'Journal';
+    view = 'day'; query = ''; sel = { y: TY, m: TM, d: TD }; calM = TM; calY = TY;   // every time it is opened it starts on today
   }
   function show(s) {
     if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') flush();
-    if (s === 'diary' || s === 'check') setApp(s);
+    if (s === 'check') s = 'diary';
+    if (s === 'diary') setApp();
     document.documentElement.classList.toggle('onhome', s === 'home'); document.documentElement.dataset.ac = s;
-    homeEl.hidden = s !== 'home'; jEl.hidden = s !== 'diary' && s !== 'check'; NE.hidden = s !== 'notes';
+    homeEl.hidden = s !== 'home'; jEl.hidden = s !== 'diary'; NE.hidden = s !== 'notes';
     if (!jEl.hidden) document.documentElement.style.setProperty('--barh', jEl.querySelector('.bar').offsetHeight + 'px');   // where the day sticks
     if (s === 'notes') { nview = 'list'; ncur = null; ndel = false; ngp = ''; ndelp = false; purgeOld(); renderNotes(); }
     else if (s === 'home') homeInfo(); else render();
@@ -1874,8 +1900,8 @@ function fitBox(t) {
     document.getElementById('ih_n').innerHTML = sc ? '<small>Esta noite</small>' + esc2(night && night.n ? night.n : (tot.pm ? 'Rotina da noite' : '—')) : '<small>Esta noite</small>Cria a tua rotina';
     var CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     document.getElementById('ih_chips').innerHTML = [['am', 'Manhã'], ['pm', 'Noite']].map(function (q) { var ok = tot[q[0]] > 0 && dn[q[0]] >= tot[q[0]]; return '<span class="chip' + (ok ? ' on' : '') + '">' + (ok ? CK : '') + q[1] + '</span>'; }).join('');
-    /* check-in and journal: done today? + streak flame (lit when today is done, dim when it is still to do) */
-    [['diary', 'ih_jt', 'ih_jf'], ['check', 'ih_ct', 'ih_cf']].forEach(function (x) {
+    /* journal: done today? + streak flame (lit when today is done, dim when it is still to do) */
+    [['diary', 'ih_jt', 'ih_jf']].forEach(function (x) {
       var done = loaded && hasApp(x[0], n.getFullYear(), n.getMonth() + 1, n.getDate());
       var sk = loaded ? streak(function (y, m, d) { return hasApp(x[0], y, m, d); }) : 0;
       document.getElementById(x[1]).className = 'tick' + (done ? ' on' : '');

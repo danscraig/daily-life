@@ -1,0 +1,51 @@
+/* Journal as an agenda: paper pages on the phone, an open book on a computer (same family as the Calendar). Loaded last in index.html. */
+#app-journal .nav .center { display: block; }
+#app-journal .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 6px; }
+#app-journal .tg1 { padding: 1px 9px; border-radius: 999px; background: #F3E0E4; color: #761F28; font-size: 12px; overflow-wrap: anywhere; }
+#app-journal .rem { margin-top: 4px; }
+
+#app-journal .sheetp { background: #FFFDF9; border: 1px solid var(--line); border-radius: 18px; padding: 6px 14px 14px; margin-bottom: 14px; box-shadow: 0 16px 30px -24px rgba(60, 20, 20, .6); }
+#app-journal .wd { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 62px; padding: 7px 2px; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; cursor: pointer; }
+#app-journal .wd:last-child { border-bottom: 0; }
+#app-journal .wd.fut { opacity: .45; cursor: default; }
+#app-journal .wdh { display: flex; align-items: baseline; gap: 8px; }
+#app-journal .wdh > span:first-child { font-size: 12px; color: var(--mute); }
+#app-journal .wdh b { font: 400 22px var(--serif, Georgia, serif); }
+#app-journal .wdh .mj { margin-left: auto; font-size: 18px; }
+#app-journal .wd.today .wdh b, #app-journal .wd.today .wdh > span:first-child { color: var(--accent); font-weight: 600; }
+#app-journal .wd .tags { margin: 0; }
+#app-journal .tx { font-size: 14px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#app-journal .tx small { color: var(--mute); }
+
+#app-journal .mlist .hit { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 2px; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; color: var(--ink); cursor: pointer; }
+#app-journal .mlist .snip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+#app-journal .bhd { display: flex; flex-direction: column; margin: 8px 0 10px; }
+#app-journal .bhd i { font: 400 30px/1 "Pinyon Script", cursive; color: var(--accent); }
+#app-journal .bhd b { font: 400 24px/1.2 var(--serif, Georgia, serif); }
+
+/* the book (computer) */
+html.jbook #app-journal .tabs { display: none; }
+html.jbook #app-journal .wrap { max-width: 1240px; }
+#app-journal .book { position: relative; margin: 34px 54px 0 0; padding: 14px; border-radius: 22px; background: #E6E2D0 var(--tx-vinho); background-size: 150px; box-shadow: 0 26px 46px -26px rgba(60, 20, 20, .6); }
+#app-journal .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 300px); border-radius: 10px; background: #FFFDF9; }
+#app-journal .spread.one { grid-template-columns: 1fr; }
+#app-journal .spread:not(.one)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 44px; margin-left: -22px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(90, 50, 40, .13) 48%, rgba(90, 50, 40, .22) 50%, rgba(90, 50, 40, .13) 52%, transparent); }
+#app-journal .pg { min-width: 0; padding: 18px 28px; }
+#app-journal .btabs { position: absolute; left: 30px; right: 30px; bottom: 100%; display: flex; gap: 3px; }
+#app-journal .btabs button, #app-journal .bside button { border: 0; background: #F3E0E4; color: #761F28; font: 500 12px var(--font, "Outfit", sans-serif); cursor: pointer; }
+#app-journal .btabs button { flex: 1; height: 26px; border-radius: 9px 9px 0 0; }
+#app-journal .bside { position: absolute; left: 100%; top: 30px; display: flex; flex-direction: column; gap: 4px; }
+#app-journal .bside button { width: 34px; padding: 14px 0; border-radius: 0 10px 10px 0; writing-mode: vertical-rl; }
+#app-journal .btabs button[aria-pressed="true"], #app-journal .bside button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+/* the day is on the page itself, not on a card inside it */
+#app-journal #main .book .row { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; background: transparent; padding: 4px 0 16px; margin-bottom: 14px; }
+#app-journal #main .book .row:last-child { border-bottom: 0; }
+#app-journal .book .wd { min-height: 96px; }
+#app-journal .book .pg > .ctop, #app-journal .book .pg > .mnav { margin-bottom: 10px; }
+html.desk #app-journal .book .cell { height: clamp(36px, calc((100vh - 570px) / 6), 90px); }
+html.jbook #app-journal .nav { position: static; margin-bottom: 0; padding-block: 0; }
+#app-journal .book .pcal, #app-journal .book .mgrid { max-width: 520px; margin-left: auto; margin-right: auto; }
+html.jbook #app-journal .dayname { font-size: 30px; }
+html.jbook #app-journal .daysub { margin-top: 2px; }
+#app-journal .book .pg { padding-top: 12px; padding-bottom: 12px; }
+#app-journal .book .mlist { max-height: calc(100vh - 380px); overflow-y: auto; }
