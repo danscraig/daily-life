@@ -93,3 +93,20 @@ html .tabs .in.mid2j > .tab:nth-child(2) { margin-right: 70px; }
 html.jbook #app-journal::after { content: ""; position: fixed; left: var(--side); right: 0; bottom: 0; z-index: 19; height: 60px; background: #FFFCF6; border-top: 1px solid rgba(118, 31, 40, .25); box-shadow: 0 -6px 18px rgba(40, 20, 20, .08); }
 html.desk #app-journal .plusfab.plusfab.plusfab { left: calc(50% + var(--side) / 2 - 28px); }
 html.desk:not(.jbook) #app-journal .plusfab.plusfab.plusfab { left: calc(50% + var(--side) / 2 - 28px); }
+
+/* the main button of a window stands out from the others */
+html .acts .btn:not(.ghost):not(.danger):not(.bad) { background: #761F28; color: #FFF9EE; box-shadow: 0 10px 20px -12px rgba(40, 20, 20, .6); }
+/* small round buttons keep their look but are easier to hit with a finger */
+html #app-journal .bul, html #dk .tk, html .pl-meals .item .x { position: relative; }
+html #app-journal .bul::after, html #dk .tk::after, html .pl-meals .item .x::after { content: ""; position: absolute; inset: -8px; }
+/* Refeições: this week starts on today and the days gone by come last (phone); on a computer the week is side by side */
+.days7 { display: flex; flex-direction: column; }
+.days7 .day.past { order: 1; opacity: .6; }
+body.pl-meals .days7 .day.today { outline: 0; box-shadow: 0 0 0 2px #761F28, 0 10px 18px -14px rgba(90, 30, 40, .5); }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .days7 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .days7 .day { margin: 0; }
+  .days7 .day.past { order: 0; }
+}
+body.pl-skin .rtb { margin-top: 8px; }
+body.pl-movies .filters label { font-size: 11px; }

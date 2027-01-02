@@ -11,9 +11,10 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Calendar</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 :root {
   --bg: #F6EEE6;
@@ -257,8 +258,8 @@ html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; ma
 .tgh button.today b { background: #fff; color: var(--accent); }
 .col.today { background-color: rgba(118, 31, 40, .1); box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
 </style>
-<link rel="stylesheet" href="glass.css?v=8">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="glass.css?v=9">
+<link rel="stylesheet" href="palette.css?v=8">
 </head>
 <body class="midbar">
 <div class="wrap">
@@ -292,7 +293,8 @@ html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; ma
   var OLDCOL = {'#8f7376': '#93425A', '#bc6f63': '#C4808A', '#5f7e7c': '#A8322D', '#a9703f': '#34302E', '#7f8060': '#849A5C', '#7a7352': '#2F5446', '#c79b6d': '#33466E', '#5b5049': '#857A6E', '#a064b0': '#93425A', '#d9709c': '#C4808A', '#e08a4f': '#A8322D', '#c99a2e': '#34302E', '#5ba06e': '#849A5C', '#3e9da3': '#2F5446', '#5c80d0': '#33466E', '#7c7590': '#857A6E', '#e0568a': '#C4808A', '#f0883e': '#A8322D', '#e5b422': '#34302E', '#4fae6a': '#849A5C', '#2fa3a8': '#2F5446', '#4f7fe0': '#33466E', '#6b6488': '#857A6E', '#86688f': '#93425A', '#b5697f': '#C4808A', '#be8458': '#A8322D', '#b79b52': '#34302E', '#6c9378': '#849A5C', '#5f8d8f': '#2F5446', '#6a82ae': '#33466E', '#6f6b7c': '#857A6E', '#6e3a6b': '#93425A', '#ba8a3e': '#34302E'};   // events saved with earlier colours show in the vivid set (nothing is rewritten until you edit the event)
   var CLABD = ['Personal', 'Birthdays', 'Work & study', 'Appointments', 'Health & sport', 'Travel', 'Family & friends', 'Public holidays'];
   var CLAB = CLABD.slice();   // what each colour is for; she can rename them (kept on this device only, so cloud sync leaves it alone)
-  try { var cl = JSON.parse(localStorage.getItem('daily-life-cal-labels')); if (Array.isArray(cl)) cl.forEach(function (x, i) { if (i < CLAB.length && typeof x === 'string' && x.trim()) CLAB[i] = x.trim().slice(0, 30); }); } catch (e) {}
+  function loadLabels() { try { var cl = JSON.parse(localStorage.getItem('daily-life-cal-labels')); if (Array.isArray(cl)) cl.forEach(function (x, i) { if (i < CLAB.length && typeof x === 'string' && x.trim()) CLAB[i] = x.trim().slice(0, 30); }); } catch (e) {} }
+  loadLabels();
   var HOLC = COLORS[7];
   function bdColor() { var i = -1; CLAB.forEach(function (l, j) { if (i < 0 && /birthday|anivers|b-?day/i.test(l)) i = j; }); return COLORS[i >= 0 ? i : 1]; }   // the colour you named Birthdays (else the first one)
   var REPEATS = [['', 'Does not repeat'], ['d', 'Every day'], ['wd', 'Every weekday (Mon–Fri)'], ['w', 'Every week'], ['m', 'Every month on this day'], ['6m', 'Every 6 months on this day'], ['y', 'Every year on this day']];
@@ -1081,11 +1083,13 @@ html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; ma
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setSh);
 
   load(); sel = todayS; render(); setSh();
+  window.dlLive({ keys: [EKEY, 'daily-life-cal-labels'], read: function () { load(); loadLabels(); }, draw: function () { var y = sY(), t; render(true); if ((t = tgEl())) t.scrollTop = y; }, busy: function () { return !em.hidden || !!drag || !!ddrag; } });
+  window.__dlRest = function () { if (edit) closeEditor(); view = 'week'; cur = new Date(); sel = todayS; render(); };   // closed: it always opens on this week
 })();
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 <script src="wrap.js?v=1" data-fields="#et"></script>
 <script src="noscroll.js?v=3" defer></script>
 </body>

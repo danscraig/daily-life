@@ -10,9 +10,10 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Skincare</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 :root {
   --bg: #F6EEE6;
@@ -295,10 +296,10 @@ function fitBox(t) {
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
 </script>
-<link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="glass.css?v=9">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="palette.css?v=8">
 </head>
 <body class="pl-skin">
 <div class="wrap">
@@ -1370,7 +1371,7 @@ function fitBox(t) {
   $('sm').addEventListener('click', function (e) { if (e.target === $('sm')) { pk = null; $('sm').hidden = true; } });
   $('vm').addEventListener('click', function (e) { if (e.target === $('vm')) { pvR = null; $('vm').hidden = true; } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('cm').hidden) $('cm').hidden = true; else if (!$('pm').hidden) closeProd(); else if (!$('vm').hidden) { pvR = null; $('vm').hidden = true; } } });
-  window.addEventListener('storage', function (e) { var y = window.scrollY; if (e.key === LS) { data = load(); render(); } else if (e.key === EKEY) render(); else return; window.scrollTo(0, y); });   // a change made in another window must not throw the page back to the top
+  window.dlLive({ keys: [LS, EKEY], read: function (ks) { if (ks.indexOf(LS) !== -1) data = load(); }, draw: render, busy: function () { return !!document.querySelector('.modal:not([hidden])'); } });   // a change made in another window must not throw the page back to the top
   try { var rawNow = JSON.parse(localStorage.getItem(LS)); if (!rawNow || !rawNow.cyc) save(); } catch (e) {}   // store the night cycle once, so the home card can show tonight's night
   /* once the morning routine is all ticked, opening the app again lands on the night routine (and a new day starts on the morning) */
   var openK = ds(new Date());
@@ -1381,11 +1382,13 @@ function fitBox(t) {
   }
   function autoNight() { if (!editing && ds(day) === ds(new Date()) && amDone()) part = 'pm'; }
   autoNight();
-  document.addEventListener('visibilitychange', function () {
+  function dayCheck() {
     if (document.hidden) return;
     var k = ds(new Date()); if (k !== openK) { openK = k; day = new Date(); day.setHours(12, 0, 0, 0); part = 'am'; }
     if (ds(day) === k && !editing) { var was = part; autoNight(); if (part !== was && view === 'today') render(); }
-  });
+  }
+  document.addEventListener('visibilitychange', dayCheck);
+  window.__dlRest = dayCheck;   // closed: next time it opens on the right routine
   /* ===== Ask: a skincare helper that answers from your own data with fixed rules (no AI, no internet). Portuguese and English.
      The microphone uses the browser's speech recognition (Chrome / Android / Safari); the answer can be read aloud. ===== */
   var ASKL = 'skincare-ask-lang', chat = { msgs: [], lang: 'pt', speak: false, last: null, rec: null, on: false, pend: null }, rl = 'pt';
@@ -1682,7 +1685,7 @@ function fitBox(t) {
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 <script src="undo.js?v=1"></script>
 <script src="noscroll.js?v=3" defer></script>
 </body>

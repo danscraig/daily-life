@@ -111,8 +111,8 @@ function fromCloud(c, local) {
 }
 /* write to localStorage without triggering a push; returns true when something changed */
 function applyLocal(d) {
-  var changed = false;
-  function put(k, v) { var s = JSON.stringify(v); if (localStorage.getItem(k) !== s) { rawSet.call(localStorage, k, s); changed = true; } }
+  var changed = false, keys = [];
+  function put(k, v) { var s = JSON.stringify(v); if (localStorage.getItem(k) !== s) { rawSet.call(localStorage, k, s); changed = true; keys.push(k); } }
   applying = true;
   try {
     put(LS, d.store); put(LSA, d.acts); put(LSN, d.notes);
@@ -120,7 +120,7 @@ function applyLocal(d) {
     if (JSON.stringify(evOld) !== JSON.stringify(d.events)) put(EKEY, { items: d.events });
     var mv = lsGet(MKEY, null); if (!mv || !Array.isArray(mv.items)) mv = { items: [], tmdb: '' };
     var before = JSON.stringify(mv.items); mv.items = d.movies;
-    if (JSON.stringify(mv.items) !== before) { rawSet.call(localStorage, MKEY, JSON.stringify(mv)); changed = true; }
+    if (JSON.stringify(mv.items) !== before) { rawSet.call(localStorage, MKEY, JSON.stringify(mv)); changed = true; keys.push(MKEY); }
     var sk = normSk(d.skincare);
     if (!skEmpty(sk) || localStorage.getItem(SKEY) !== null) put(SKEY, sk);
     var ml = normMl(d.meals);
@@ -134,6 +134,7 @@ function applyLocal(d) {
     var lb = normLb(d.labels);
     if (lb.a) { put(LBL, lb.a); if (String(lb.u) !== localStorage.getItem(LBU)) rawSet.call(localStorage, LBU, String(lb.u)); }
   } finally { applying = false; }
+  if (keys.length) { try { window.dispatchEvent(new CustomEvent('daily-data', { detail: keys })); } catch (e) {} }   // the page redraws in place (live.js); the other frames hear it through the storage event
   return changed;
 }
 
@@ -193,7 +194,7 @@ async function push(d) {
   await setDoc(ref(), body, { merge: true });   // merge: a page that does not know a newer field yet never wipes it
   setMeta({ uid: user.uid, at: at, dirty: rev !== r0 });
 }
-async function sync(reloadOk) {
+async function sync() {
   if (!user) return;
   var snap = await getDoc(ref()), cloud = snap.exists() ? snap.data() : null, local = readLocal(), meta = getMeta();
   var merged = local, changed = false;
@@ -226,13 +227,12 @@ async function sync(reloadOk) {
   }
   var needPush = !cloud || meta.uid !== user.uid || meta.dirty || skUp || mlUp || tdUp || rsUp || lbUp || ofUp || junkLocal || junkCloud;
   if (needPush) await push(merged);
-  if (changed && reloadOk && !sessionStorage.getItem('daily-life-synced')) { try { sessionStorage.setItem('daily-life-synced', '1'); } catch (e) {} location.reload(); }
 }
-function run(reloadOk) {
+function run() {
   busy = busy.then(async function () {
     if (!user) return;
     say('Syncing…'); status('busy', 'Syncing…');
-    try { await sync(reloadOk); var ok = 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say(ok); status('ok', ok); syncPhotos(); }
+    try { await sync(); var ok = 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); say(ok); status('ok', ok); syncPhotos(); }
     catch (e) { var bad = navigator.onLine ? (e && e.message === 'too big' ? 'Too much data to sync' : 'Sync failed. Will try again') : 'Offline. Will sync when back online'; say(bad, true); status(navigator.onLine ? 'err' : 'off', bad); }
   });
   return busy;
@@ -249,7 +249,7 @@ async function syncPhotos() {
     if (r.got) window.dispatchEvent(new CustomEvent('daily-photos'));
   } catch (e) {} finally { photoBusy = false; }
 }
-function schedule() { clearTimeout(timer); timer = setTimeout(function () { run(false); }, 2000); }
+function schedule() { clearTimeout(timer); timer = setTimeout(function () { run(); }, 2000); }
 
 /* any write to the app's keys marks the data as changed */
 Storage.prototype.setItem = function (k, v) {
@@ -260,11 +260,11 @@ Storage.prototype.setItem = function (k, v) {
     if (user) schedule();
   }
 };
-window.addEventListener('online', function () { if (user) run(false); });
+window.addEventListener('online', function () { if (user) run(); });
 document.addEventListener('visibilitychange', function () {
   if (!user) return;
-  if (document.hidden) { if (getMeta().dirty) { clearTimeout(timer); run(false); } }
-  else { var a = document.activeElement; if (!a || !/^(TEXTAREA|INPUT)$/.test(a.tagName)) { try { sessionStorage.removeItem('daily-life-synced'); } catch (e) {} run(true); } }
+  if (document.hidden) { if (getMeta().dirty) { clearTimeout(timer); run(); } }
+  else { var a = document.activeElement; if (!a || !/^(TEXTAREA|INPUT)$/.test(a.tagName)) { run(); } }
 });
 
 /* sign-in box on the home page */
@@ -294,7 +294,7 @@ function draw() {
     var who = document.createElement('div'); who.className = 'sy-who'; who.textContent = user.email; wrap.appendChild(who);
     var s = document.createElement('div'); s.className = 'sy-msg'; wrap.appendChild(s);
     var row = document.createElement('div'); row.className = 'sy-row';
-    var b1 = document.createElement('button'); b1.textContent = 'Sync now'; b1.onclick = function () { try { sessionStorage.removeItem('daily-life-synced'); } catch (e) {} run(true); };
+    var b1 = document.createElement('button'); b1.textContent = 'Sync now'; b1.onclick = function () { run(); };
     var b2 = document.createElement('button'); b2.textContent = 'Sign out'; b2.onclick = function () { signOut(auth); };
     row.appendChild(b1); row.appendChild(b2); wrap.appendChild(row);
   } else {
@@ -338,7 +338,7 @@ onAuthStateChanged(auth, function (u) {
   var was = user; user = u;
   if (box && (!!was !== !!u || (was && u && was.uid !== u.uid))) draw();
   var dt = document.querySelector('.acdot'); if (dt) dt.hidden = !u;
-  if (u) run(true); else { say(''); status('out', 'Not signed in. Tap to sign in'); }
+  if (u) run(); else { say(''); status('out', 'Not signed in. Tap to sign in'); }
 });
 /* the home page shows this under the greeting */
 function status(state, text) {

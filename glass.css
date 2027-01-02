@@ -1,6 +1,5 @@
 /* Glass theme for every page of Daily Life: pearl-grey ground, frosted white surfaces with a bright rim, serif titles, round glass buttons, burgundy for the one thing to press.
    Loaded after each page's own styles, so it only has to change the colour tokens and a handful of shared shapes. */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap');
 
 :root {
   --bg: #E3E2DF; --paper: #F5F4F2; --ink: #2A2A29; --mute: #84837E; --line: #D4D3CF;

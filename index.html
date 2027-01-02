@@ -11,9 +11,11 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Daily</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pinyon.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 /* Layout: one narrow column, a diary page per calendar day. Each year of that day is a row, newest first. Bottom tab bar switches Day / Calendar / Search. */
 :root {
@@ -586,12 +588,12 @@ function fitBox(t) {
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
 </script>
-<link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="glass.css?v=9">
 <link rel="stylesheet" href="desk.css?v=11">
 <link rel="stylesheet" href="folders.css?v=10">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="palette.css?v=8">
 <link rel="stylesheet" href="journal.css?v=10">
 </head>
 <body>
@@ -1408,7 +1410,16 @@ function fitBox(t) {
     else s = '<button class="hb" data-n="sortm" aria-label="Sort"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><button class="hb" data-n="srch" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>';
     h.innerHTML = s;
   }
+  /* opening a note or page starts at its top; going back returns to where the list was */
+  var nwas = { k: '', g: '' }, nY = {};
   function renderNotes() {
+    var k = nview === 'edit' && noteById(ncur) ? 'e' : nview === 'trash' ? 't' : 'l' + ngp, old = nwas, og = old.k.charAt(0) === 'l' ? noteById(old.g) : null;
+    if (k !== old.k && old.k.charAt(0) === 'l') nY[old.k] = window.scrollY;
+    drawNotes();
+    if (k !== old.k && old.k) window.scrollTo(0, k.charAt(0) === 'l' && (old.k.charAt(0) !== 'l' || (og && (og.g || '') === ngp)) ? nY[k] || 0 : 0);
+    nwas = { k: k, g: ngp };
+  }
+  function drawNotes() {
     if (nview === 'edit' && noteById(ncur)) {
       var n = noteById(ncur);
       nmain.innerHTML = '<div class="ntb" id="ntb">' + toolbarHTML() + '</div>' +
@@ -1482,7 +1493,7 @@ function fitBox(t) {
     if (a === 'menu') { mn.hidden = !mn.hidden; document.getElementById('nsortm').hidden = true; return; }
     if (a === 'sortm') { var sm = document.getElementById('nsortm'); sm.hidden = !sm.hidden; if (mn) mn.hidden = true; return; }
     if (a === 'sort') { nsort = b.dataset.s; try { localStorage.setItem('daily-life-notes-sort', nsort); } catch (x) {} renderNotes(); return; }
-    if (a === 'trash') { nview = 'trash'; nkill = ''; renderNotes(); window.scrollTo(0, 0); return; }
+    if (a === 'trash') { nview = 'trash'; nkill = ''; renderNotes(); return; }
     if (a === 'restore') { restoreBatch(noteById(b.dataset.id).del); renderNotes(); return; }
     if (a === 'kill') {
       if (nkill !== b.dataset.id) { nkill = b.dataset.id; renderNotes(); return; }
@@ -1496,7 +1507,7 @@ function fitBox(t) {
       notes.push(n); ncur = n.id; nview = 'edit'; ndel = false; renderNotes(); document.getElementById('nt').focus();
     }
     else if (a === 'open') { ncur = b.dataset.id; nview = 'edit'; ndel = false; renderNotes(); }
-    else if (a === 'pg') { ngp = b.dataset.id; ndelp = false; nq = ''; renderNotes(); window.scrollTo(0, 0); }
+    else if (a === 'pg') { ngp = b.dataset.id; ndelp = false; nq = ''; renderNotes(); }
     else if (a === 'up') { var cp = noteById(ngp); ngp = cp ? cp.g || '' : ''; ndelp = false; renderNotes(); }
     else if (a === 'pgadd' && loaded) {
       var pn = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k: 'page', t: '', g: ngp, u: Date.now() };
@@ -1850,7 +1861,7 @@ function fitBox(t) {
     document.documentElement.classList.toggle('onhome', s === 'home'); document.documentElement.dataset.ac = s;
     homeEl.hidden = s !== 'home'; jEl.hidden = s !== 'diary'; NE.hidden = s !== 'notes';
     if (!jEl.hidden) document.documentElement.style.setProperty('--barh', jEl.querySelector('.bar').offsetHeight + 'px');   // where the day sticks
-    if (s === 'notes') { nview = 'list'; ncur = null; ndel = false; ngp = ''; ndelp = false; purgeOld(); renderNotes(); }
+    if (s === 'notes') { nview = 'list'; ncur = null; ndel = false; ngp = ''; ndelp = false; nwas = { k: '', g: '' }; nY = {}; purgeOld(); renderNotes(); }
     else if (s === 'home') homeInfo(); else render();
     window.scrollTo(0, 0);
     lockHome();
@@ -1985,7 +1996,7 @@ function fitBox(t) {
   paintIos();
   setTimeout(function () { homeEl.classList.remove('intro'); }, 1500);   // the icons rise in once, not every time you come back
   /* Every app sits in its own frame that is loaded quietly in the background after the home screen is up, so opening it shows the real page straight away.
-     When an app is closed all frames are reloaded in the background, so the next one you open is up to date. */
+     They stay loaded, so opening one never shows an empty page. */
   function wireFrame(fr) {
     try {   // inside the window, the app's own "back to Daily Life" link closes the window instead of loading this page again
       var d = fr.contentDocument; if (!d || d.__wired) return; d.__wired = true;
@@ -2005,11 +2016,13 @@ function fitBox(t) {
   function ensureFrame(id) {
     var fr = frames[id]; if (fr) return fr;
     fr = document.createElement('iframe'); fr.title = id; fr.setAttribute('allow', 'microphone; clipboard-write'); fr.dataset.app = id;
-    fr.addEventListener('load', function () { fr.__ready = true; wireFrame(fr); fr.style.opacity = '1'; });
+    fr.addEventListener('load', function () { fr.__ready = true; fr.__day = today(); wireFrame(fr); fr.style.opacity = '1'; });
     iwin.insertBefore(fr, ihbarEl); frames[id] = fr; fr.src = IAPPS[id]; return fr;
   }
-  function refreshFrames(delay) {   // reload the frames that are already there, one after the other, while the home screen is showing
+  function today() { return new Date().toDateString(); }
+  function refreshFrames(delay) {   // the apps keep themselves up to date (live.js): only a page from another day, or the Expense Tracker, is loaded again, while the home screen is showing
     Object.keys(frames).forEach(function (id, i) {
+      var f0 = frames[id]; if (id !== 'expenses' && f0.__day === today()) { try { var w = f0.contentWindow; if (w.__dlRest) w.__dlRest(); } catch (e) {} return; }
       setTimeout(function () {
         var fr = frames[id]; if (!fr || icur) return;
         fr.__ready = false; fr.style.opacity = '0';
@@ -2169,6 +2182,36 @@ function fitBox(t) {
         notes = JSON.parse(localStorage.getItem(LSN) || '[]') || [];
       } catch (e) { store = {}; acts = []; }
       loaded = true; render();
+      /* changes from the cloud or from the other apps are read here without reloading the page; what is being written (not saved yet) stays */
+      window.dlLive({
+        keys: [LS, LSA, LSN, MKEY, EKEY, 'skincare-v1', 'meals-v1', 'todo-v1', 'resolutions-v1'],
+        read: function (ks) {
+          if (ks.indexOf(LS) !== -1) {
+            var raw = lsGet(LS, {}), st = {};
+            Object.keys(raw).forEach(function (k) { if (/^\d{4}-\d{2}$/.test(k)) st[k] = norm(raw[k]); });
+            dirty.forEach(function (k) {
+              var mine = norm(store[k]), to = st[k] || (st[k] = { t: {}, m: {}, a: {}, l: {} }), here = k === sel.y + '-' + pad(sel.m) ? pad(sel.d) : '';
+              ['t', 'm', 'a', 'l'].forEach(function (f) { (here ? [here] : Object.keys(mine[f])).forEach(function (d) { if (mine[f][d] !== undefined) to[f][d] = mine[f][d]; else delete to[f][d]; }); });
+            });
+            store = st;
+          }
+          if (ks.indexOf(LSA) !== -1) { acts = lsGet(LSA, []); ensureColors(); }
+          if (ks.indexOf(LSN) !== -1) {
+            var was = notes, got = lsGet(LSN, []);
+            notes = got.map(function (x) { var m = noteById(x.id); return m && (m.u || 0) > (x.u || 0) ? m : x; });
+            was.forEach(function (x) { if ((ntimer !== null || x.id === ncur) && !noteById(x.id)) notes.push(x); });
+          }
+        },
+        draw: function () { if (!homeEl.hidden) { homeInfo(); window.dispatchEvent(new Event('daily-home')); } else if (!NE.hidden) renderNotes(); else render(); },
+        busy: function () { return !am.hidden || !sm.hidden || !!nd || ibusy; }
+      });
+      /* open since yesterday: start on the new day */
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden || new Date().getDate() === TD) return;
+        var a = document.activeElement; if (a && (a.isContentEditable || /^(TEXTAREA|INPUT)$/.test(a.tagName))) return;
+        location.reload();
+      });
+      if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});   // keeps a copy of the app on the device
     }
   })();
 })();
@@ -2233,10 +2276,10 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 
 <script src="acticons.js?v=1"></script>
-<script src="desk.js?v=12"></script>
+<script src="desk.js?v=14"></script>
 <script src="wrap.js?v=1" data-fields="#an,input[data-aid][data-f=n]"></script>
 <script src="undo.js?v=1"></script>
 <script src="noscroll.js?v=3" defer></script>

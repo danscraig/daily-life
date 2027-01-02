@@ -9,9 +9,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>To do</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 :root {
   --bg: #EEF1F5; --paper: #FCFDFE; --ink: #2F3640; --mute: #727C89; --line: #DDE2E9; --accent: #5B7799; --accent-ink: #FFFFFF;
@@ -75,18 +76,45 @@ input::placeholder { color: var(--mute); }
 .cnt { display: flex; gap: 14px; font-size: 12.5px; color: var(--mute); }
 .cnt span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--c); }
 
+/* topics: the circle ticks the task, the + adds one to that topic, anywhere else opens it */
+.tgrid .tcard { cursor: pointer; }
+.tgrid .tcard .row { flex-direction: row; align-items: flex-start; gap: 4px; }
+.tgrid .tcard .row > button:first-child { flex: 1; min-width: 0; text-align: left; }
+.tgrid .tcard .n { display: block; }
+.tcard .plus { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -8px 0 0; color: var(--accent); }
+.tcard .plus svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.tgrid .pvs { gap: 0; padding-top: 5px; }
+.tgrid .pv { gap: 0; margin-left: -8px; align-items: flex-start; }
+.tgrid .pv .tk { flex: none; display: grid; place-items: center; width: 34px; height: 34px; }
+.tgrid .pv .tk i { width: 17px; height: 17px; margin: 0; }
+.tgrid .pv .t { flex: 1; min-width: 0; padding: 8px 0 7px; text-align: left; line-height: 1.35; overflow-wrap: anywhere; }
+.pv small { display: block; font-size: 11.5px; }
+
 /* inside a topic */
-.filt { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }
-.filt::-webkit-scrollbar { display: none; }
-.filt button { flex: none; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font-size: 13.5px; color: var(--mute); }
-.filt button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .h { margin: 16px 4px 8px; font-size: 13px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .05em; display: flex; align-items: center; gap: 8px; }
 .h::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.h > button:first-child { flex: 1; min-height: 36px; text-align: left; font: inherit; text-transform: inherit; letter-spacing: inherit; }
+.h > button:first-child::after { content: "›"; display: inline-block; margin-left: 8px; font-size: 16px; line-height: 1; transform: rotate(90deg); transition: transform 160ms var(--ease-out); }
+.h > button[aria-expanded="false"]:first-child::after { transform: none; }
+.h .lk { flex: none; min-height: 36px; padding: 0 8px; color: var(--accent); font: 500 13px var(--font); text-transform: none; letter-spacing: 0; }
+.task .tx small { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.35; color: var(--mute); }
+.task .tx small b, .pv small { font-weight: 600; color: var(--s2); }
+.task .tx small b.late, .pv small.late { color: var(--accent); }
+.task[data-s="2"] .tx small { display: none; }
+.task .go { flex: none; display: grid; place-items: center; width: 46px; height: 48px; }
+.task .go span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); color: var(--mute); }
+.task .go svg { width: 13px; height: 13px; fill: currentColor; }
+.task .go[aria-pressed="true"] span { background: var(--s1); border-color: var(--s1); color: #FFF9EE; }
+.task, .task * { touch-action: pan-y; }
+.task.out { opacity: .55; background: #F3DDE1; }
+.ok .st span, .pv.ok i { background: var(--s2) !important; border-color: var(--s2) !important; }
+.ok .st svg { opacity: 1 !important; }
+.ok .tx, .pv.ok > button:last-of-type { color: var(--mute); text-decoration: line-through; }
 .task { display: flex; align-items: center; background: var(--paper); border-radius: 16px; margin-bottom: 6px; box-shadow: 0 8px 20px -18px var(--shadow); }
 .task .st { flex: none; width: 52px; height: 52px; display: grid; place-items: center; }
 .task .st span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--s0); display: grid; place-items: center; transition: background-color 160ms ease, border-color 160ms ease; }
 .task .st svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.task[data-s="1"] .st span { border-color: var(--s1); background: linear-gradient(90deg, var(--s1) 50%, transparent 50%); }
+.task[data-s="1"] .st span { border-color: var(--s1); }
 .task[data-s="2"] .st span { border-color: var(--s2); background: var(--s2); }
 .task[data-s="2"] .st svg { opacity: 1; }
 .task .tx { flex: 1; min-width: 0; text-align: left; padding: 12px 14px 12px 0; overflow-wrap: anywhere; }
@@ -97,6 +125,23 @@ input::placeholder { color: var(--mute); }
 .task.drag { position: relative; z-index: 12; cursor: grabbing; box-shadow: 0 16px 30px -10px var(--shadow); scale: 1.02; }
 .task.drag * { pointer-events: none; }
 body.dragging, body.dragging * { cursor: grabbing !important; }
+
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.days button, .days input { min-height: 44px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: 400 14px var(--font); }
+.days input { flex: 1; min-width: 132px; -webkit-appearance: none; appearance: none; }
+.days button[aria-pressed="true"], .days input.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.days input.on { color-scheme: dark; }
+#ad { max-height: 30vh; overflow-y: auto; }
+#ad:empty { display: none; }
+#ad div { padding: 4px 6px; font-size: 14px; color: var(--mute); overflow-wrap: anywhere; }
+#ad div::before { content: "✓ "; color: var(--s2); font-weight: 700; }
+
+/* bottom bar */
+.navbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.tabbar { display: flex; margin: 0 auto; }
+.tabbar button { position: relative; color: var(--mute); }
+.tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar em { position: absolute; top: 5px; left: calc(50% + 8px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font: 600 10.5px/17px var(--font); text-align: center; }
 
 /* sheets */
 .modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-start; justify-content: center; background: color-mix(in srgb, var(--ink) 45%, transparent); padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 16px; }
@@ -122,12 +167,12 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 @keyframes sheetin { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
-<link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="glass.css?v=9">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="palette.css?v=8">
 </head>
-<body class="midbar pl-todo">
+<body class="pl-todo">
 <div class="wrap">
   <header class="top">
     <a class="ibtn" id="home" href="index.html" aria-label="Voltar ao Daily">‹</a>
@@ -137,19 +182,22 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   </header>
   <main id="main"></main>
 </div>
+<nav class="navbar" aria-label="Secções"><div class="tabbar mid1" id="nav"></div></nav>
+<button class="plusfab" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="modal" id="m" hidden><div class="sheet" id="sh"></div></div>
 
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 <script>
 (function () {
   'use strict';
   var LS = 'todo-v1';
-  /* { lists: [{id, n, u, del?}], tasks: [{id, l (list id), t, s (0 por começar, 1 ongoing, 2 done), u, del?}] }
+  /* { lists: [{id, n, u, del?}], tasks: [{id, l (list id), t, s (0 por começar, 1 ongoing, 2 done), d? (day it is for, YYYY-MM-DD), u, del?}] }
      Nothing is really deleted (del), and every edit carries u: that is what lets the cloud merge two devices without losing anything. */
   var ST = [{ n: 'Por começar', c: '#B9767C' }, { n: 'Ongoing', c: '#761F28' }, { n: 'Done', c: '#7F8F5E' }];
-  var data = load(), cur = '', flt = -1, newP = true;   // newP: the "with progress" choice for the next new topic   // flt: -1 all, 0..2 one status
+  var data = load(), view = 'lists', cur = '', newP = true;   // newP: the "with progress" choice for the next new topic
+  var shut = { done: true };   // groups that are folded: the done ones, until tapped
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -172,54 +220,92 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   function taskById(id) { return data.tasks.filter(function (t) { return t.id === id; })[0]; }
   var CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+  var PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICO = { lists: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.5 5"/><path d="M12 6.5h8"/><path d="M4 16.5l1.6 1.6 2.9-3.1"/><path d="M12 16.5h8"/></svg>', agenda: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>' };
+
+  /* days */
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function day(n) { var d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); }
+  var WDS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function dayName(s) {
+    if (s === day(0)) return 'Hoje'; if (s === day(1)) return 'Amanhã'; if (s === day(-1)) return 'Ontem';
+    var p = s.split('-'), d = new Date(+p[0], p[1] - 1, +p[2]);
+    return WDS[d.getDay()] + ', ' + d.getDate() + ' ' + MES[d.getMonth()] + (Math.abs(d - new Date()) < 200 * 864e5 ? '' : ' ' + d.getFullYear());
+  }
+  function late(t) { return !!t.d && t.d < day(0) && t.s !== 2; }
+  function openTasks() { var ok = {}; lists().forEach(function (l) { ok[l.id] = 1; }); return data.tasks.filter(function (t) { return !t.del && t.s !== 2 && ok[t.l]; }); }
+
+  /* topics keep their place: the newest first, unless one was put first (o). Ticking a task no longer moves its card. */
+  function lord(l) { return l.o != null ? l.o : -(parseInt(String(l.id).slice(1, 9), 36) || 0); }
+  function sorted() { return lists().sort(function (a, b) { return lord(a) - lord(b); }); }
+
+  /* what stays on the screen slides to its new place instead of jumping */
   function render() {
+    var was = {}, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) [].forEach.call($('main').querySelectorAll('.task, .tcard'), function (e) { var r = e.getBoundingClientRect(); was[e.dataset.id || e.dataset.l] = [r.left, r.top]; });
     var l = cur ? listById(cur) : null; if (cur && !l) cur = '';
     $('home').hidden = !!cur; $('up').hidden = !cur; $('more').hidden = !cur;
-    $('ttl').textContent = cur ? l.n : 'To do';
-    $('main').innerHTML = cur ? topicHTML(l) : topicsHTML();
+    $('ttl').textContent = cur ? l.n : view === 'agenda' ? 'Agenda' : 'To do';
+    var due = openTasks().filter(function (t) { return t.d && t.d <= day(0); }).length;
+    $('nav').innerHTML = [['lists', 'Listas'], ['agenda', 'Agenda']].map(function (n) { return '<button data-v="' + n[0] + '" aria-pressed="' + (view === n[0]) + '">' + ICO[n[0]] + n[1] + (n[0] === 'agenda' && due ? '<em aria-label="' + due + ' para hoje">' + due + '</em>' : '') + '</button>'; }).join('');
+    $('add').setAttribute('aria-label', cur || view === 'agenda' ? 'Nova tarefa' : 'Novo tópico');
+    $('main').innerHTML = cur ? topicHTML(l) : view === 'agenda' ? agendaHTML() : topicsHTML();
+    if (!still) [].forEach.call($('main').querySelectorAll('.task, .tcard'), function (e) {
+      var a = was[e.dataset.id || e.dataset.l]; if (!a || !e.animate) return;
+      var r = e.getBoundingClientRect(), x = a[0] - r.left, y = a[1] - r.top;
+      if ((x || y) && Math.abs(y) < innerHeight) e.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
+    });
   }
+  function byOpen(a, b) { return (b.s === 1) - (a.s === 1) || ord(a) - ord(b); }
+  function dueTag(t) { return t.d ? '<small' + (late(t) ? ' class="late"' : '') + '>' + dayName(t.d) + '</small>' : ''; }
   function previewHTML(l, ts) {   // the open tasks of the topic (ongoing first)
-    var open = ts.filter(function (t) { return t.s !== 2; }).sort(function (a, b) { return ((b.s || 0) === 1) - ((a.s || 0) === 1) || ord(a) - ord(b); });
-    var list = open, h = '';   // everything done: the card shows no items
-    if (!list.length) return '';
-    list.forEach(function (t) { h += '<span class="pv" data-s="' + (t.s === 2 ? 2 : (prog(l) ? (t.s || 0) : 0)) + '"><i></i><span>' + esc(t.t) + '</span></span>'; });
-    return '<span class="pvs">' + h + '</span>';
-  }
-  function topicsHTML() {
-    var ls = lists().sort(function (a, b) { return (b.u || 0) - (a.u || 0); });
-    var h = '<button class="fab" data-new="1" aria-label="Novo tópico">+</button>';
-    if (!ls.length) return h + '<div class="empty">Ainda não tens tópicos.</div>';
-    return h + '<div class="tgrid">' + ls.map(function (l) {
-      var ts = tasksOf(l.id), c = [0, 0, 0]; ts.forEach(function (t) { c[t.s || 0]++; });
-      if (!prog(l)) return '<button class="tcard" data-l="' + l.id + '"><span class="row"><b>' + esc(l.n) + '</b><span class="n">' + (ts.length ? (ts.length - c[2]) + ' por fazer' : 'vazio') + '</span></span>' + previewHTML(l, ts) + '</button>';
-      return '<button class="tcard" data-l="' + l.id + '"><span class="row"><b>' + esc(l.n) + '</b><span class="n">' + ts.length + (ts.length === 1 ? ' tarefa' : ' tarefas') + '</span></span>' +
-        (ts.length ? '<span class="bar">' + c.map(function (n, i) { return n ? '<i class="a' + i + '" style="width:' + (n / ts.length * 100) + '%"></i>' : ''; }).join('') + '</span>' +
-          '<span class="cnt">' + c.map(function (n, i) { return '<span style="--c:' + ST[i].c + '">' + n + ' ' + ST[i].n.toLowerCase() + '</span>'; }).join('') + '</span>' : '') + previewHTML(l, ts) + '</button>';
+    var open = ts.filter(function (t) { return t.s !== 2; }).sort(byOpen); if (!open.length) return '';
+    return '<div class="pvs">' + open.map(function (t) {
+      return '<div class="pv" data-id="' + t.id + '" data-s="' + (prog(l) ? (t.s || 0) : 0) + '"><button class="tk" data-act="tick" aria-label="Marcar como feita: ' + esc(t.t) + '"><i></i></button><button class="t">' + esc(t.t) + dueTag(t) + '</button></div>';
     }).join('') + '</div>';
   }
-  function topicHTML(l) {
-    var ts = tasksOf(l.id), c = [0, 0, 0]; ts.forEach(function (t) { c[t.s || 0]++; });
-    var h = '<form class="addrow" id="addt"><input type="text" id="nt" placeholder="Nova tarefa" autocomplete="off" enterkeyhint="done"><button class="btn" aria-label="Adicionar tarefa">+</button></form>';
-    var simple = !prog(l);
-    if (simple) return h + simpleHTML(ts);
-    h += '<div class="filt">' + [[-1, 'Todas', ts.length]].concat(ST.map(function (s, i) { return [i, s.n, c[i]]; })).map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (flt === f[0]) + '">' + f[1] + ' · ' + f[2] + '</button>'; }).join('') + '</div>';
-    if (!ts.length) return h + '<div class="empty">Sem tarefas neste tópico.</div>';
-    var order = [1, 0, 2], any = false;
-    order.forEach(function (s) {
-      if (flt !== -1 && flt !== s) return;
-      var g = ts.filter(function (t) { return (t.s || 0) === s; }).sort(function (a, b) { return ord(a) - ord(b); });
-      if (!g.length) return; any = true;
-      if (flt === -1) h += '<div class="h" style="--c:' + ST[s].c + '">' + ST[s].n + ' · ' + g.length + '</div>';
-      h += g.map(function (t) { return '<div class="task" data-g="' + (t.s || 0) + '" data-s="' + (t.s || 0) + '" data-id="' + t.id + '"><button class="st" data-act="cyc" aria-label="Mudar estado: ' + ST[t.s || 0].n + '"><span>' + CK + '</span></button><button class="tx" data-act="edit">' + esc(t.t) + '</button></div>'; }).join('');
-    });
-    return h + (any ? '' : '<div class="empty">Nenhuma tarefa com este estado.</div>');
+  function topicsHTML() {
+    var ls = sorted();
+    if (!ls.length) return '<div class="empty">Ainda não tens tópicos.</div>';
+    return '<div class="tgrid">' + ls.map(function (l) {
+      var ts = tasksOf(l.id), c = [0, 0, 0]; ts.forEach(function (t) { c[t.s || 0]++; });
+      var left = ts.length - c[2], n = !ts.length ? 'vazio' : left ? left + ' por fazer' : 'tudo feito';
+      return '<div class="tcard" data-l="' + l.id + '"><div class="row"><button><b>' + esc(l.n) + '</b><span class="n">' + n + '</span></button><button class="plus" data-plus="' + l.id + '" aria-label="Nova tarefa em ' + esc(l.n) + '">' + PLUS + '</button></div>' +
+        (prog(l) && ts.length ? '<div class="bar">' + [2, 1, 0].map(function (i) { return c[i] ? '<i class="a' + i + '" style="width:' + (c[i] / ts.length * 100) + '%"></i>' : ''; }).join('') + '</div>' : '') + previewHTML(l, ts) + '</div>';
+    }).join('') + '</div>';
   }
-
-  function simpleHTML(ts) {   // plain checklist: open tasks first, then the ones that are done
-    if (!ts.length) return '<div class="empty">Sem itens nesta lista.</div>';
-    var by = function (a, b) { return ord(a) - ord(b); }, open = ts.filter(function (t) { return t.s !== 2; }).sort(by), done = ts.filter(function (t) { return t.s === 2; }).sort(by);
-    var row = function (t) { return '<div class="task" data-g="' + (t.s === 2 ? 2 : 0) + '" data-s="' + (t.s === 2 ? 2 : 0) + '" data-id="' + t.id + '"><button class="st" data-act="cyc" aria-label="Marcar como feito"><span>' + CK + '</span></button><button class="tx" data-act="edit">' + esc(t.t) + '</button></div>'; };
-    return open.map(row).join('') + (done.length ? '<div class="h" style="--c:' + ST[2].c + '">Feitas · ' + done.length + '</div>' + done.map(row).join('') : '');
+  function rowHTML(t, o) {   // o.list = show which topic it belongs to
+    var l = listById(t.l), p = prog(l), s = p ? (t.s || 0) : (t.s === 2 ? 2 : 0), sub = [];
+    if (t.d && !o.noday) sub.push('<b' + (late(t) ? ' class="late"' : '') + '>' + dayName(t.d) + '</b>');
+    if (o.list) sub.push(esc(l.n));
+    return '<div class="task" data-g="' + (o.list ? '' : s) + '" data-s="' + s + '" data-id="' + t.id + '"><button class="st" data-act="tick" aria-label="' + (s === 2 ? 'Voltar a pôr por fazer' : 'Marcar como feita') + '"><span>' + CK + '</span></button>' +
+      '<button class="tx" data-act="edit">' + esc(t.t) + (sub.length ? '<small>' + sub.join(' · ') + '</small>' : '') + '</button>' +
+      (p && s !== 2 ? '<button class="go" data-act="go" aria-pressed="' + (s === 1) + '" aria-label="Ongoing" title="Ongoing"><span><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>' : '') + '</div>';
+  }
+  function groupHTML(key, name, c, ts, o, link) {   // a heading that folds its tasks
+    if (!ts.length) return '';
+    return '<div class="h" style="--c:' + c + '"><button data-fold="' + key + '" aria-expanded="' + !shut[key] + '">' + name + ' · ' + ts.length + '</button>' + (link || '') + '</div>' + (shut[key] ? '' : ts.map(function (t) { return rowHTML(t, o); }).join(''));
+  }
+  function topicHTML(l) {
+    var h = '<form class="addrow" id="addt"><input type="text" id="nt" placeholder="Nova tarefa" aria-label="Nova tarefa" autocomplete="off" enterkeyhint="done"><button class="btn" aria-label="Adicionar tarefa">+</button></form>';
+    var ts = tasksOf(l.id).sort(function (a, b) { return ord(a) - ord(b); }), g = [[], [], []];
+    if (!ts.length) return h + '<div class="empty">Sem tarefas.</div>';
+    ts.forEach(function (t) { g[t.s === 2 ? 2 : prog(l) ? (t.s || 0) : 0].push(t); });
+    h += prog(l) ? groupHTML('s1', ST[1].n, ST[1].c, g[1], {}) + groupHTML('s0', ST[0].n, ST[0].c, g[0], {}) : g[0].map(function (t) { return rowHTML(t, {}); }).join('');
+    return h + groupHTML('done', 'Feitas', ST[2].c, g[2], {}, '<button class="lk" data-clear="1">Limpar</button>');
+  }
+  function agendaHTML() {   // the open tasks of every topic, by day
+    var pos = {}; sorted().forEach(function (l, i) { pos[l.id] = i; });
+    var all = openTasks().sort(function (a, b) { return String(a.d || '').localeCompare(String(b.d || '')) || pos[a.l] - pos[b.l] || byOpen(a, b); }), h = '';
+    if (!all.length) return '<div class="empty">Nada por fazer.</div>';
+    var t0 = day(0), t1 = day(1), t7 = day(7), W = ST[1].c, P = ST[0].c, V = ST[2].c;
+    var pick = function (f) { return all.filter(f); };
+    h += groupHTML('late', 'Atrasadas', W, pick(late), { list: 1 }, '<button class="lk" data-today="1">Passar para hoje</button>');
+    h += groupHTML('d0', 'Hoje', W, pick(function (t) { return t.d === t0; }), { list: 1, noday: 1 });
+    h += groupHTML('d1', 'Amanhã', P, pick(function (t) { return t.d === t1; }), { list: 1, noday: 1 });
+    h += groupHTML('d7', 'Próximos 7 dias', P, pick(function (t) { return t.d > t1 && t.d <= t7; }), { list: 1 });
+    h += groupHTML('dx', 'Mais tarde', V, pick(function (t) { return t.d > t7; }), { list: 1 });
+    return h + groupHTML('no', 'Sem dia', V, pick(function (t) { return !t.d; }).sort(function (a, b) { return (b.s === 1) - (a.s === 1); }), { list: 1 });
   }
   function copyList(id, btn) {   // every item of the list, one per line: open ones first, then the done ones
     var ts = tasksOf(id).sort(function (a, b) { return (a.s === 2) - (b.s === 2) || ord(a) - ord(b); });
@@ -231,11 +317,34 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   }
   function openM(html) { $('sh').innerHTML = html; $('m').hidden = false; }
   function closeM() { $('m').hidden = true; $('sh').innerHTML = ''; }
+  /* day buttons of the two task windows: Hoje, Amanhã or a date; tapping the chosen one again takes it off */
+  function daysHTML(d) { var x = d && d !== day(0) && d !== day(1); return '<div class="days" id="dd" data-d="' + (d || '') + '"><button type="button" data-day="' + day(0) + '" aria-pressed="' + (d === day(0)) + '">Hoje</button><button type="button" data-day="' + day(1) + '" aria-pressed="' + (d === day(1)) + '">Amanhã</button><input type="date" id="dt" aria-label="Outro dia" value="' + (x ? d : '') + '"' + (x ? ' class="on"' : '') + '></div>'; }
+  function setDay(d) { $('dd').outerHTML = daysHTML(d); }
+  function listOpts(id) { return sorted().map(function (l) { return '<option value="' + l.id + '"' + (l.id === id ? ' selected' : '') + '>' + esc(l.n) + '</option>'; }).join(''); }
+  function addTasks(lid, text, d) {   // several lines = several tasks
+    var now = Date.now(), out = String(text).split(/[\r\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    out.forEach(function (x, i) { var t = { id: uid(), l: lid, t: x, s: 0, c: now + i, u: now }; if (d) t.d = d; data.tasks.push(t); });
+    if (out.length) { touchList(lid); save(); } return out;
+  }
+  var lastL = '';
+  function newTask(lid, d) {   // the window stays open, so several can be added in a row
+    if (!sorted().length) { newTopic(); return; }
+    var pre = lid || (listById(lastL) ? lastL : sorted()[0].id);
+    openM('<h2>Nova tarefa</h2><form id="qt" style="display:contents"><input type="text" id="qn" placeholder="Tarefa" aria-label="Tarefa" autocomplete="off" enterkeyhint="done"><div id="ad"></div>' + daysHTML(d) +
+      '<div><label for="ql">Tópico</label><select id="ql">' + listOpts(pre) + '</select></div><div class="acts"><button type="button" class="btn ghost" data-m="no">Fechar</button><button class="btn">Adicionar</button></div></form>');
+    $('qn').focus();
+  }
+  function tick(t, el) {   // show it ticked for a moment, then move it
+    var was = { s: t.s, o: t.o }, on = t.s !== 2; t.s = on ? 2 : 0; delete t.o; t.u = Date.now(); touchList(t.l); save();
+    if (!on) { render(); return; }
+    el.classList.add('ok'); setTimeout(function () { if (!dragOn) render(); }, 260);
+    var id = t.id; window.dlUndo('Feita', function () { var x = taskById(id); if (!x) return; x.s = was.s; if (was.o != null) x.o = was.o; x.u = Date.now(); save(); render(); }, 'Anular');
+  }
+  function dropTask(t) { t.del = true; t.u = Date.now(); save(); undoDel('Tarefa apagada', [], [t.id]); }
   function editTask(t) {
-    var opts = lists().map(function (l) { return '<option value="' + l.id + '"' + (l.id === t.l ? ' selected' : '') + '>' + esc(l.n) + '</option>'; }).join('');
     openM('<h2>Tarefa</h2><input type="text" id="et" value="' + esc(t.t) + '" autocomplete="off" aria-label="Tarefa">' +
       (prog(listById(t.l)) ? '<div class="seg" id="es">' + ST.map(function (s, i) { return '<button data-s="' + i + '" style="--c:' + s.c + '" aria-pressed="' + ((t.s || 0) === i) + '">' + s.n + '</button>'; }).join('') + '</div>' : '') +
-      '<div><label for="el">Tópico</label><select id="el">' + opts + '</select></div>' +
+      daysHTML(t.d) + '<div><label for="el">Tópico</label><select id="el">' + listOpts(t.l) + '</select></div>' +
       '<div class="acts"><button class="btn ghost" data-m="del" id="edel">Apagar</button><button class="btn" data-m="ok">Guardar</button></div>');
     $('sh').dataset.id = t.id; $('sh').dataset.s = String(t.s || 0);
   }
@@ -243,6 +352,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     openM('<h2>Tópico</h2><input type="text" id="rl" value="' + esc(l.n) + '" autocomplete="off" aria-label="Nome do tópico">' +
       '<div class="seg two" id="lp" role="group" aria-label="Tipo de tópico"><button type="button" data-lp="1" aria-pressed="' + prog(l) + '">Com progresso</button><button type="button" data-lp="0" aria-pressed="' + !prog(l) + '">Lista simples</button></div>' +
       '<button class="btn ghost full" data-m="home">' + homeLabel(homeList() === l) + '</button>' +
+      (sorted()[0] !== l ? '<button class="btn ghost full" data-m="first">Pôr em primeiro</button>' : '') +
       '<button class="btn ghost full" data-m="copy">Copiar todos os itens</button>' +
       '<div class="acts"><button class="btn ghost" data-m="dell" id="dell">Apagar tópico</button><button class="btn" data-m="okl">Guardar</button></div>');
     $('sh').dataset.id = l.id; $('sh').dataset.p = prog(l) ? '1' : '0';
@@ -265,32 +375,60 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     var rest = $('ni').value.trim(); if (rest) draft.push(rest);
     var now = Date.now(), l = { id: uid(), n: v, u: now }; if (!newP) l.p = false; data.lists.push(l);
     draft.forEach(function (x, i) { data.tasks.push({ id: uid(), l: l.id, t: x, s: 0, c: now + i, u: now }); });
-    newP = true; save(); cur = l.id; flt = -1; closeM(); render(); window.scrollTo(0, 0);
+    newP = true; listY = 0; save(); view = 'lists'; cur = l.id; closeM(); render(); window.scrollTo(0, 0);
   }
 
   document.addEventListener('submit', function (e) {
     e.preventDefault();
     if (e.target.id === 'addi') addDraft();
     else if (e.target.id === 'addt') {
-      var t = $('nt').value.trim(); if (!t) return;
-      data.tasks.push({ id: uid(), l: cur, t: t, s: 0, c: Date.now(), u: Date.now() }); touchList(cur); save(); render(); $('nt').focus();
+      if (addTasks(cur, $('nt').value).length) { render(); $('nt').focus(); }
+    } else if (e.target.id === 'qt') {
+      lastL = $('ql').value; var got = addTasks(lastL, $('qn').value, $('dd').dataset.d); $('qn').focus(); if (!got.length) return;
+      $('qn').value = ''; $('qn').dispatchEvent(new Event('input', { bubbles: true })); $('ad').innerHTML += got.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join(''); $('ad').scrollTop = 1e6; render();
     }
   });
   function touchList(id) { var l = listById(id); if (l) l.u = Date.now(); }
   $('main').addEventListener('click', function (e) {
-    if (e.target.closest('[data-new]')) { newTopic(); return; }
-    var tc = e.target.closest('[data-l]'); if (tc) { cur = tc.dataset.l; flt = -1; render(); window.scrollTo(0, 0); return; }
-    var f = e.target.closest('[data-f]'); if (f) { flt = Number(f.dataset.f); render(); return; }
-    var row = e.target.closest('.task'), b = e.target.closest('[data-act]'); if (!row || !b) return;
-    var t = taskById(row.dataset.id); if (!t) return;
-    if (b.dataset.act === 'cyc') { t.s = !prog(listById(t.l)) ? (t.s === 2 ? 0 : 2) : ((t.s || 0) + 1) % 3; delete t.o; t.u = Date.now(); touchList(t.l); save(); render(); }
-    else editTask(t);
+    var pl = e.target.closest('[data-plus]'); if (pl) { newTask(pl.dataset.plus); return; }
+    var fo = e.target.closest('[data-fold]'); if (fo) { shut[fo.dataset.fold] = !shut[fo.dataset.fold]; render(); return; }
+    if (e.target.closest('[data-clear]')) {
+      var ids = tasksOf(cur).filter(function (x) { return x.s === 2; }).map(function (x) { x.del = true; x.u = Date.now(); return x.id; });
+      save(); render(); undoDel(ids.length === 1 ? '1 feita apagada' : ids.length + ' feitas apagadas', [], ids); return;
+    }
+    if (e.target.closest('[data-today]')) {
+      var old = openTasks().filter(late).map(function (x) { var d = x.d; x.d = day(0); x.u = Date.now(); return [x.id, d]; }); save(); render();
+      window.dlUndo('Passadas para hoje', function () { old.forEach(function (p) { var x = taskById(p[0]); if (x) { x.d = p[1]; x.u = Date.now(); } }); save(); render(); }, 'Anular'); return;
+    }
+    var row = e.target.closest('.task, .pv'), b = e.target.closest('[data-act]'), t = row && b && taskById(row.dataset.id);
+    if (t) {
+      if (b.dataset.act === 'tick') { if (!row.classList.contains('ok')) tick(t, row); }
+      else if (b.dataset.act === 'go') { t.s = t.s === 1 ? 0 : 1; delete t.o; t.u = Date.now(); touchList(t.l); save(); render(); }
+      else editTask(t);
+      return;
+    }
+    var tc = e.target.closest('.tcard'); if (tc) { listY = window.scrollY; cur = tc.dataset.l; render(); window.scrollTo(0, 0); }
+  });
+  $('nav').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; cur = ''; render(); window.scrollTo(0, 0); });
+  $('add').addEventListener('click', function () { if (cur) newTask(cur); else if (view === 'agenda') newTask('', day(0)); else newTopic(); });
+  document.addEventListener('paste', function (e) {   // a pasted list becomes one task per line
+    var id = e.target.id; if (id !== 'nt' && id !== 'qn' && id !== 'ni') return;
+    var x = e.clipboardData && e.clipboardData.getData('text/plain'); if (!x || !/\S[\r\n]+\s*\S/.test(x)) return;
+    e.preventDefault(); var ls = x.split(/[\r\n]+/).map(function (y) { return y.replace(/^\s*(?:[-*•]|\[[ x]?\])\s+/i, '').trim(); }).filter(Boolean);
+    if (id === 'ni') { draft = draft.concat(ls); draftRows(); }
+    else if (id === 'nt') { addTasks(cur, ls.join('\n')); render(); $('nt').focus(); }
+    else { lastL = $('ql').value; addTasks(lastL, ls.join('\n'), $('dd').dataset.d); $('ad').innerHTML += ls.map(function (y) { return '<div>' + esc(y) + '</div>'; }).join(''); render(); }
   });
   /* reorder by dragging: mouse = drag straight away; finger = press and hold, then drag. Only inside the same group (same status). */
   var dg = null, dragOn = false, noClick = false;
   function endDrag(commit) {
     if (!dg) return; var d = dg; dg = null; clearTimeout(d.timer); cancelAnimationFrame(d.raf);
     document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); document.removeEventListener('pointercancel', onCancel);
+    if (d.sw) {
+      d.el.classList.remove('out'); noClick = true; setTimeout(function () { noClick = false; }, 350); var t0 = taskById(d.el.dataset.id);
+      if (commit && d.dx < -110 && t0) { dropTask(t0); render(); } else { d.el.style.transition = 'transform 180ms'; d.el.style.transform = ''; }
+      return;
+    }
     if (!d.on) return;
     dragOn = false; document.body.classList.remove('dragging'); d.el.classList.remove('drag'); d.el.style.transform = '';
     noClick = true; setTimeout(function () { noClick = false; }, 350);
@@ -316,12 +454,17 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     dg.raf = requestAnimationFrame(scrollLoop);
   }
   function startDrag() {
-    if (!dg || dg.on) return; dg.on = true; dragOn = true; dg.grab = dg.y - dg.el.getBoundingClientRect().top;
+    if (!dg || dg.on || dg.sw || !dg.g) return; dg.on = true;   // in the Agenda (no group) the order comes from the day
+    dragOn = true; dg.grab = dg.y - dg.el.getBoundingClientRect().top;
     document.body.classList.add('dragging'); dg.el.classList.add('drag'); if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
     place(dg); dg.raf = requestAnimationFrame(scrollLoop);
   }
   function onMove(e) {
     if (!dg || e.pointerId !== dg.id) return; dg.y = e.clientY;
+    var dx = e.clientX - dg.x0;
+    if (dg.sw || (dg.touch && !dg.on && dx < -10 && -dx > Math.abs(e.clientY - dg.y0) * 1.5)) {
+      dg.sw = true; clearTimeout(dg.timer); dg.dx = dx; dg.el.style.transition = 'none'; dg.el.style.transform = 'translateX(' + Math.min(0, dx) + 'px)'; dg.el.classList.toggle('out', dx < -110); return;
+    }
     if (!dg.on) { if (Math.abs(e.clientX - dg.x0) + Math.abs(e.clientY - dg.y0) > (dg.touch ? 10 : 5)) { if (dg.touch) endDrag(false); else startDrag(); } return; }
     place(dg);
   }
@@ -338,11 +481,14 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   document.addEventListener('touchmove', function (e) { if (dragOn && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.task')) e.preventDefault(); });
   document.addEventListener('click', function (e) { if (noClick) { e.stopPropagation(); e.preventDefault(); } }, true);
-  $('up').addEventListener('click', function () { cur = ''; render(); window.scrollTo(0, 0); });
+  var listY = 0;   // leaving a topic goes back to where the list was
+  function toLists() { cur = ''; render(); window.scrollTo(0, listY); }
+  $('up').addEventListener('click', toLists);
   $('more').addEventListener('click', function () { var l = listById(cur); if (l) listMenu(l); });
   var askDel = false;
   $('m').addEventListener('click', function (e) {
     if (e.target === $('m')) { closeM(); return; }
+    var dy = e.target.closest('#dd [data-day]'); if (dy) { setDay($('dd').dataset.d === dy.dataset.day ? '' : dy.dataset.day); return; }
     var np = e.target.closest('#np [data-np]'); if (np) { newP = np.dataset.np === '1'; [].forEach.call($('np').children, function (x) { x.setAttribute('aria-pressed', String(x === np)); }); return; }
     var di = e.target.closest('[data-di]'); if (di) { draft.splice(Number(di.dataset.di), 1); draftRows(); return; }
     var lp = e.target.closest('#lp [data-lp]');
@@ -353,6 +499,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     if (b.dataset.m === 'no') { closeM(); return; }
     if (b.dataset.m === 'new') { createTopic(); return; }
     var id = $('sh').dataset.id, now = Date.now();
+    if (b.dataset.m === 'first') { var fl = listById(id); if (fl) { fl.o = -now; fl.u = now; save(); } closeM(); cur = ''; view = 'lists'; render(); window.scrollTo(0, 0); return; }
     if (b.dataset.m === 'copy') { copyList(id, b); return; }
     if (b.dataset.m === 'home') {
       var hl = listById(id); if (!hl) return; var on = homeList() !== hl;
@@ -363,10 +510,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     if (b.dataset.m === 'ok') {
       var t = taskById(id), v = $('et').value.trim(); if (!t) { closeM(); return; }
       if (!v) { $('et').focus(); return; }
-      var ns = Number($('sh').dataset.s) || 0, nl = $('el').value; if (ns !== (t.s || 0) || nl !== t.l) delete t.o; t.t = v; t.s = ns; t.l = nl; t.u = now; touchList(t.l); save(); closeM(); render();
+      var ns = Number($('sh').dataset.s) || 0, nl = $('el').value; if (ns !== (t.s || 0) || nl !== t.l) delete t.o; t.t = v; t.s = ns; t.l = nl; if ($('dd').dataset.d) t.d = $('dd').dataset.d; else delete t.d; t.u = now; touchList(t.l); save(); closeM(); render();
     } else if (b.dataset.m === 'del') {
-      if (!askDel) { askDel = true; b.textContent = 'Apagar?'; b.classList.remove('ghost'); b.classList.add('bad'); setTimeout(function () { askDel = false; }, 4000); return; }
-      askDel = false; var t2 = taskById(id); if (t2) { t2.del = true; t2.u = now; save(); undoDel('Tarefa apagada', [], [t2.id]); } closeM(); render();
+      var t2 = taskById(id); if (t2) dropTask(t2); closeM(); render();
     } else if (b.dataset.m === 'okl') {
       var l = listById(id), n = $('rl').value.trim(); if (!l) { closeM(); return; }
       if (!n) { $('rl').focus(); return; } l.n = n; if ($('sh').dataset.p === '0') l.p = false; else delete l.p; l.u = now; save(); closeM(); render();
@@ -374,11 +520,12 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
       if (!askDel) { askDel = true; b.textContent = 'Apagar com as tarefas?'; b.classList.remove('ghost'); b.classList.add('bad'); setTimeout(function () { askDel = false; }, 4000); return; }
       askDel = false; var l2 = listById(id);
       if (l2) { var ids = tasksOf(id).map(function (x) { return x.id; }); l2.del = true; l2.u = now; tasksOf(id).forEach(function (x) { x.del = true; x.u = now; }); save(); undoDel('Lista apagada', [id], ids); }
-      cur = ''; closeM(); render();
+      closeM(); toLists();
     }
   });
+  $('m').addEventListener('change', function (e) { if (e.target.id === 'dt') setDay(e.target.value); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('m').hidden) closeM(); });
-  window.addEventListener('storage', function (e) { if (e.key !== LS) return; data = load(); if ($('m').hidden && !dragOn) { var y = window.scrollY; render(); window.scrollTo(0, y); } });
+  window.dlLive({ keys: [LS], read: function () { data = load(); }, draw: render, busy: function () { return !$('m').hidden || dragOn || !!dg; } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && $('m').hidden) { var y = window.scrollY; data = load(); render(); window.scrollTo(0, y); } });
   function undoDel(text, listIds, taskIds) {   // 10 seconds to bring it back
     window.dlUndo(text, function () {
@@ -387,11 +534,11 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     }, 'Anular');
   }
   /* the browser Back button (see index.html): close the sheet, or go from a topic back to the topics */
-  window.__dlBack = function () { if (!$('m').hidden) { closeM(); return true; } if (cur) { cur = ''; render(); window.scrollTo(0, 0); return true; } return false; };
+  window.__dlBack = function () { if (!$('m').hidden) { closeM(); return true; } if (cur) { toLists(); return true; } return false; };
   render();
 })();
 </script>
-<script src="wrap.js?v=1" data-fields="#nl,#nt,#et,#rl,#ni"></script>
+<script src="wrap.js?v=1" data-fields="#nl,#nt,#et,#rl,#ni,#qn"></script>
 <script src="undo.js?v=1"></script>
 <script src="noscroll.js?v=3" defer></script>
 </body>

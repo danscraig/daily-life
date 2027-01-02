@@ -9,9 +9,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Refeições</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 :root {
   --bg: #F6EEE6; --paper: #FFFCF8; --ink: #3A322D; --mute: #7A6E65; --line: #E7DDD1; --accent: #A9703F; --accent-ink: #FFFFFF; --orchid: color-mix(in srgb, var(--accent) 26%, #fff);
@@ -255,10 +256,10 @@ function fitBox(t) {
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
 </script>
-<link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="glass.css?v=9">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="palette.css?v=8">
 </head>
 <body class="pl-meals">
 <div class="wrap">
@@ -285,7 +286,7 @@ function fitBox(t) {
 
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 <script>
 (function () {
   'use strict';
@@ -348,10 +349,10 @@ function fitBox(t) {
     var sameMonth = wk.getMonth() === end.getMonth();
     var cur = ds(monday(new Date())) === ds(wk);
     var h = '<div class="wk"><button class="r" data-wk="-1" aria-label="Semana anterior">‹</button><div class="lab">' + wk.getDate() + (sameMonth ? '' : ' ' + MON[wk.getMonth()]) + ' – ' + end.getDate() + ' ' + MON[end.getMonth()] + '<small>' + (cur ? 'Esta semana' : '<button data-wk="0" class="pill">Voltar a esta semana</button>') + '</small></div><button class="r" data-wk="1" aria-label="Semana seguinte">›</button></div>';
-        h += days.map(function (d) {
+    h += '<div class="days7">' + days.map(function (d) {
       var k = ds(d);
-      return '<div class="day' + (k === now ? ' today' : '') + '"><h3>' + DAYS[d.getDay()] + '<span>' + d.getDate() + ' ' + MON[d.getMonth()] + '</span></h3>' + dayMacros(k) + SL.map(function (s) { return slotBtn(k, s); }).join('') + '</div>';
-    }).join('');
+      return '<div class="day' + (k === now ? ' today' : cur && k < now ? ' past' : '') + '"><h3>' + DAYS[d.getDay()] + '<span>' + d.getDate() + ' ' + MON[d.getMonth()] + '</span></h3>' + dayMacros(k) + SL.map(function (s) { return slotBtn(k, s); }).join('') + '</div>';
+    }).join('') + '</div>';
     h += '<button class="btn ghost full" data-copy="1">Copiar outra semana</button>';
     return h;
   }
@@ -934,7 +935,7 @@ function fitBox(t) {
   function dayMacros(k) {
     var t = { k: 0, p: 0, c: 0, f: 0 }, n = 0, miss = [];
     SL.forEach(function (s) { entries(slotOf(k, s[0])).forEach(function (e) { var r = e.r ? recById(e.r) : null, mm = r ? macOf(r, e.o) : null; if (mm) { var f = e.h ? 0.5 : 1; n++; t.k += mm.k * f; t.p += mm.p * f; t.c += mm.c * f; t.f += mm.f * f; } else { var tx = entText(e); miss.push(tx ? tx[0] : '?'); } }); });
-    if (!n && !miss.length) return '';
+    if (!n) return '';   // nothing to count that day: no empty table
     var num0 = function (v) { return n ? Math.round(v) : '–'; };
     return '<div class="dsum"><div class="dk"><b>' + num0(t.k) + '</b><span>kcal</span></div><div class="dmc"><span><b>' + num0(t.p) + (n ? '<i>g</i>' : '') + '</b>proteína</span><span><b>' + num0(t.c) + (n ? '<i>g</i>' : '') + '</b>hidratos</span><span><b>' + num0(t.f) + (n ? '<i>g</i>' : '') + '</b>gordura</span></div></div>' + goalRows(t, n) + (miss.length ? '<p class="dmiss">Sem macros: ' + miss.map(esc).join(', ') + '</p>' : '');
   }
@@ -1132,7 +1133,7 @@ function fitBox(t) {
   $('m').addEventListener('click', function (e) { if (e.target === $('m')) closeM(); });
 
   document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'feb' && fctx) { var cg = num($('feg').value); if (!(cg > 0)) { t.value = fctx.mode; $('feg').focus(); return; } if (t.value !== fctx.mode) { ['fek', 'fep', 'fec', 'fef'].forEach(function (i) { var raw = $(i).value, v = num(raw); if (v == null) return; if (t.value === 'g' && fctx.conv[i] === raw) { $(i).value = String(fctx.orig[i]).replace('.', ','); return; } v = t.value === 'un' ? v * cg / 100 : v * 100 / cg; $(i).value = String(i === 'fek' ? Math.round(v) : r1(v)).replace('.', ','); if (t.value === 'un') fctx.conv[i] = $(i).value; }); fctx.mode = t.value; } return; } if (t.classList && t.classList.contains('igu')) { var gL = libOf(t.dataset.igu), gn = num(t.value); if (gL && gn > 0) { gL.gu = r1(gn); gL.u = Date.now(); save(); updInfo(); } return; } if (t.id === 'fph' && t.files && t.files[0]) { readPhoto(t.files[0], function (u) { if (u && fctx) { fctx.img = u; paintFPhoto(); } }, 220); return; } if (t.id === 'rph' && t.files && t.files[0]) { readPhoto(t.files[0], function (u) { if (u) { edPhoto = u; paintPhoto(); } }); return; } if (t.dataset && t.dataset.gu) { var gx = data.extra.filter(function (y) { return y.id === t.dataset.gu && y.k === 'lib'; })[0], gv = num(t.value); if (gx) { if (gv > 0) gx.gu = r1(gv); else delete gx.gu; gx.u = Date.now(); save(); } } else if (t.dataset && t.dataset.stk) setStock(t.dataset.stk, t.value, null); else if (t.dataset && t.dataset.stu) setStock(t.dataset.stu, null, t.value); if (t.classList && t.classList.contains('in-u')) { var q = t.closest('.irow').querySelector('.in-q'); q.disabled = t.value === 'a gosto'; updInfo(); } });
-  window.addEventListener('storage', function (e) { if (e.key === LS) { var y = window.scrollY; data = load(); if ($('m').hidden) render(); window.scrollTo(0, y); } });
+  window.dlLive({ keys: [LS], read: function () { data = load(); }, draw: render, busy: function () { return !$('m').hidden; } });
   var sh = (location.hash || '').match(/^#add=([\s\S]+)$/);
   if (sh) {
     var shared = sh[1]; try { shared = decodeURIComponent(shared); } catch (e) {}

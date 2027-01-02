@@ -9,9 +9,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Resoluções</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 :root {
   --bg: #EEF1F5; --paper: #FCFDFE; --ink: #2F3640; --mute: #727C89; --line: #DDE2E9; --accent: #5B7799; --accent-ink: #FFFFFF;
@@ -106,10 +107,10 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 @keyframes sheetin { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
-<link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="glass.css?v=9">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="palette.css?v=8">
 </head>
 <body class="midbar pl-res">
 <div class="wrap">
@@ -124,7 +125,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 <script>
 (function () {
   'use strict';
@@ -254,7 +255,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   document.addEventListener('click', function (e) { if (noClick) { e.stopPropagation(); e.preventDefault(); } }, true);
   $('year').addEventListener('change', function () { year = Number($('year').value); render(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('m').hidden) closeM(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && $('m').hidden) { data = load(); render(); } });
+  window.dlLive({ keys: [LS], read: function () { data = load(); }, draw: render, busy: function () { return !$('m').hidden || !!dg; } });
   window.__dlBack = function () { if (!$('m').hidden) { closeM(); return true; } return false; };
   render();
 })();

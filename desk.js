@@ -87,12 +87,12 @@
     var td = ls('todo-v1'), lists = {}; arr(td.lists).forEach(function (l) { if (l && !l.del) lists[l.id] = l.n; });
     var pick = arr(td.lists).filter(function (l) { return l && !l.del && l.home; }).sort(function (a, b) { return b.home - a.home; })[0];   // the list chosen in To do; none chosen = all lists
     var ord = function (t) { return t.o != null ? t.o : (t.c || t.u || 0); };   // same order as inside the list
-    var open = arr(td.tasks).filter(function (t) { return t && !t.del && t.s !== 2 && lists[t.l] != null && (!pick || t.l === pick.id); }).sort(function (a, b) { return (b.s === 1) - (a.s === 1) || (pick ? ord(a) - ord(b) : (b.u || 0) - (a.u || 0)); });
+    var open = arr(td.tasks).filter(function (t) { return t && !t.del && t.s !== 2 && lists[t.l] != null && (!pick || t.l === pick.id); }).sort(function (a, b) { return !!(b.d && b.d <= tds) - !!(a.d && a.d <= tds) || (b.s === 1) - (a.s === 1) || (pick ? ord(a) - ord(b) : (b.u || 0) - (a.u || 0)); });
     /* the list a task typed here goes to: the one shown on the home page; if none was chosen, the one changed last */
     var into = pick || arr(td.lists).filter(function (l) { return l && !l.del; }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); })[0];
     var old = dk.querySelector('.qa input'), typed = old ? old.value : '', had = old && document.activeElement === old;
     var qa = into ? '<form class="qa" data-l="' + esc(into.id) + '"><input type="text" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nova tarefa em ' + esc(into.n) + '" placeholder="' + (pick ? 'Nova tarefa' : 'Nova tarefa em ' + esc(into.n)) + '"><button aria-label="Adicionar tarefa">+</button></form>' : '';
-    var todo = open.map(function (t) { return '<span class="row1"><button type="button" class="tk" data-id="' + esc(t.id) + '" aria-label="Marcar como feita: ' + esc(t.t) + '"></button><span class="tx">' + esc(t.t) + '</span>' + (pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
+    var todo = open.map(function (t) { return '<span class="row1"><button type="button" class="tk" data-id="' + esc(t.id) + '" aria-label="Marcar como feita: ' + esc(t.t) + '"></button><span class="tx">' + esc(t.t) + '</span>' + (t.d && t.d <= tds ? '<small style="color:#761F28">' + (t.d < tds ? 'atrasada' : 'hoje') + '</small>' : pick ? '' : '<small>' + esc(lists[t.l]) + '</small>') + '</span>'; }).join('') || '<span class="none">Nada por fazer</span>';
     var res = arr(ls('resolutions-v1').items).filter(function (r) { return r && !r.del && r.y === now.getFullYear(); }).sort(function (a, b) {   // same order as inside Resoluções
       return ((a.v || 0) >= (a.g || 1)) - ((b.v || 0) >= (b.g || 1)) || (a.o != null ? a.o : (a.c || a.u || 0)) - (b.o != null ? b.o : (b.c || b.u || 0));
     }).slice(0, 6).map(function (r) {
@@ -111,7 +111,7 @@
   var mo = new MutationObserver(mark);
   [home, jr, nt].forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
   mo.observe(iwin, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('storage', paint);
+  window.addEventListener('storage', paint); window.addEventListener('daily-home', paint);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
   if (mq.addEventListener) mq.addEventListener('change', apply);
   apply();

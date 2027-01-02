@@ -10,9 +10,10 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Movies, Series &amp; Books</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 :root {
   --bg: #F6EEE6;
@@ -164,10 +165,10 @@ body { padding-left: 10px; padding-right: 10px; }
 .modal:not([hidden]) { animation: fadein 160ms var(--ease-out); }
 .modal:not([hidden]) .sheet { animation: sheetin 220ms var(--ease-out); }
 </style>
-<link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="glass.css?v=9">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="palette.css?v=8">
 </head>
 <body class="pl-movies">
 <div class="wrap">
@@ -791,6 +792,7 @@ body { padding-left: 10px; padding-right: 10px; }
   })();
 
   load();
+  window.dlLive({ keys: [KEY], read: function () { load(); db.items.forEach(syncStatus); }, draw: function () { if (view === 'lists') render(); }, busy: function () { return !dm.hidden || !pm.hidden || !sm.hidden; } });
   try {
     var ob = JSON.parse(localStorage.getItem('books-v1'));
     if (ob && Array.isArray(ob.items)) { ob.items.forEach(function (x) { if (x && x.id && !byId(x.id)) { x.k = 'b'; x.seen = {}; x.eps = []; db.items.push(x); } }); save(); localStorage.removeItem('books-v1'); }
@@ -817,7 +819,7 @@ body { padding-left: 10px; padding-right: 10px; }
 </script>
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 <script src="undo.js?v=1"></script>
 <script src="noscroll.js?v=3" defer></script>
 </body>

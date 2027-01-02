@@ -9,9 +9,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Outfits</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font.css?v=1">
+<script src="live.js?v=1"></script>
 <style>
 :root {
   --bg: #EEF1F5; --paper: #FCFDFE; --ink: #2F3640; --mute: #727C89; --line: #DDE2E9; --accent: #5B7799; --accent-ink: #FFFFFF;
@@ -151,10 +152,10 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
 .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 9px; font-size: 12px; font-weight: 500; color: var(--mute); }
 .tabbar button[aria-pressed="true"] { color: var(--accent); }
 </style>
-<link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="glass.css?v=9">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=7">
+<link rel="stylesheet" href="palette.css?v=8">
 </head>
 <body class="pl-outfits">
 <div class="wrap">
@@ -172,7 +173,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
 <script src="ofsync.js?v=1"></script>
-<script type="module" src="sync.js?v=17"></script>
+<script type="module" src="sync.js?v=18"></script>
 <script>
 (function () {
   'use strict';
@@ -760,7 +761,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
   });
   $('main').addEventListener('click', function (e) {
     var x;
-    if ((x = e.target.closest('[data-trip]'))) { S.trip = x.dataset.trip; S.vtab = 'days'; S.day = ''; var t = tripById(S.trip); render(); window.scrollTo(0, 0); wxFetch(t); loadReal(t); return; }
+    if ((x = e.target.closest('[data-trip]'))) { tripsY = window.scrollY; S.trip = x.dataset.trip; S.vtab = 'days'; S.day = ''; var t = tripById(S.trip); render(); window.scrollTo(0, 0); wxFetch(t); loadReal(t); return; }
     if ((x = e.target.closest('[data-day]'))) { S.day = x.dataset.day; render(); return; }
     if ((x = e.target.closest('[data-rv]'))) { S.rv = x.dataset.rv; render(); return; }
     if ((x = e.target.closest('[data-pf]'))) { S.pf = x.dataset.pf; render(); return; }
@@ -784,7 +785,9 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
       else if (act === 'copyprev') { var tt = tripById(S.trip), ids = prevIds(tt, S.day); if (ids.length) { data.days[tt.id + '|' + S.day] = ids.slice(); save(); render(); } }
     }
   });
-  $('up').addEventListener('click', function () { S.trip = ''; render(); window.scrollTo(0, 0); });
+  var tripsY = 0;   // leaving a trip goes back to where the list was
+  function toTrips() { S.trip = ''; render(); window.scrollTo(0, tripsY); }
+  $('up').addEventListener('click', toTrips);
   $('more').addEventListener('click', function () { var t = tripById(S.trip); if (t) tripSheet(t); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('m').hidden) { if (PS) { PS = null; } closeM(); } });
   $('m').addEventListener('click', function (e) {
@@ -902,12 +905,12 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
   });
   $('m').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'td') { e.preventDefault(); geoSearch(); } });
   function refresh() { if (!$('m').hidden) return; var y = window.scrollY; reload(); render(); window.scrollTo(0, y); loadImgs().then(function () { if ($('m').hidden) render(); }); if (S.trip) loadReal(tripById(S.trip)); }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  window.dlLive({ keys: [LS], read: function () {}, draw: refresh, busy: function () { return !$('m').hidden; } });   // save() joins what is stored, so nothing is lost while a sheet is open
   window.addEventListener('daily-photos', refresh);
   /* the browser Back button (see index.html): close the sheet, or go from a trip back to the trips */
   window.__dlBack = function () {
     if (!$('m').hidden) { if (PS && PS.fromPick) { var t0 = PS; PS = null; $('m').hidden = true; $('sh').innerHTML = ''; SM = null; render(); pickSheet(); return true; } closeM(); return true; }
-    if (S.trip) { S.trip = ''; render(); window.scrollTo(0, 0); return true; }
+    if (S.trip) { toTrips(); return true; }
     return false;
   };
 
