@@ -575,7 +575,7 @@ function fitBox(t) {
 })();
 </script>
 <link rel="stylesheet" href="glass.css?v=8">
-<link rel="stylesheet" href="desk.css?v=8">
+<link rel="stylesheet" href="desk.css?v=9">
 <link rel="stylesheet" href="folders.css?v=6">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=3">
@@ -1816,7 +1816,7 @@ function fitBox(t) {
   var IAPPS = { calendar: 'calendar.html', movies: 'movies.html', skincare: 'skincare.html', meals: 'meals.html', todo: 'todo.html', outfits: 'outfits.html', resolutions: 'resolutions.html', expenses: '../expense-tracker/' };
   var IEASE = 'cubic-bezier(.32,.72,0,1)', iwin = document.getElementById('iwin'), ihbarEl = document.getElementById('ihbar'), frames = {}, icur = null, ibusy = false;
   var IWD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var VIVID = {'#8f7376': '#6E3A6B', '#bc6f63': '#C4808A', '#5f7e7c': '#A8322D', '#a9703f': '#BA8A3E', '#7f8060': '#849A5C', '#7a7352': '#2F5446', '#c79b6d': '#33466E', '#5b5049': '#857A6E', '#a064b0': '#6E3A6B', '#e0568a': '#C4808A', '#f0883e': '#A8322D', '#e5b422': '#BA8A3E', '#4fae6a': '#849A5C', '#2fa3a8': '#2F5446', '#4f7fe0': '#33466E', '#6b6488': '#857A6E', '#86688f': '#6E3A6B', '#b5697f': '#C4808A', '#be8458': '#A8322D', '#b79b52': '#BA8A3E', '#6c9378': '#849A5C', '#5f8d8f': '#2F5446', '#6a82ae': '#33466E', '#6f6b7c': '#857A6E'};   // same colour set as calendar.html
+  var VIVID = {'#8f7376': '#93425A', '#bc6f63': '#C4808A', '#5f7e7c': '#A8322D', '#a9703f': '#34302E', '#7f8060': '#849A5C', '#7a7352': '#2F5446', '#c79b6d': '#33466E', '#5b5049': '#857A6E', '#a064b0': '#93425A', '#e0568a': '#C4808A', '#f0883e': '#A8322D', '#e5b422': '#34302E', '#4fae6a': '#849A5C', '#2fa3a8': '#2F5446', '#4f7fe0': '#33466E', '#6b6488': '#857A6E', '#86688f': '#93425A', '#b5697f': '#C4808A', '#be8458': '#A8322D', '#b79b52': '#34302E', '#6c9378': '#849A5C', '#5f8d8f': '#2F5446', '#6a82ae': '#33466E', '#6f6b7c': '#857A6E', '#6e3a6b': '#93425A', '#ba8a3e': '#34302E'};   // same colour set as calendar.html
   var FLAME = '<svg viewBox="0 0 24 24"><path class="o" d="M12 2c.5 3-1.5 4.8-3 6.7C7.4 10.7 6 12.6 6 15a6 6 0 0 0 12 0c0-2.2-1-3.9-2.2-5.3-.3 1.3-1 2.2-2 2.6.6-3.6-.3-7.8-1.8-10.3z"/><path class="i" d="M12 21a3.2 3.2 0 0 0 3.2-3.2c0-1.6-1.1-2.5-1.8-3.6-.6 1-1.4 1.3-1.6 1.7-.6-.8-.6-1.8-.5-2.7C10 13 8.8 15.5 8.8 17.8A3.2 3.2 0 0 0 12 21z"/></svg>';
   function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function paintIos() {
@@ -1825,7 +1825,7 @@ function fitBox(t) {
     var evd = lsGet(EKEY, null), evs = [];
     if (evd && Array.isArray(evd.items)) evd.items.forEach(function (e) { if (e && !e.del && !e.bd && e.d && occursOn(e, k)) evs.push(e); });   // birthdays have their own widget
     evs.sort(function (a, b) { return (a.ad ? 0 : 1) - (b.ad ? 0 : 1) || String(a.st || '').localeCompare(String(b.st || '')); });
-    var eh = evs.slice(0, 3).map(function (e) { var c = e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#6E3A6B'; return '<span class="ln"><i class="dot" style="background:' + esc2(c) + '"></i>' + (e.ad || !e.st ? '' : '<time>' + esc2(e.st) + '</time>') + '<b>' + esc2(e.t || '(sem título)') + '</b></span>'; }).join('');
+    var eh = evs.slice(0, 3).map(function (e) { var c = e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#93425A'; return '<span class="ln"><i class="dot" style="background:' + esc2(c) + '"></i>' + (e.ad || !e.st ? '' : '<time>' + esc2(e.st) + '</time>') + '<b>' + esc2(e.t || '(sem título)') + '</b></span>'; }).join('');
     document.getElementById('ih_ev').innerHTML = evs.length ? eh + (evs.length > 3 ? '<span class="more">+' + (evs.length - 3) + ' mais</span>' : '') : '<span class="ln" style="opacity:.6">Sem eventos hoje</span>';
     /* birthdays: who has one today, or else the next one */
     var bds = evd && Array.isArray(evd.items) ? evd.items.filter(function (e) { return e && !e.del && e.bd && e.d; }) : [], bel = document.getElementById('ih_bd'), bt = [];
@@ -2120,7 +2120,7 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=17"></script>
 
-<script src="desk.js?v=9"></script>
+<script src="desk.js?v=10"></script>
 <script src="wrap.js?v=1" data-fields="#an,input[data-aid][data-f=n]"></script>
 <script src="noscroll.js?v=1" defer></script>
 </body>

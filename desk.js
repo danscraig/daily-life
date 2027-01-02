@@ -3,7 +3,7 @@
   var api = window.__desk; if (!api || window.parent !== window || /[?&]embed=1/.test(location.search)) return;
   var root = document.documentElement, mq = window.matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)');
   var home = document.getElementById('home'), jr = document.getElementById('app-journal'), nt = document.getElementById('app-notes'), iwin = document.getElementById('iwin');
-  var VIVID = { '#8f7376': '#6E3A6B', '#bc6f63': '#C4808A', '#5f7e7c': '#A8322D', '#a9703f': '#BA8A3E', '#7f8060': '#849A5C', '#7a7352': '#2F5446', '#c79b6d': '#33466E', '#5b5049': '#857A6E', '#a064b0': '#6E3A6B', '#e0568a': '#C4808A', '#f0883e': '#A8322D', '#e5b422': '#BA8A3E', '#4fae6a': '#849A5C', '#2fa3a8': '#2F5446', '#4f7fe0': '#33466E', '#6b6488': '#857A6E' , '#86688f': '#6E3A6B', '#b5697f': '#C4808A', '#be8458': '#A8322D', '#b79b52': '#BA8A3E', '#6c9378': '#849A5C', '#5f8d8f': '#2F5446', '#6a82ae': '#33466E', '#6f6b7c': '#857A6E'};   // same colour set as calendar.html
+  var VIVID = { '#8f7376': '#93425A', '#bc6f63': '#C4808A', '#5f7e7c': '#A8322D', '#a9703f': '#34302E', '#7f8060': '#849A5C', '#7a7352': '#2F5446', '#c79b6d': '#33466E', '#5b5049': '#857A6E', '#a064b0': '#93425A', '#e0568a': '#C4808A', '#f0883e': '#A8322D', '#e5b422': '#34302E', '#4fae6a': '#849A5C', '#2fa3a8': '#2F5446', '#4f7fe0': '#33466E', '#6b6488': '#857A6E' , '#86688f': '#93425A', '#b5697f': '#C4808A', '#be8458': '#A8322D', '#b79b52': '#34302E', '#6c9378': '#849A5C', '#5f8d8f': '#2F5446', '#6a82ae': '#33466E', '#6f6b7c': '#857A6E', '#6e3a6b': '#93425A', '#ba8a3e': '#34302E'};   // same colour set as calendar.html
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function arr(a) { return Array.isArray(a) ? a : []; }
@@ -63,12 +63,12 @@
       days.push({ d: d, ds: ds, ad: list.filter(function (e) { return e.ad || !e.st; }), tm: list.filter(function (e) { return !e.ad && e.st; }) });
     }
     var rows = Math.max.apply(null, days.map(function (x) { return x.ad.length; }));   // same all-day space in every column, so the line sits level
-    var col = function (e) { return esc(e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#6E3A6B'); };
+    var col = function (e) { return esc(e.c ? (VIVID[String(e.c).toLowerCase()] || e.c) : '#93425A'); };
     days.forEach(function (x) {
       var ad = x.ad.map(function (e) { return '<span class="ev1" style="background:' + col(e) + '">' + esc(e.t || '(sem título)') + '</span>'; }).join('');
       var tm = x.tm.map(function (e) { return '<span class="evt" style="border-left-color:' + col(e) + '"><small>' + esc(e.st) + '</small>' + esc(e.t || '(sem título)') + '</span>'; }).join('');
       week += '<span class="dy' + (x.ds === tds ? ' today' : '') + '"><b>' + WD[x.d.getDay()] + ' ' + x.d.getDate() + '</b>' +
-        (rows ? '<span class="adz" style="min-height:' + (rows * 19 - 2) + 'px">' + ad + '</span>' : '') + tm + '</span>';
+        (rows ? '<span class="adz" style="min-height:' + (rows * 15 - 2) + 'px">' + ad + '</span>' : '') + tm + '</span>';
     });
     var td = ls('todo-v1'), lists = {}; arr(td.lists).forEach(function (l) { if (l && !l.del) lists[l.id] = l.n; });
     var pick = arr(td.lists).filter(function (l) { return l && !l.del && l.home; }).sort(function (a, b) { return b.home - a.home; })[0];   // the list chosen in To do; none chosen = all lists
