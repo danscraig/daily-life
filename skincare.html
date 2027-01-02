@@ -500,7 +500,7 @@ function fitBox(t) {
     if (d.rtx) $('rm').hidden = true;
     else if (d.rtuse) useRt(d.rtuse);
     else if (d.rtup) { var r = rtById(d.rtup); if (r) { var s = snapshot(); r.am = s.am; r.pm = s.pm; r.slots = s.slots; r.u = Date.now(); save(); renderToday(); renderRts(); } }
-    else if (d.rtdel) { if (rtAsk !== d.rtdel) { rtAsk = d.rtdel; renderRts(); return; } var x = rtById(d.rtdel); if (x) { x.del = true; x.u = Date.now(); save(); } rtAsk = ''; renderRts(); }
+    else if (d.rtdel) { if (rtAsk !== d.rtdel) { rtAsk = d.rtdel; renderRts(); return; } var x = rtById(d.rtdel); if (x) { x.del = true; x.u = Date.now(); save(); window.dlUndo('Routine deleted', function () { var y = rtById(x.id) || x; delete y.del; y.u = Date.now(); if (data.rts.indexOf(y) === -1 && !data.rts.some(function (z) { return z.id === y.id; })) data.rts.push(y); save(); renderToday(); if (!$('rm').hidden) renderRts(); }); } rtAsk = ''; renderRts(); }
   });
   var cycPick = false;   // the list of nights is open on the Tonight card
   /* ticking every step of tonight closes the night (the cycle moves on); unticking one of them reopens it */
@@ -1225,7 +1225,8 @@ function fitBox(t) {
     if (b.dataset.v) { view = b.dataset.v; render(); }
     else if (b.dataset.iv) { iv = b.dataset.iv; renderInfo(); }
     else if (b.dataset.lsend) { sendLink(); }
-    else if (b.dataset.ldel) { var sk = data.skin = skinProf(); sk.links = (sk.links || []).filter(function (x) { return x.id !== b.dataset.ldel; }); touchSkin(); renderAdd(); }
+    else if (b.dataset.ldel) { var sk = data.skin = skinProf(), at1 = (sk.links || []).findIndex(function (x) { return x.id === b.dataset.ldel; }), lk1 = (sk.links || [])[at1]; if (!lk1) return; sk.links = sk.links.filter(function (x) { return x !== lk1; }); touchSkin(); renderAdd();
+      window.dlUndo('Link deleted', function () { var s2 = data.skin = skinProf(); s2.links = s2.links || []; if (!s2.links.some(function (x) { return x.id === lk1.id; })) s2.links.splice(Math.min(at1, s2.links.length), 0, lk1); touchSkin(); renderAdd(); }); }
     else if (b.dataset.lmanual) { openProd(''); }
     else if (b.dataset.p && b.closest('.seg')) { part = b.dataset.p; render(); }
     else if (b.id === 'prev' || b.id === 'next') { day.setDate(day.getDate() + (b.id === 'next' ? 1 : -1)); render(); }
@@ -1262,13 +1263,17 @@ function fitBox(t) {
     else if (b.dataset.cadd) { data.cyc.slots.push({ id: 'c' + uid(), n: '' }); touchCyc(); save(); renderToday(); var cn = document.querySelectorAll('[data-cn]'); if (cn.length) cn[cn.length - 1].focus(); }
     else if (b.dataset.cdel) {
       var c3 = data.cyc, cur3 = c3.slots[c3.idx % (c3.slots.length || 1)], k3 = c3.slots.findIndex(function (x) { return x.id === b.dataset.cdel; });
-      if (k3 !== -1) { c3.slots.splice(k3, 1); var nx = cur3 && cur3.id !== b.dataset.cdel ? c3.slots.findIndex(function (x) { return x.id === cur3.id; }) : Math.min(k3, c3.slots.length - 1); c3.idx = Math.max(0, nx); touchCyc(); save(); renderToday(); }
+      if (k3 !== -1) { var oldSlots = c3.slots.slice(), oldIdx = c3.idx; window.dlUndo('Night deleted', function () { data.cyc.slots = oldSlots; data.cyc.idx = oldIdx; touchCyc(); save(); renderToday(); }); c3.slots.splice(k3, 1); var nx = cur3 && cur3.id !== b.dataset.cdel ? c3.slots.findIndex(function (x) { return x.id === cur3.id; }) : Math.min(k3, c3.slots.length - 1); c3.idx = Math.max(0, nx); touchCyc(); save(); renderToday(); }
     }
     else if (b.dataset.cmv) {
       var c4 = data.cyc, cur4 = c4.slots[c4.idx % (c4.slots.length || 1)], k4 = c4.slots.findIndex(function (x) { return x.id === b.dataset.cmv; }), to = k4 + Number(b.dataset.d);
       if (k4 !== -1 && to >= 0 && to < c4.slots.length) { var tmp = c4.slots[k4]; c4.slots[k4] = c4.slots[to]; c4.slots[to] = tmp; c4.idx = Math.max(0, c4.slots.findIndex(function (x) { return cur4 && x.id === cur4.id; })); touchCyc(); save(); renderToday(); }
     }
-    else if (b.dataset.sdel) { data[part] = data[part].filter(function (s) { return s.id !== b.dataset.sdel; }); save(); renderToday(); }
+    else if (b.dataset.sdel) {
+      var sp0 = part, at0 = data[sp0].findIndex(function (s) { return s.id === b.dataset.sdel; }), st0 = data[sp0][at0]; if (!st0) return;
+      data[sp0].splice(at0, 1); save(); renderToday();
+      window.dlUndo('Step deleted', function () { st0.u = Date.now(); if (!data[sp0].some(function (s) { return s.id === st0.id; })) data[sp0].splice(Math.min(at0, data[sp0].length), 0, st0); save(); renderToday(); });
+    }
     else if (b.dataset.sd) {
       var s = data[part].filter(function (x) { return x.id === b.dataset.sid; })[0], j = Number(b.dataset.sd); if (!s) return;
       s.days = s.days || []; var k = s.days.indexOf(j); if (k === -1) s.days.push(j); else s.days.splice(k, 1); s.u = Date.now();
@@ -1277,7 +1282,7 @@ function fitBox(t) {
     else if (b.dataset.sc) { var sp = skinProf(), ci = (sp.conc = sp.conc || []).indexOf(b.dataset.sc); if (ci === -1) sp.conc.push(b.dataset.sc); else sp.conc.splice(ci, 1); data.skin = sp; touchSkin(); b.setAttribute('aria-pressed', String(ci === -1)); }
     else if (b.dataset.sf) { var sp2 = skinProf(); sp2.safe = Object.assign({}, sp2.safe || {}); sp2.safe[b.dataset.sf] = !sp2.safe[b.dataset.sf]; data.skin = sp2; touchSkin(); b.setAttribute('aria-pressed', String(!!sp2.safe[b.dataset.sf])); }
     else if (b.dataset.txrx) { var sp3 = skinProf(); sp3.tx = Object.assign({}, sp3.tx || {}); sp3.tx.rx = !sp3.tx.rx; data.skin = sp3; touchSkin(); renderSkin(); }
-    else if (b.dataset.txclr) { var sp4 = skinProf(); delete sp4.tx; data.skin = sp4; touchSkin(); renderSkin(); }
+    else if (b.dataset.txclr) { var sp4 = skinProf(), tx0 = sp4.tx; delete sp4.tx; data.skin = sp4; touchSkin(); renderSkin(); window.dlUndo('Treatment cleared', function () { var s5 = skinProf(); s5.tx = tx0; data.skin = s5; touchSkin(); renderSkin(); }); }
     else if (b.dataset.kp) openPhoto(Number(b.dataset.kp));
     else if (b.id === 'kx') { skCur = null; $('km').hidden = true; }
     else if (b.id === 'kshare' && skCur) {
@@ -1287,7 +1292,7 @@ function fitBox(t) {
     }
     else if (b.id === 'kdel' && skCur) {
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; }
-      else { var gone = skCur; phWrite('del', gone.id, function (ok) { if (!ok) return; skPh = skPh.filter(function (x) { return x !== gone; }); if (gone.url) URL.revokeObjectURL(gone.url); skCur = null; $('km').hidden = true; renderSkin(); }); }
+      else { var gone = skCur; phWrite('del', gone.id, function (ok) { if (!ok) return; skPh = skPh.filter(function (x) { return x !== gone; }); if (gone.url) URL.revokeObjectURL(gone.url); skCur = null; $('km').hidden = true; renderSkin(); window.dlUndo('Photo deleted', function () { var back = Object.assign({}, gone); delete back.url; phWrite('put', back, function (ok2) { if (!ok2) return; skPh = null; renderSkin(); }); }); }); }
     }
     else if (b.dataset.cmp) openCompare(b.dataset.cmp);
     else if (b.dataset.upone) { var up1 = prodById(b.dataset.upone); if (up1) updatePrices([up1]); }
@@ -1310,7 +1315,9 @@ function fitBox(t) {
     else if (b.id === 'addp') openProd('');
     else if (b.id === 'pcx') closeProd();
     else if (b.id === 'pdel') {
-      if (b.dataset.sure) { var id = $('pm').dataset.id; data.prods = data.prods.filter(function (p) { return p.id !== id; }); ['am', 'pm'].forEach(function (k2) { data[k2].forEach(function (s) { if (s.prod === id) s.prod = ''; }); }); save(); closeProd(); render(); }
+      if (b.dataset.sure) { var id = $('pm').dataset.id, at2 = data.prods.findIndex(function (p) { return p.id === id; }), pr0 = data.prods[at2], used = [];
+        data.prods = data.prods.filter(function (p) { return p.id !== id; }); ['am', 'pm'].forEach(function (k2) { data[k2].forEach(function (s) { if (s.prod === id) { s.prod = ''; used.push(s.id); } }); }); save(); closeProd(); render();
+        if (pr0) window.dlUndo('Product deleted', function () { pr0.u = Date.now(); if (!prodById(pr0.id)) data.prods.splice(Math.min(at2, data.prods.length), 0, pr0); ['am', 'pm'].forEach(function (k2) { data[k2].forEach(function (s) { if (used.indexOf(s.id) !== -1 && !s.prod) { s.prod = pr0.id; s.u = Date.now(); } }); }); save(); render(); }); }
       else { b.dataset.sure = '1'; b.textContent = 'Delete?'; }
     }
     else if (b.id === 'psv') {
@@ -1676,7 +1683,8 @@ function fitBox(t) {
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=17"></script>
-<script src="noscroll.js?v=2" defer></script>
+<script src="undo.js?v=1"></script>
+<script src="noscroll.js?v=3" defer></script>
 </body>
 </html>
 <!-- build 20 -->

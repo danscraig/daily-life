@@ -691,7 +691,10 @@ body { padding-left: 10px; padding-right: 10px; }
     if (b.dataset.act === 'close') { dm.hidden = true; render(); }
     else if (b.dataset.act === 'del') {
       if (!delAsk) { delAsk = true; renderDetail(); }
-      else { db.items = db.items.filter(function (x) { return x !== it; }); save(); dm.hidden = true; render(); }
+      else {
+        var at = db.items.indexOf(it); db.items = db.items.filter(function (x) { return x !== it; }); save(); dm.hidden = true; render();
+        window.dlUndo('Removed', function () { it.u = Date.now(); if (!byId(it.id)) db.items.splice(Math.min(at, db.items.length), 0, it); save(); render(); });
+      }
     }
     else if (b.dataset.status) { if (it.k === 'b') bStatus(it, b.dataset.status); else it.s = b.dataset.status; it.u = Date.now(); save(); render(); }
     else if (b.dataset.cin) { it.cin = !it.cin; it.u = Date.now(); save(); render(); }
@@ -811,6 +814,7 @@ body { padding-left: 10px; padding-right: 10px; }
 <script src="kb.js?v=3"></script>
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=17"></script>
-<script src="noscroll.js?v=2" defer></script>
+<script src="undo.js?v=1"></script>
+<script src="noscroll.js?v=3" defer></script>
 </body>
 </html>

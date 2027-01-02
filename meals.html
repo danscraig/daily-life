@@ -597,9 +597,11 @@ function fitBox(t) {
   function delRec() {
     if (!sure) { sure = true; var b = document.querySelector('[data-rdel]'); b.textContent = 'Apagar? Toca outra vez'; b.classList.add('bad'); return; }
     var r = recById(edId); if (!r) return;
-    var now = Date.now();
+    var now = Date.now(), planWas = {};
+    Object.keys(data.plan).forEach(function (k) { ['l', 'd', 's'].forEach(function (s) { var es = entries(slotOf(k, s)); if (es.some(function (e) { return e.r === r.id; })) planWas[k + '|' + s] = JSON.parse(JSON.stringify(es)); }); });
     Object.keys(data.plan).forEach(function (k) { Object.keys(data.plan[k]).forEach(function (s) { var m = data.plan[k][s]; if (!m || m.x) return; var ch = false; if (m.r === r.id) { m.t = r.n; delete m.r; ch = true; } (m.more || []).forEach(function (e) { if (e.r === r.id) { e.t = r.n; delete e.r; ch = true; } }); if (ch) m.u = now; }); });   // planned days keep the name
     r.del = now; r.u = now; save(); closeM(); render();
+    undoBar('Receita apagada', function () { var y = recById(r.id); if (!y) return; delete y.del; y.u = Date.now(); Object.keys(planWas).forEach(function (key) { var p = key.split('|'); putEntries(p[0], p[1], planWas[key]); }); });
   }
 
   /* shopping list for the week on the Plan tab */
@@ -956,10 +958,18 @@ function fitBox(t) {
       '<button class="btn full" data-qsave="1">Guardar</button>' + (cur ? '<button class="btn ghost full" data-qclear="1">Remover a quantidade</button>' : '') + '<button class="btn ghost full" data-close="1">Cancelar</button>';
     $('m').hidden = false; setTimeout(function () { var i = $('qin2'); if (i) i.focus(); }, 60);
   }
+  /* after a delete: 10 seconds to bring it back. again() redraws the window that was open, if it is still the same one */
+  function undoBar(text, back) { window.dlUndo(text, function () { back(); save(); render(); }, 'Anular'); }
+  function softDel(x, text, redraw) {
+    x.del = true; x.u = Date.now(); save(); redraw(); var mark = $('sh').firstElementChild;
+    undoBar(text, function () { var y = data.extra.filter(function (z) { return z.id === x.id; })[0]; if (!y) return; y.del = false; y.u = Date.now(); setTimeout(function () { if (!$('m').hidden && mark && mark.isConnected) redraw(); }, 0); });
+  }
+  function undoMeal(k, s, old) { undoBar('Refeição apagada', function () { putEntries(k, s, old); }); }
   function setQty(text) {
     var id = 'q|' + qCtx.wkey + '|' + qCtx.key, x = data.extra.filter(function (y) { return y.id === id; })[0], now = Date.now();
     if (!x) { x = { id: id, k: 'qty', wk: qCtx.wkey, key: qCtx.key }; data.extra.push(x); }
-    x.t = text; x.del = !text; x.u = now; save(); closeM(); renderShop();
+    var was = x.del ? '' : x.t || ''; x.t = text; x.del = !text; x.u = now; save(); closeM(); renderShop();
+    if (!text && was) undoBar('Quantidade removida', function () { var y = data.extra.filter(function (z) { return z.id === id; })[0]; if (y) { y.t = was; y.del = false; y.u = Date.now(); } });
   }
   function links() { return data.extra.filter(function (x) { return x.k === 'link' && !x.del; }); }   // recipe links waiting to be turned into recipes
   function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
@@ -1034,11 +1044,11 @@ function fitBox(t) {
     else if (D.adjsave && adj) saveAdj(false);
     else if (D.adjreset && adj) saveAdj(true);
     else if (D.adjback && adj) { var ak = adj.k, as = adj.s; adj = null; openSlot(ak, as); }
-    else if (D.srm !== undefined && slotCtx) { var sk = slotCtx.k, ss = slotCtx.s, sa = entries(slotOf(sk, ss)); sa.splice(Number(D.srm), 1); putEntries(sk, ss, sa); render(); if (sa.length) openSlot(sk, ss); else closeM(); }
+    else if (D.srm !== undefined && slotCtx) { var sk = slotCtx.k, ss = slotCtx.s, sa = entries(slotOf(sk, ss)), was1 = JSON.parse(JSON.stringify(sa)); sa.splice(Number(D.srm), 1); putEntries(sk, ss, sa); render(); if (sa.length) openSlot(sk, ss); else closeM(); undoMeal(sk, ss, was1); }
     else if (D.sfree && slotCtx) { var v = $('sfree').value.trim(); if (v) { saveMeal(v); addEntry(slotCtx.k, slotCtx.s, { t: v }); closeM(); render(); } else $('sfree').focus(); }
-    else if (D.sclear && slotCtx) { setSlot(slotCtx.k, slotCtx.s, null); closeM(); render(); }
+    else if (D.sclear && slotCtx) { var ck = slotCtx.k, cs = slotCtx.s, was2 = JSON.parse(JSON.stringify(entries(slotOf(ck, cs)))); setSlot(ck, cs, null); closeM(); render(); if (was2.length) undoMeal(ck, cs, was2); }
     else if (D.mpick && slotCtx) { var sm = data.extra.filter(function (y) { return y.id === D.mpick; })[0]; if (sm) { sm.u = Date.now(); addEntry(slotCtx.k, slotCtx.s, { t: sm.t }); closeM(); render(); } }
-    else if (D.mdel && slotCtx) { var dm = data.extra.filter(function (y) { return y.id === D.mdel; })[0]; if (dm) { dm.del = true; dm.u = Date.now(); save(); fillPick(); } }
+    else if (D.mdel && slotCtx) { var dm = data.extra.filter(function (y) { return y.id === D.mdel; })[0]; if (dm) softDel(dm, 'Apagado', fillPick); }
     else if (D.copy) openCopy();
     else if (D.cw) pickCopy(D.cw);
     else if (D.cwfill) copyWeek(D.cwfill, false);
@@ -1052,7 +1062,7 @@ function fitBox(t) {
     else if (D.rtf !== undefined) { rtf = D.rtf; renderRec(); }
     else if (D.sall !== undefined && slotCtx) { slotCtx.all = D.sall === '1'; fillPick(); }
     else if (D.rmt) { var mi = edMt.indexOf(D.rmt); if (mi === -1) edMt.push(D.rmt); else edMt.splice(mi, 1); paintMt(); }
-    else if (D.ld) { var lk = data.extra.filter(function (y) { return y.id === D.ld; })[0]; if (lk) { lk.del = true; lk.u = Date.now(); save(); openLinks(); } }
+    else if (D.ld) { var lk = data.extra.filter(function (y) { return y.id === D.ld; })[0]; if (lk) softDel(lk, 'Link apagado', openLinks); }
     else if (D.er) openView(D.er);
     else if (D.edit) openRec(D.edit);
     else if (D.vdel) { if (!sure) { sure = true; b.textContent = 'Eliminar? Toca outra vez'; b.classList.add('bad'); } else { edId = D.vdel; sure = true; delRec(); } }
@@ -1068,7 +1078,7 @@ function fitBox(t) {
     else if (D.fedit) editFood(D.fedit);
     else if (D.fphrm) { if (fctx) { fctx.img = ''; paintFPhoto(); } }
     else if (D.fsave) saveFood();
-    else if (D.ldel) { var ld = data.extra.filter(function (y) { return y.id === D.ldel; })[0]; if (ld) { ld.del = true; ld.u = Date.now(); save(); renderFood(); } }
+    else if (D.ldel) { var ld = data.extra.filter(function (y) { return y.id === D.ldel; })[0]; if (ld) softDel(ld, 'Alimento apagado', renderFood); }
     else if (D.ifind !== undefined) { var dr = snapDraft(), ix = Number(D.ifind); if (dr.items[ix]) openPick('', '', dr, ix); }
     else if (D.msearch) mSearch();
     else if (D.msrc && mctx) { mctx.src = D.msrc; $('mq').value = D.msrc === 'usda' ? enGuess(mctx.name) : mctx.name; paintSrc(); mSearch(); }
@@ -1086,7 +1096,7 @@ function fitBox(t) {
     else if (D.rsave) saveRec();
     else if (D.rdel) delRec();
     else if (D.xd) { var x = data.extra.filter(function (y) { return y.id === D.xd; })[0]; if (x) { x.done = !x.done; x.u = Date.now(); save(); renderShop(); } }
-    else if (D.xx) { var xr = data.extra.filter(function (y) { return y.id === D.xx; })[0]; if (xr) { xr.del = true; xr.u = Date.now(); save(); renderShop(); } }
+    else if (D.xx) { var xr = data.extra.filter(function (y) { return y.id === D.xx; })[0]; if (xr) softDel(xr, 'Apagado', renderShop); }
     else if (D.unt) { var un = Date.now(), uw = ds(swk); data.extra.forEach(function (y) { if (y.done) { y.done = false; y.u = un; } if (y.k === 'have' && y.wk === uw && !y.del) { y.del = true; y.s = ''; y.u = un; } }); save(); renderShop(); }
   });
   document.addEventListener('input', function (e) {
@@ -1136,6 +1146,7 @@ function fitBox(t) {
 })();
 </script>
 <script src="wrap.js?v=1" data-fields="#xin"></script>
-<script src="noscroll.js?v=2" defer></script>
+<script src="undo.js?v=1"></script>
+<script src="noscroll.js?v=3" defer></script>
 </body>
 </html>

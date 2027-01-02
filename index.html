@@ -1113,7 +1113,11 @@ function fitBox(t) {
     if (act === 'aclose') closeActs();
     else if (act === 'hide') { var ha = acts.filter(function (a) { return a.id === b.dataset.aid; })[0]; if (ha) { ha.h = !ha.h; ha.u = Date.now(); delAsk = null; saveActs(); render(); } }
     else if (act === 'rmask') { delAsk = b.dataset.aid; render(); }
-    else if (act === 'rmyes') { acts = acts.filter(function (a) { return a.id !== b.dataset.aid; }); delAsk = null; saveActs(); render(); }
+    else if (act === 'rmyes') {
+      var at = acts.findIndex(function (a) { return a.id === b.dataset.aid; }), gone = acts[at]; if (!gone) return;
+      acts.splice(at, 1); delAsk = null; saveActs(); render();
+      window.dlUndo('Activity deleted', function () { gone.u = Date.now(); if (!acts.some(function (a) { return a.id === gone.id; })) acts.splice(Math.min(at, acts.length), 0, gone); saveActs(); render(); });
+    }
     else if (delAsk && b.type !== 'submit') { delAsk = null; render(); }
   });
   document.getElementById('actset').addEventListener('click', openActs);
@@ -1380,7 +1384,8 @@ function fitBox(t) {
     if (a === 'restore') { restoreBatch(noteById(b.dataset.id).del); renderNotes(); return; }
     if (a === 'kill') {
       if (nkill !== b.dataset.id) { nkill = b.dataset.id; renderNotes(); return; }
-      var kt = noteById(nkill).del; notes = notes.filter(function (x) { return x.del !== kt; }); nsave(); nkill = ''; renderNotes(); return;   // gone for good, with what was deleted together with it
+      var kt = noteById(nkill).del, killed = notes.filter(function (x) { return x.del === kt; }); notes = notes.filter(function (x) { return x.del !== kt; }); nsave(); nkill = ''; renderNotes();
+      window.dlUndo('Deleted for good', function () { killed.forEach(function (x) { x.u = Date.now(); if (!noteById(x.id)) notes.push(x); }); nsave(); renderNotes(); }); return;   // gone for good, with what was deleted together with it
     }
     if (a === 'srch') { nsrch = !(nsrch || nq); if (!nsrch) nq = ''; renderNotes(); var si = document.getElementById('nq'); if (si) si.focus(); return; }
     if (mn) mn.hidden = true;
@@ -2134,6 +2139,7 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 
 <script src="desk.js?v=11"></script>
 <script src="wrap.js?v=1" data-fields="#an,input[data-aid][data-f=n]"></script>
-<script src="noscroll.js?v=2" defer></script>
+<script src="undo.js?v=1"></script>
+<script src="noscroll.js?v=3" defer></script>
 </body>
 </html>

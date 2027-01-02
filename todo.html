@@ -366,26 +366,33 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
       var ns = Number($('sh').dataset.s) || 0, nl = $('el').value; if (ns !== (t.s || 0) || nl !== t.l) delete t.o; t.t = v; t.s = ns; t.l = nl; t.u = now; touchList(t.l); save(); closeM(); render();
     } else if (b.dataset.m === 'del') {
       if (!askDel) { askDel = true; b.textContent = 'Apagar?'; b.classList.remove('ghost'); b.classList.add('bad'); setTimeout(function () { askDel = false; }, 4000); return; }
-      askDel = false; var t2 = taskById(id); if (t2) { t2.del = true; t2.u = now; save(); } closeM(); render();
+      askDel = false; var t2 = taskById(id); if (t2) { t2.del = true; t2.u = now; save(); undoDel('Tarefa apagada', [], [t2.id]); } closeM(); render();
     } else if (b.dataset.m === 'okl') {
       var l = listById(id), n = $('rl').value.trim(); if (!l) { closeM(); return; }
       if (!n) { $('rl').focus(); return; } l.n = n; if ($('sh').dataset.p === '0') l.p = false; else delete l.p; l.u = now; save(); closeM(); render();
     } else if (b.dataset.m === 'dell') {
       if (!askDel) { askDel = true; b.textContent = 'Apagar com as tarefas?'; b.classList.remove('ghost'); b.classList.add('bad'); setTimeout(function () { askDel = false; }, 4000); return; }
       askDel = false; var l2 = listById(id);
-      if (l2) { l2.del = true; l2.u = now; tasksOf(id).forEach(function (x) { x.del = true; x.u = now; }); save(); }
+      if (l2) { var ids = tasksOf(id).map(function (x) { return x.id; }); l2.del = true; l2.u = now; tasksOf(id).forEach(function (x) { x.del = true; x.u = now; }); save(); undoDel('Lista apagada', [id], ids); }
       cur = ''; closeM(); render();
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('m').hidden) closeM(); });
   window.addEventListener('storage', function (e) { if (e.key !== LS) return; data = load(); if ($('m').hidden && !dragOn) { var y = window.scrollY; render(); window.scrollTo(0, y); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && $('m').hidden) { var y = window.scrollY; data = load(); render(); window.scrollTo(0, y); } });
+  function undoDel(text, listIds, taskIds) {   // 10 seconds to bring it back
+    window.dlUndo(text, function () {
+      var t = Date.now(); [[data.lists, listIds], [data.tasks, taskIds]].forEach(function (p) { p[0].forEach(function (x) { if (p[1].indexOf(x.id) !== -1) { delete x.del; x.u = t; } }); });
+      save(); render();
+    }, 'Anular');
+  }
   /* the browser Back button (see index.html): close the sheet, or go from a topic back to the topics */
   window.__dlBack = function () { if (!$('m').hidden) { closeM(); return true; } if (cur) { cur = ''; render(); window.scrollTo(0, 0); return true; } return false; };
   render();
 })();
 </script>
 <script src="wrap.js?v=1" data-fields="#nl,#nt,#et,#rl,#ni"></script>
-<script src="noscroll.js?v=2" defer></script>
+<script src="undo.js?v=1"></script>
+<script src="noscroll.js?v=3" defer></script>
 </body>
 </html>

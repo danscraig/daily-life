@@ -701,6 +701,41 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     }).catch(function () { if (btn) btn.disabled = false; var er = $('perr'); if (er) { er.textContent = 'Não consegui guardar a foto neste telemóvel.'; er.hidden = false; } });
   }
   function toggleLater(id) { S.pf = 'all'; pickSheet(); toggleP(id); }   // a piece created from the day picker goes straight into that day
+  function undoPiece(id) {   // call before deleting: reads the photos, returns what brings the piece back
+    var p = copy(pieceById(id)), blobs = Promise.all([getBlob('p', id), getBlob('o', id)]).catch(function () { return []; }), days = {}, pk = {};
+    Object.keys(data.days).forEach(function (k) { if (data.days[k].indexOf(id) > -1) days[k] = data.days[k].slice(); });
+    Object.keys(data.pk).forEach(function (k) { if (data.pk[k].indexOf(id) > -1) pk[k] = true; });
+    return function () {
+      blobs.then(function (b) {
+        var nid = uid(), puts = [];
+        p.id = nid; p.u = Date.now();
+        if (b[0]) { p.ph = p.u; setUrl(nid, b[0]); puts.push(putBlob('p', nid, b[0])); if (b[1]) puts.push(putBlob('o', nid, b[1])); DLOutfits.changed(nid, p.ph); }
+        return Promise.all(puts).catch(function () {}).then(function () {
+          data.pieces.push(p);
+          Object.keys(days).forEach(function (k) { var a = data.days[k] || []; if (a.indexOf(nid) < 0) a.splice(Math.min(days[k].indexOf(id), a.length), 0, nid); data.days[k] = a; });
+          Object.keys(pk).forEach(function (k) { data.pk[k] = (data.pk[k] || []).concat(nid); });
+          save(); render();
+        });
+      });
+    };
+  }
+  function undoTrip(id) {
+    var t = copy(tripById(id)), keys = tdays(t).map(function (d) { return id + '|' + d; }), days = {}, cx = {}, r = {}, pk = data.pk[id] && data.pk[id].slice();
+    [[data.days, days], [data.cx || {}, cx], [data.r, r]].forEach(function (m) { Object.keys(m[0]).forEach(function (k) { if (k.indexOf(id + '|') === 0) m[1][k] = copy(m[0][k]); }); });
+    var pics = Promise.all(keys.map(function (k) { return getBlob('r', k).catch(function () {}); }));
+    return function () {
+      pics.then(function (b) {
+        var nid = uid(), puts = [], now = Date.now(), nk = function (k) { return nid + k.slice(id.length); };
+        t.id = nid; t.u = now; data.trips.push(t);
+        Object.keys(days).forEach(function (k) { data.days[nk(k)] = days[k]; });
+        Object.keys(cx).forEach(function (k) { data.cx = data.cx || {}; data.cx[nk(k)] = cx[k]; });
+        Object.keys(r).forEach(function (k) { data.r[nk(k)] = r[k]; });
+        keys.forEach(function (k, i) { if (!b[i]) return; var key = nk(k); data.r[key] = now; rurls[key] = URL.createObjectURL(b[i]); puts.push(putBlob('r', key, b[i])); DLOutfits.changed('r_' + key.replace('|', '_'), now); });
+        if (pk) data.pk[nid] = pk;
+        Promise.all(puts).catch(function () {}).then(function () { save(); render(); wxFetch(tripById(nid)); });
+      });
+    };
+  }
   function deletePiece(id) {
     data.pieces = data.pieces.filter(function (p) { return p.id !== id; });
     Object.keys(data.days).forEach(function (k) { data.days[k] = data.days[k].filter(function (x) { return x !== id; }); if (!data.days[k].length) delete data.days[k]; });
@@ -743,7 +778,8 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
       else if (act === 'gpt') gptSheet();
       else if (act === 'delreal') {
         if (!askR) { askR = true; x.textContent = 'Remover?'; setTimeout(function () { askR = false; if (x.isConnected) x.textContent = 'Remover imagem'; }, 4000); return; }
-        askR = false; var rk2 = S.trip + '|' + S.day; if (rurls[rk2]) { URL.revokeObjectURL(rurls[rk2]); delete rurls[rk2]; } idb('r', 'readwrite', function (st) { return st.delete(rk2); }).catch(function () {}); delete data.r[rk2]; save(); S.rv = ''; render();
+        askR = false; var rk2 = S.trip + '|' + S.day; if (data.r[rk2]) (function (pic) { window.dlUndo('Imagem removida', function () { pic.then(function (b) { if (!b) return; putBlob('r', rk2, b).then(function () { rurls[rk2] = URL.createObjectURL(b); data.r[rk2] = Date.now(); DLOutfits.changed('r_' + rk2.replace('|', '_'), data.r[rk2]); save(); render(); }); }); }, 'Anular'); })(getBlob('r', rk2));
+        if (rurls[rk2]) { URL.revokeObjectURL(rurls[rk2]); delete rurls[rk2]; } idb('r', 'readwrite', function (st) { return st.delete(rk2); }).catch(function () {}); delete data.r[rk2]; save(); S.rv = ''; render();
       }
       else if (act === 'copyprev') { var tt = tripById(S.trip), ids = prevIds(tt, S.day); if (ids.length) { data.days[tt.id + '|' + S.day] = ids.slice(); save(); render(); } }
     }
@@ -784,7 +820,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     else if (m === 'okp') savePiece();
     else if (m === 'delp') {
       if (!askDel) { askDel = true; b.textContent = 'Apagar?'; b.classList.remove('ghost'); b.classList.add('bad'); setTimeout(function () { askDel = false; }, 4000); return; }
-      askDel = false; if (PS && PS.id) deletePiece(PS.id); PS = null; closeM();
+      askDel = false; if (PS && PS.id && pieceById(PS.id)) { var back1 = undoPiece(PS.id); deletePiece(PS.id); window.dlUndo('Peça apagada', back1, 'Anular'); } PS = null; closeM();
     }
     else if (m === 'oktrip') {
       var n = $('tn').value.trim(), dest = $('td').value.trim(), a = $('ta').value, bb = $('tb').value, er = $('terr');
@@ -804,7 +840,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     }
     else if (m === 'deltrip') {
       if (!askDel) { askDel = true; b.textContent = 'Apagar a viagem?'; b.classList.remove('ghost'); b.classList.add('bad'); setTimeout(function () { askDel = false; }, 4000); return; }
-      askDel = false; if (SM && SM.id) deleteTrip(SM.id); S.trip = ''; closeM();
+      askDel = false; if (SM && SM.id && tripById(SM.id)) { var back2 = undoTrip(SM.id); deleteTrip(SM.id); window.dlUndo('Viagem apagada', back2, 'Anular'); } S.trip = ''; closeM();
     }
   });
   $('m').addEventListener('input', function (e) {
@@ -880,6 +916,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
   loadImgs().then(function () { if ($('m').hidden) render(); });
 })();
 </script>
-<script src="noscroll.js?v=2" defer></script>
+<script src="undo.js?v=1"></script>
+<script src="noscroll.js?v=3" defer></script>
 </body>
 </html>

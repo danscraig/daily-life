@@ -198,7 +198,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     var b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'no') { closeM(); return; }
     if (Date.now() - askDel > 4000) { askDel = Date.now(); b.textContent = 'Apagar?'; b.classList.remove('ghost'); b.classList.add('bad'); return; }
-    var r = byId($('sh').dataset.id); if (r) { r.del = true; r.u = Date.now(); save(); } closeM(); render();
+    var r = byId($('sh').dataset.id); if (r) { r.del = true; r.u = Date.now(); save(); var rid = r.id; window.dlUndo('Resolução apagada', function () { data.items.forEach(function (x) { if (x.id === rid) { delete x.del; x.u = Date.now(); } }); save(); render(); }, 'Anular'); } closeM(); render();
   });
   /* reorder by dragging (same as in To do): mouse = drag straight away; finger = press and hold, then drag. Done goals stay below the others. */
   var dg = null, dragOn = false, noClick = false;
@@ -260,6 +260,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 })();
 </script>
 <script src="wrap.js?v=1" data-fields="#et"></script>
-<script src="noscroll.js?v=2" defer></script>
+<script src="undo.js?v=1"></script>
+<script src="noscroll.js?v=3" defer></script>
 </body>
 </html>

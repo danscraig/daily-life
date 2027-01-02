@@ -18,7 +18,7 @@
   }
   function floating() {   // bars and buttons fixed over the lower half of the screen
     return [].filter.call(document.body.querySelectorAll('*'), function (e) {
-      if (e.classList.contains('nmenu')) return false;   // a menu that is open for a moment must not bring scrolling back
+      if (e.classList.contains('nmenu') || e.classList.contains('undo') || e.classList.contains('dlundo')) return false;   // a menu or an "Undo" that shows for a moment must not bring scrolling back
       var s = getComputedStyle(e); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0' || s.pointerEvents === 'none') return false;
       var r = e.getBoundingClientRect(); return r.height > 1 && r.height < innerHeight * .5 && r.top > innerHeight / 2 && r.top < innerHeight;
     }).map(function (e) { return e.getBoundingClientRect(); });
