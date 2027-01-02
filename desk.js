@@ -68,7 +68,7 @@
       var ad = x.ad.map(function (e) { return '<span class="ev1" style="background:' + col(e) + '">' + esc(e.t || '(sem título)') + '</span>'; }).join('');
       var tm = x.tm.map(function (e) { return '<span class="evt" style="border-left-color:' + col(e) + '"><small>' + esc(e.st) + '</small>' + esc(e.t || '(sem título)') + '</span>'; }).join('');
       week += '<span class="dy' + (x.ds === tds ? ' today' : '') + '"><b>' + WD[x.d.getDay()] + ' ' + x.d.getDate() + '</b>' +
-        (rows ? '<span class="adz" style="min-height:' + (rows * 27 - 3) + 'px">' + ad + '</span>' : '') + tm + '</span>';
+        (rows ? '<span class="adz" style="min-height:' + (rows * 19 - 2) + 'px">' + ad + '</span>' : '') + tm + '</span>';
     });
     var td = ls('todo-v1'), lists = {}; arr(td.lists).forEach(function (l) { if (l && !l.del) lists[l.id] = l.n; });
     var pick = arr(td.lists).filter(function (l) { return l && !l.del && l.home; }).sort(function (a, b) { return b.home - a.home; })[0];   // the list chosen in To do; none chosen = all lists
