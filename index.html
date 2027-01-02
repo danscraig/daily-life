@@ -590,9 +590,9 @@ function fitBox(t) {
 <link rel="stylesheet" href="desk.css?v=11">
 <link rel="stylesheet" href="folders.css?v=7">
 <link rel="stylesheet" href="tex.css?v=5">
-<link rel="stylesheet" href="planner.css?v=3">
+<link rel="stylesheet" href="planner.css?v=4">
 <link rel="stylesheet" href="palette.css?v=3">
-<link rel="stylesheet" href="journal.css?v=1">
+<link rel="stylesheet" href="journal.css?v=2">
 </head>
 <body>
 
@@ -876,10 +876,10 @@ function fitBox(t) {
     if (ys.indexOf(fy - 1) < 0 && validDate(fy - 1, m, d)) ys.unshift(fy - 1);   // last year is always there, even if empty
     var ago = function (y) { var n = TY - y; return n === 0 ? 'This year' : n === 1 ? '1 year ago' : n + ' years ago'; };
     var wd = WD[new Date(fy, m - 1, d).getDay()];
-    var h = navHTML(d + ' ' + MN[m - 1] + (fy === TY ? '' : ' ' + fy), wd + (isToday ? '<span class="today-pill">Today</span>' : ''), 'day');
+    var h = book() ? '' : navHTML(d + ' ' + MN[m - 1] + (fy === TY ? '' : ' ' + fy), wd + (isToday ? '<span class="today-pill">Today</span>' : ''), 'day');
     var now = canWrite ? dayBlock(fy, m, d, false, isToday ? 'Today' : ago(fy)) : '<div class="future">This date has not happened yet.</div>';
     var past = ys.map(function (y) { return dayBlock(y, m, d, true, ago(y)); }).join('');
-    if (book()) return h + spread('<div class="rows">' + now + '</div>', '<div class="bhd"><i>Same day</i><b>Other years</b></div><div class="rows">' + past + '</div>');
+    if (book()) return spread('<div class="bhd"><i>' + wd + '</i><b>' + d + ' ' + MN[m - 1] + '</b></div><div class="rows">' + now + '</div>', '<div class="bhd"><i>Same day</i><b>Other years</b></div><div class="rows">' + past + '</div>');
     return h + '<div class="rows">' + now + past + '</div>';
   }
 
@@ -898,7 +898,7 @@ function fitBox(t) {
     for (var i = 0; i < 7; i++) days.push(new Date(a.getFullYear(), a.getMonth(), a.getDate() + i));
     var b = days[6];
     var h = navHTML(a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + MN[a.getMonth()].slice(0, 3)) + ' – ' + b.getDate() + ' ' + MN[b.getMonth()].slice(0, 3), String(b.getFullYear()), 'week');
-    if (book()) return h + spread(days.slice(0, 3).map(wdHTML).join(''), days.slice(3).map(wdHTML).join(''));
+    if (book()) return spread('<div class="bhd"><i>Week of</i><b>' + MN[a.getMonth()] + ' ' + a.getDate() + '</b></div>' + days.slice(0, 3).map(wdHTML).join(''), days.slice(3).map(wdHTML).join(''));
     return h + '<div class="sheetp">' + days.map(wdHTML).join('') + '</div>';
   }
   function spread(l, r) { return '<div class="spread' + (r === null ? ' one' : '') + '"><div class="pg">' + l + '</div>' + (r === null ? '' : '<div class="pg">' + r + '</div>') + '</div>'; }
@@ -906,9 +906,9 @@ function fitBox(t) {
     var mon = view === 'month' ? calM : view === 'ov' ? pv.m : sel.m;
     var h = '<div class="book"><div class="btabs">' + MN.map(function (n, i) { return '<button data-mon="' + (i + 1) + '" aria-pressed="' + (i + 1 === mon) + '">' + n.slice(0, 3) + '</button>'; }).join('') + '</div>';
     h += '<div class="bside">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['ov', 'Overview']].map(function (x) { return '<button data-bv="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
-    var nav = '', at = inner.indexOf('<div class="spread');
-    if (at > 0) { nav = inner.slice(0, at); inner = inner.slice(at); }   // the arrows and date stay above the book, as in the Calendar
-    return nav + h + inner + '</div>';
+    var step = view === 'month' ? ['mprev', 'mnext'] : view === 'ov' ? ['pprev', 'pnext'] : ['prev', 'next'];
+    // the arrows sit above the book, on the right, as in the Calendar
+    return '<div class="jnav"><button class="step" data-act="' + step[0] + '" aria-label="Previous">‹</button><button class="step" data-act="' + step[1] + '" aria-label="Next">›</button></div>' + h + inner + '</div>';
   }
   function goMonth(m) {   // a month tab of the book
     if (view === 'month') calM = m;
@@ -997,7 +997,7 @@ function fitBox(t) {
   function ovHTML() {
     var months = pv.mode === 'month' ? [pv.m] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     var h = '<div class="seg" role="group" aria-label="Period"><button data-pv="month" aria-pressed="' + (pv.mode === 'month') + '">Month</button><button data-pv="year" aria-pressed="' + (pv.mode === 'year') + '">Year</button></div>';
-    h += '<div class="mnav"><button class="step" data-act="pprev" aria-label="Previous">‹</button><h2>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</h2><button class="step" data-act="pnext" aria-label="Next">›</button></div>';
+    h += book() ? '<div class="bhd"><i>Overview</i><b>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</b></div>' : '<div class="mnav"><button class="step" data-act="pprev" aria-label="Previous">‹</button><h2>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</h2><button class="step" data-act="pnext" aria-label="Next">›</button></div>';
     var vis = visActs();
     if (!vis.length) return h + '<button class="btn" data-act="editacts">' + (acts.length ? 'Show activities' : 'Add activities') + '</button>';
     if (pick && !vis.some(function (a) { return a.id === pick; })) pick = null;
@@ -1037,7 +1037,7 @@ function fitBox(t) {
     var h = '<div class="ctop"><div class="stats"><div class="stat"><b>' + inY.length + '</b><span>Days logged</span></div>' +
       '<div class="stat"><b>' + streak() + '</b><span>Days in a row</span></div>' +
       '<div class="stat"><b>' + (yrs.length ? Math.min.apply(null, yrs) : TY) + '</b><span>First year</span></div></div><button class="lupa" data-act="search" aria-label="Search entries"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button></div>';
-    h += '<div class="mnav"><button class="step" data-act="mprev" aria-label="Previous month">‹</button><h2>' + MN[calM - 1] + ' ' + yearPick(yrs) + '</h2><button class="step" data-act="mnext" aria-label="Next month">›</button></div>';
+    h += book() ? '<div class="bhd"><i>Month</i><b>' + MN[calM - 1] + ' ' + yearPick(yrs) + '</b></div>' : '<div class="mnav"><button class="step" data-act="mprev" aria-label="Previous month">‹</button><h2>' + MN[calM - 1] + ' ' + yearPick(yrs) + '</h2><button class="step" data-act="mnext" aria-label="Next month">›</button></div>';
     h += '<div class="grid">' + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('');
     var lead = new Date(calY, calM - 1, 1).getDay(), n = new Date(calY, calM, 0).getDate();
     for (var i = 0; i < lead; i++) h += '<div class="cell pad"></div>';
@@ -1052,7 +1052,7 @@ function fitBox(t) {
       return '<button class="hit" data-go="' + e.y + '-' + e.m + '-' + e.d + '"><span class="when">' + WD[new Date(e.y, e.m - 1, e.d).getDay()].slice(0, 3) + ' ' + e.d + (e.mood ? ' ' + MOODS[e.mood - 1][0] : '') + '</span><span class="snip">' + esc(e.t || e.l || tags || MOODS[e.mood - 1][1]) + '</span></button>';
     }).join('') || '<p class="empty">Nothing written this month.</p>';
     var right = '<div class="bhd"><i>Entries</i><b>' + MN[calM - 1] + '</b></div><div class="mlist">' + list + '</div>';
-    if (book()) return spread(h + ex, right);
+    if (book()) return spread(h, right + ex);
     return '<div class="sheetp">' + h + '</div><div class="sheetp">' + right + '</div>' + ex;
   }
 

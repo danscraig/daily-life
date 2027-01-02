@@ -49,3 +49,32 @@ html.jbook #app-journal .dayname { font-size: 30px; }
 html.jbook #app-journal .daysub { margin-top: 2px; }
 #app-journal .book .pg { padding-top: 12px; padding-bottom: 12px; }
 #app-journal .book .mlist { max-height: calc(100vh - 380px); overflow-y: auto; }
+
+/* same layout as the Calendar: title beside the back button, arrows on the right, book of the same size */
+html #app-journal .bar > .brand { margin-right: auto; }
+#app-journal .jnav { display: flex; justify-content: flex-end; gap: 12px; height: 44px; margin-top: 4px; }
+#app-journal .jnav .step { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--accent); font-size: 22px; cursor: pointer; }
+#app-journal .book .spread { height: max(62vh, 500px); min-height: 0; grid-template-rows: minmax(0, 1fr); }
+#app-journal .book .pg { overflow-y: auto; }
+#app-journal .book .bhd { margin: 2px 0 8px; }
+
+/* smaller check-in: moods and activities */
+#app-journal .mood { gap: 2px; margin-bottom: 8px; }
+#app-journal .mood button { width: 34px; height: 34px; font-size: 19px; }
+#app-journal .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+#app-journal .chips .chip { min-height: 30px; padding: 3px 12px; border-radius: 999px; font-size: 13px; }
+
+/* the day fits on the page */
+#app-journal .book .yr { margin-bottom: 4px; }
+#app-journal .book .yr .y { font-size: 20px; }
+#app-journal #main .book .rem textarea { min-height: 112px; }
+#app-journal #main .book .learn textarea { min-height: 56px; }
+#app-journal #main .book .row { padding-bottom: 6px; margin-bottom: 8px; }
+#app-journal .book .learn { margin-top: 6px; padding-top: 6px; }
+#app-journal .book .ctop { margin-bottom: 4px; }
+#app-journal .book .ctop .stat b { font-size: 20px; }
+html.desk #app-journal .book .cell { height: clamp(32px, calc((62vh - 290px) / 6), 80px); }
+#app-journal .book .pcal, #app-journal .book .mgrid { max-width: 420px; }
+/* overview: the whole month on the page */
+#app-journal .book .pcal { max-width: 360px; padding-top: 8px; padding-bottom: 8px; }
+#app-journal .book .pcal .mgrid { max-width: 340px; }
