@@ -1,0 +1,21 @@
+/* One palette for the whole app, taken from the folder pictures: wine, cream, sage green, dusty pink. Loaded last. */
+:root, html:not([data-plain]), html[data-plain], html[data-ac], html[data-ac][data-plain] {
+  --bg: #F3EDDF; --paper: #FFFCF5; --ink: #2B2420; --mute: #7D7265; --line: #DFD8C3;
+  --accent: #761F28; --accent-ink: #FFF9EE;
+  --sage: #7F8F5E; --forest: #3F4B34; --rose: #B9767C;
+  --orchid: #E8E6D2; --violet: #F0DEDA; --violet-ink: #2B2420; --mark: #E8E6D2;
+  --shadow: rgba(63, 75, 52, .18);
+  --glass: linear-gradient(180deg, #FFFCF5, #FFFAF0);
+  --rim: inset 0 0 0 1px #DFD8C3;
+  --drop: 0 10px 24px -20px rgba(63, 75, 52, .55);
+}
+html body, html.onhome body { background: var(--bg); }
+html .sheet, html .ned, html .bksh, html .setpanel, html .acpanel, html .nmenu, html .nsortm, html #home.ios .acpanel, html .ntb { background: #FFFCF5; }
+html h1, html h2, html .top h1, html .sheet h2, html .modal h2 { color: var(--accent); }
+html .ihw .t, html #dk h3 { color: var(--forest) !important; }
+html .navbar, html .tabs { background: #FFFCF5; }
+html.desk #side { background: #FFFCF5; }
+html #side button:hover { background: rgba(127, 143, 94, .16); }
+html .ihw .chip:not(.on) { background: var(--orchid); }
+/* the cards' coloured edge is sage */
+html body[class*="pl-"] .step, html body[class*="pl-"] .pcard, html body.pl-todo .task, html body.pl-meals .day, html body.pl-meals .rc, html body.pl-outfits .dcard, html #app-journal .row { border-left-color: var(--sage); }

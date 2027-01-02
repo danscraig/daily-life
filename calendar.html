@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();});});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script>
-<meta name="theme-color" content="#E8E0DF">
+<meta name="theme-color" content="#F3EDDF">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
@@ -204,13 +204,13 @@ html.bk-on .nav { justify-content: flex-end; margin-bottom: 0; }
 .book .mc.wd { padding: 8px 8px 10px; }
 .book .mc.wd.today { box-shadow: none; background: #FCF1F3; }
 .book .mc.drop { box-shadow: inset 0 0 0 2px var(--accent); }
-.book { position: relative; margin: 34px 54px 0 0; padding: 14px; border-radius: 22px; background: #C99A63 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='%237A4A2B'%3E%3Cellipse cx='9' cy='9' rx='4' ry='3'/%3E%3Cellipse cx='28' cy='18' rx='3' ry='4'/%3E%3Cellipse cx='14' cy='30' rx='4' ry='3'/%3E%3C/g%3E%3Cg fill='none' stroke='%23311A10' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 10q1-6 8-5M15 12q-3 4-8 1M23 17q2-7 8-3M32 22q-4 4-8 0M9 29q2-6 9-3M19 33q-4 4-8 0M34 36l3 2M36 4l2 3'/%3E%3C/g%3E%3C/svg%3E"); box-shadow: 0 26px 46px -26px rgba(60, 20, 20, .6); }
+.book { position: relative; margin: 34px 54px 0 0; padding: 14px; border-radius: 22px; background: #E6E2D0 url("p-calendar.jpg"); background-size: 150px; box-shadow: 0 26px 46px -26px rgba(60, 20, 20, .6); }
 .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 62vh; border-radius: 10px; background: #FFFDF9; }
 .spread.one { grid-template-columns: 1fr; }
 .spread:not(.one)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 44px; margin-left: -22px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(90, 50, 40, .13) 48%, rgba(90, 50, 40, .22) 50%, rgba(90, 50, 40, .13) 52%, transparent); }
 .pg { min-width: 0; padding: 20px 26px; }
 .btabs { position: absolute; left: 30px; right: 30px; bottom: 100%; display: flex; gap: 3px; }
-.btabs button, .bside button { background: #F3E0E4; color: #6E2233; font: 500 12px var(--font); }
+.btabs button, .bside button { background: #F3E0E4; color: #761F28; font: 500 12px var(--font); }
 .btabs button { flex: 1; height: 26px; border-radius: 9px 9px 0 0; }
 .bside { position: absolute; left: 100%; top: 30px; display: flex; flex-direction: column; gap: 4px; }
 .bside button { width: 34px; padding: 14px 0; border-radius: 0 10px 10px 0; writing-mode: vertical-rl; }
@@ -249,9 +249,10 @@ body.tgv .book .tg { box-shadow: none; }
 .book .mc.wd.today .wdh span::before { content: "Today · "; }
 .tgh button.today { background: var(--accent); color: #fff; border-radius: 12px 12px 0 0; }
 .tgh button.today b { background: #fff; color: var(--accent); }
-.col.today { background-color: rgba(110, 34, 51, .1); box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
+.col.today { background-color: rgba(118, 31, 40, .1); box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
 </style>
 <link rel="stylesheet" href="glass.css?v=8">
+<link rel="stylesheet" href="palette.css?v=1">
 </head>
 <body>
 <div class="wrap">
