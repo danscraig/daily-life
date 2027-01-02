@@ -48,3 +48,6 @@ html.desk #home.ios > #dk { margin-bottom: 16px; }
 #home.ios .igrid .ic[data-open="resolutions"] .sq { background-image: url("p-resolutions.jpg") !important; background-size: cover !important; background-position: center !important; }
 #home.ios .igrid .ic[data-open="outfits"] .sq { background-image: url("p-outfits.jpg") !important; background-size: cover !important; background-position: center !important; }
 #home.ios .igrid .ic[data-app="notes"] .sq { background-image: url("p-notes.jpg") !important; background-size: cover !important; background-position: center !important; }
+
+/* phone: To do sits in the last place, after Notes; the computer keeps its order */
+html:not(.desk) #home.ios .igrid .ic[data-open="todo"] { order: 1; }

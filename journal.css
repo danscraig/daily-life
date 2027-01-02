@@ -78,3 +78,59 @@ html.desk #app-journal .book .cell { height: clamp(32px, calc((62vh - 290px) / 6
 /* overview: the whole month on the page */
 #app-journal .book .pcal { max-width: 360px; padding-top: 8px; padding-bottom: 8px; }
 #app-journal .book .pcal .mgrid { max-width: 340px; }
+
+/* the day on one page: one line for date and year, faces centred, activities in at most 3 rows, the boxes take what is left */
+#app-journal .dline { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#app-journal .dline .dl { font: 400 20px/1.2 var(--serif, Georgia, serif); }
+#app-journal .dline .dr { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; color: var(--accent); }
+#app-journal .book .dline { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+#app-journal .nav .center .dline { text-align: left; }
+#app-journal .mood { justify-content: center; flex-wrap: nowrap; gap: 8px; }
+#app-journal .mood .lbl { display: none; }
+#app-journal .now .chips { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-rows: auto; gap: 5px; flex: none; }
+#app-journal .now .chips .chip { min-width: 0; min-height: 30px; padding: 3px 6px; line-height: 1.15; overflow-wrap: anywhere; }
+#app-journal .now .chips .chip.ghost { grid-column: 1 / -1; justify-self: center; padding: 3px 14px; }
+
+#app-journal .book .pg { display: flex; flex-direction: column; }
+#app-journal .book .pg > * { flex: none; }
+html.jday #app-journal .book .pg > .rows { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+html.jday #app-journal #main .rows > .now { flex: 1 0 auto; display: flex; flex-direction: column; margin-bottom: 0; }
+html.jday #app-journal #main .now .rem { flex: 2 1 0; display: flex; flex-direction: column; min-height: 70px; }
+html.jday #app-journal #main .now .learn { flex: 1 1 0; display: flex; flex-direction: column; min-height: 62px; }
+html.jday #app-journal #main .now .rem textarea, html.jday #app-journal #main .now .learn textarea { flex: 1 1 0; height: auto !important; min-height: 0 !important; overflow-y: auto !important; }
+html.jday #app-journal .book .rows > .now { flex: 1 1 0; min-height: 0; border: 0; padding-bottom: 0; }
+
+/* phone: the Day page is exactly the screen (released while the keyboard is open) */
+html.jday:not(.jbook):not(.kb) #app-journal > .wrap { box-sizing: border-box; display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; padding-bottom: calc(var(--tabh, 74px) + 6px); overflow: hidden; }
+html.jday:not(.jbook):not(.kb) #app-journal #main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+html.jday:not(.jbook):not(.kb) #app-journal #main > .nav { position: static; flex: none; margin: 0 0 6px; padding: 0; grid-template-columns: 40px 1fr 40px; }
+html.jday:not(.jbook) #app-journal #main > .nav .step { width: 40px; height: 40px; }
+html.jday:not(.jbook):not(.kb) #app-journal #main > .rows { flex: 1; min-height: 0; gap: 8px; }
+html.jday:not(.jbook):not(.kb) #app-journal #main .rows > .now { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 10px 14px; }
+html.jday:not(.jbook) #app-journal .pasts { flex: none; max-height: 16vh; overflow-y: auto; }
+html.jday:not(.jbook) #app-journal #main .pasts .row { padding: 8px 14px; margin-bottom: 6px; }
+html.jday:not(.jbook) #app-journal .pasts .yr { margin-bottom: 2px; }
+html.jday:not(.jbook) #app-journal .pasts .yr .y { font-size: 17px; }
+html.jbook body, html.jday:not(.kb) body { padding-bottom: 0 !important; }
+html.jday #app-journal .book .spread { height: min(max(62vh, 500px), calc(100vh - 176px)); }
+#app-journal .dline .dr .today-pill { margin: 0; padding: 2px 8px; font: 500 11px var(--font-data, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+#app-journal .book .pg + .pg .dline .dr { font: 400 12px var(--font-data, sans-serif); color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+#app-journal .bul { width: 26px; height: 26px; }
+html.jday #app-journal #main .now .rem { min-height: 78px; }
+html.jday #app-journal #main .now .learn { min-height: 70px; }
+@media (max-width: 420px) {
+  #app-journal .dline .dl { font-size: 17px; white-space: nowrap; }
+  #app-journal .dline .dr { font-size: 15px; gap: 5px; }
+  #app-journal .now .chips .chip { padding: 2px 3px; font-size: 11.5px; }
+}
+@media (max-height: 700px) {
+  html.jday:not(.jbook) #app-journal .mood button { width: 30px; height: 30px; font-size: 17px; }
+  html.jday:not(.jbook) #app-journal .now .chips .chip { min-height: 24px; }
+  html.jday:not(.jbook) #app-journal .pasts { max-height: 58px; }
+  html.jday #app-journal #main .now .rem { min-height: 62px; }
+  html.jday #app-journal #main .now .learn { min-height: 56px; margin-top: 2px; padding-top: 2px; }
+}
+html.jday:not(.jbook) #app-journal #main > .nav { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+#app-journal .nav .center { min-width: 0; padding-left: 2px; padding-right: 2px; }
+@media (max-width: 380px) { #app-journal .dline { gap: 4px; } #app-journal .dline .dl { font-size: 15px; } #app-journal .dline .dr { font-size: 14px; } #app-journal .dline .dr .today-pill { padding: 2px 5px; font-size: 10px; } }
+@media (max-height: 700px) { html.jday:not(.jbook) #app-journal .pasts { max-height: 66px; } }
