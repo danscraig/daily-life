@@ -233,6 +233,7 @@ label.btn { cursor: pointer; text-align: center; display: block; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .btn.cwk { display: block; text-align: left; border-radius: 18px; }
 .cwk b, .cwk small { display: block; } .cwk small { font-weight: 400; color: var(--mute); margin-top: 2px; }
+@media (min-width: 1000px) { body.pl-meals .days7 { grid-template-columns: repeat(3, 1fr); } }   /* Monday to Saturday: two even rows */
 </style>
 <script>
 /* text boxes grow with what is typed. The page position is kept while the box is measured, so nothing jumps up and down. */
@@ -298,7 +299,7 @@ function fitBox(t) {
   var BASE_TAGS = ['rápido', 'vegetariano', 'congela bem'];
   /* data: recipes [{id,n,min,tags[],ing[],steps,u}], plan {'YYYY-MM-DD': {l|d|s: {r: recipe id} or {t: free text}}},
      chk {'weekMonday': {normalised ingredient: 1}} (ticked on the shopping list), extra [{id,t,done}] (things typed by hand) */
-  var data = load(), view = 'plan', pmode = 'week', ask = '', swk = monday(new Date()), wk = monday(new Date()), rq = '', rtag = '', slotCtx = null, edId = null, edTags = [], edMt = [], sure = false;
+  var data = load(), view = 'plan', pmode = 'week', ask = '', swk = thisWk(), wk = thisWk(), rq = '', rtag = '', slotCtx = null, edId = null, edTags = [], edMt = [], sure = false;
 
   function load() {
     var d = null; try { d = JSON.parse(localStorage.getItem(LS)); } catch (e) {}
@@ -314,6 +315,7 @@ function fitBox(t) {
   function $(id) { return document.getElementById(id); }
   function ds(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function monday(d) { var x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function thisWk() { var m = monday(new Date()); return new Date().getDay() ? m : addDays(m, 7); }   // the plan goes from Monday to Saturday: on a Sunday it is already the next week
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function nrm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
   function recById(id) { return data.recipes.filter(function (r) { return r.id === id; })[0]; }
@@ -345,10 +347,10 @@ function fitBox(t) {
 
   /* plan */
   function renderWeek() {
-    var days = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return addDays(wk, i); }), end = days[6], now = ds(new Date());
+    var days = [0, 1, 2, 3, 4, 5].map(function (i) { return addDays(wk, i); }), end = days[5], now = ds(new Date());
     var sameMonth = wk.getMonth() === end.getMonth();
-    var cur = ds(monday(new Date())) === ds(wk);
-    var h = '<div class="wk"><button class="r" data-wk="-1" aria-label="Semana anterior">‹</button><div class="lab">' + wk.getDate() + (sameMonth ? '' : ' ' + MON[wk.getMonth()]) + ' – ' + end.getDate() + ' ' + MON[end.getMonth()] + '<small>' + (cur ? 'Esta semana' : '<button data-wk="0" class="pill">Voltar a esta semana</button>') + '</small></div><button class="r" data-wk="1" aria-label="Semana seguinte">›</button></div>';
+    var cur = ds(thisWk()) === ds(wk);
+    var h = '<div class="wk"><button class="r" data-wk="-1" aria-label="Semana anterior">‹</button><div class="lab">' + wk.getDate() + (sameMonth ? '' : ' ' + MON[wk.getMonth()]) + ' – ' + end.getDate() + ' ' + MON[end.getMonth()] + '<small>' + (cur ? (new Date().getDay() ? 'Esta semana' : 'Próxima semana') : '<button data-wk="0" class="pill">Voltar a esta semana</button>') + '</small></div><button class="r" data-wk="1" aria-label="Semana seguinte">›</button></div>';
     h += '<div class="days7">' + days.map(function (d) {
       var k = ds(d);
       return '<div class="day' + (k === now ? ' today' : cur && k < now ? ' past' : '') + '"><h3>' + DAYS[d.getDay()] + '<span>' + d.getDate() + ' ' + MON[d.getMonth()] + '</span></h3>' + dayMacros(k) + SL.map(function (s) { return slotBtn(k, s); }).join('') + '</div>';
@@ -400,10 +402,10 @@ function fitBox(t) {
     $('spick').innerHTML = l.length ? '<div class="rgrid">' + l.map(function (r) { return recCard(r, 'data-rpick'); }).join('') + '</div>' : '<div class="empty">' + (recs().length ? (slotCtx.all ? 'Nenhuma receita corresponde.' : 'Sem receitas de ' + esc(mtName(slotCtx.s).toLowerCase()) + '. Toca em Todas.') : 'Sem receitas ainda.') + '</div>';
     $('spick').innerHTML = $('spick').innerHTML + savedHTML(q);
   }
-  function weekLabel(m) { var e = addDays(m, 6); return m.getDate() + (m.getMonth() === e.getMonth() ? '' : ' ' + MON[m.getMonth()]) + ' – ' + e.getDate() + ' ' + MON[e.getMonth()] + (m.getFullYear() === new Date().getFullYear() ? '' : ' ' + e.getFullYear()); }
+  function weekLabel(m) { var e = addDays(m, 5); return m.getDate() + (m.getMonth() === e.getMonth() ? '' : ' ' + MON[m.getMonth()]) + ' – ' + e.getDate() + ' ' + MON[e.getMonth()] + (m.getFullYear() === new Date().getFullYear() ? '' : ' ' + e.getFullYear()); }
   function weekNames(m) {   // the dishes planned in the week that starts on m
     var o = [];
-    for (var i = 0; i < 7; i++) SL.forEach(function (s) { entries(slotOf(ds(addDays(m, i)), s[0])).forEach(function (e) { var t = entText(e); if (t && o.indexOf(t[0]) === -1) o.push(t[0]); }); });
+    for (var i = 0; i < 6; i++) SL.forEach(function (s) { entries(slotOf(ds(addDays(m, i)), s[0])).forEach(function (e) { var t = entText(e); if (t && o.indexOf(t[0]) === -1) o.push(t[0]); }); });
     return o;
   }
   function openCopy() {
@@ -422,7 +424,7 @@ function fitBox(t) {
   }
   function copyWeek(w, replace) {
     var from = new Date(w + 'T12:00:00');
-    for (var i = 0; i < 7; i++) SL.forEach(function (s) {
+    for (var i = 0; i < 6; i++) SL.forEach(function (s) {
       var b = ds(addDays(wk, i)), m = slotOf(ds(addDays(from, i)), s[0]), cur = slotOf(b, s[0]);
       if (m && (replace || !cur)) setSlot(b, s[0], strip(m));
       else if (!m && cur && replace) setSlot(b, s[0], null);
@@ -623,7 +625,7 @@ function fitBox(t) {
   function weekItems(mon) {   // everything the week's recipes need, same ingredient and unit added together
     var map = {}, order = [];
     var rids = [];
-    for (var i = 0; i < 7; i++) SL.forEach(function (s) { entries(slotOf(ds(addDays(mon, i)), s[0])).forEach(function (e) { if (e.r) rids.push({ id: e.r, o: e.o }); }); });
+    for (var i = 0; i < 6; i++) SL.forEach(function (s) { entries(slotOf(ds(addDays(mon, i)), s[0])).forEach(function (e) { if (e.r) rids.push({ id: e.r, o: e.o }); }); });
     rids.forEach(function (re) {
       var r = recById(re.id); if (!r || r.del) return;
       recItems(r).forEach(function (it) {
@@ -999,8 +1001,8 @@ function fitBox(t) {
     lmsg = r === 'ok' ? 'Link guardado ✓' : 'Esse link já está na lista'; i.value = ''; openLinks();
   }
   function renderShop() {
-    var wkey = ds(swk), items = weekItems(swk), end = addDays(swk, 6), hm = haveMap(wkey), qm = qtyMap(wkey);
-    var thisMon = ds(monday(new Date())), nextMon = ds(addDays(monday(new Date()), 7)), sub = wkey === thisMon ? 'Esta semana' : '<button data-wk="0" class="pill">Voltar a esta semana</button>';
+    var wkey = ds(swk), items = weekItems(swk), end = addDays(swk, 5), hm = haveMap(wkey), qm = qtyMap(wkey);
+    var thisMon = ds(thisWk()), nextMon = ds(addDays(thisWk(), 7)), sub = wkey === thisMon ? (new Date().getDay() ? 'Esta semana' : 'Próxima semana') : '<button data-wk="0" class="pill">Voltar a esta semana</button>';
     var h = '<div class="wk"><button class="r" data-wk="-1" aria-label="Semana anterior">‹</button><div class="lab">' + swk.getDate() + ' ' + MON[swk.getMonth()] + ' – ' + end.getDate() + ' ' + MON[end.getMonth()] + '<small>' + sub + '</small></div><button class="r" data-wk="1" aria-label="Semana seguinte">›</button></div>';
     var auto = {};   // the list shows everything the planned meals need; no stock subtraction
     function amtOf(it) { var a = auto[it.key]; if (a && a.st === 'n' && a.single) return fmtAmt({ tot: a.miss, u: a.su, has: true }); return qm[it.key] || fmtAmt(it); }
@@ -1038,7 +1040,7 @@ function fitBox(t) {
     else if (D.gsave) saveGoal();
     else if (D.hv) { var hw = ds(swk), hit = weekItems(swk).filter(function (i) { return i.key === D.hv; })[0]; if (hit) { var hq = qtyMap(hw)[hit.key] || fmtAmt(hit), hr = haveMap(hw)[hit.key], same = hr && hr.a === hq && hr.s === D.hs; setHave(hw, hit.key, same ? '' : D.hs, hq); renderShop(); } }
     else if (D.v) { view = D.v; lmsg = ''; render(); window.scrollTo(0, 0); }
-    else if (D.wk !== undefined) { if (view === 'shop') swk = D.wk === '0' ? monday(new Date()) : addDays(swk, 7 * Number(D.wk)); else wk = D.wk === '0' ? monday(new Date()) : addDays(wk, 7 * Number(D.wk)); render(); }
+    else if (D.wk !== undefined) { if (view === 'shop') swk = D.wk === '0' ? thisWk() : addDays(swk, 7 * Number(D.wk)); else wk = D.wk === '0' ? thisWk() : addDays(wk, 7 * Number(D.wk)); render(); }
     else if (D.s && D.k) openSlot(D.k, D.s);
     else if (D.rpick && slotCtx) { addEntry(slotCtx.k, slotCtx.s, { r: D.rpick }); closeM(); render(); }
     else if (D.shf !== undefined && slotCtx) { var hk = slotCtx.k, hs = slotCtx.s, ha = entries(slotOf(hk, hs)), hi = Number(D.shf); if (ha[hi]) { ha[hi].h = ha[hi].h ? 0 : 1; putEntries(hk, hs, ha); render(); openSlot(hk, hs); } }
