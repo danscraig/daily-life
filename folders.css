@@ -34,3 +34,16 @@ html.desk #home.ios .igrid .ic.cal .sq .dn { padding: 0; font-size: 15px; }
 html.desk #home.ios:not([hidden]) { display: flex; flex-direction: column; }
 html.desk #home.ios > * { flex: none; }
 html.desk #home.ios > #dk { margin-bottom: 16px; }
+
+/* folder patterns from her own pictures (p-*.jpg) */
+#home.ios .igrid .ic.cal .sq { background-image: url("p-calendar.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-open="todo"] .sq { background-image: url("p-todo.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-open="expenses"] .sq { background-image: url("p-expenses.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-app="check"] .sq { background-image: url("p-check.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-app="diary"] .sq { background-image: url("p-journal.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-open="movies"] .sq { background-image: url("p-movies.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-open="skincare"] .sq { background-image: url("p-skincare.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-open="meals"] .sq { background-image: url("p-meals.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-open="resolutions"] .sq { background-image: url("p-resolutions.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-open="outfits"] .sq { background-image: url("p-outfits.jpg") !important; background-size: cover !important; background-position: center !important; }
+#home.ios .igrid .ic[data-app="notes"] .sq { background-image: url("p-notes.jpg") !important; background-size: cover !important; background-position: center !important; }
