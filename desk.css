@@ -71,3 +71,8 @@ html.desk #dk .row1 { padding: 2px 0; }
 
 /* the To do panel holds the whole list: a long one scrolls inside the panel */
 html.desk #dk .tl { display: block; max-height: 22vh; overflow-y: auto; overscroll-behavior: contain; }
+
+/* nothing is shown until the computer layout is in place (no jump while the page opens) */
+html.predesk body { visibility: hidden; }
+/* Check-in and Journal calendar: the days shrink so the whole month fits on the screen */
+html.desk #app-journal .cell { aspect-ratio: auto; height: clamp(44px, calc((100vh - 350px) / 6), 140px); }

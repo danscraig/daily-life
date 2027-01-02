@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)').matches){var lay='';try{lay=localStorage.getItem('daily-life-cal-layout');}catch(e){}document.documentElement.classList.add(lay==='phone'?'cal-ph':'bk-on');}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();});});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script>
 <meta name="theme-color" content="#F3EDDF">
@@ -242,6 +243,9 @@ body.tgv .book .tg { box-shadow: none; }
 .book .adp { padding: 1px 9px; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
 .tgad .chip.lb { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .tgad .chip.rb { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+/* computer showing the phone layout: the header stays where it is in every tab, the calendar keeps the phone width */
+html.cal-ph .wrap { max-width: none; }
+html.cal-ph .stick > .nav, html.cal-ph #main { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
 /* today stands out */
 .book .mc.wd.today { background: #F6E1E6; box-shadow: inset 0 0 0 2px var(--accent); border-radius: 12px; padding-left: 10px; padding-right: 10px; }
 .book .mc.wd.today .wdh b { display: grid; place-items: center; align-self: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 20px; }
@@ -260,6 +264,7 @@ body.tgv .book .tg { box-shadow: none; }
   <header class="top">
     <a class="ibtn" href="index.html" aria-label="Back to home">‹</a>
     <h1 id="title"></h1>
+    <button class="pill" id="layout" hidden></button>
     <button class="pill" id="today">Today</button>
   </header>
   <div class="nav">
@@ -371,7 +376,9 @@ body.tgv .book .tg { box-shadow: none; }
 
   /* on a computer the calendar is an open book: month tabs on top, section tabs on the side */
   var bookMq = window.matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)');
-  function book() { return bookMq.matches; }
+  var phoneLay = false;   // on a computer: show the phone's calendar instead of the book
+  try { phoneLay = localStorage.getItem('daily-life-cal-layout') === 'phone'; } catch (e) {}
+  function book() { return bookMq.matches && !phoneLay; }
   function flat() { return view === 'month' || (book() && view === 'week'); }   // drawn as day boxes, not as a time grid
   function bookHTML(inner) {
     var h = '<div class="book"><div class="btabs">';
@@ -547,6 +554,9 @@ body.tgv .book .tg { box-shadow: none; }
     setTitle();
     document.body.classList.toggle('tgv', !flat());
     document.documentElement.classList.toggle('bk-on', book());
+    document.documentElement.classList.toggle('cal-ph', bookMq.matches && phoneLay);
+    var lay = document.getElementById('layout');
+    lay.hidden = !bookMq.matches; lay.textContent = phoneLay ? 'Book' : 'Calendar';
     var html = view === 'month' ? monthHTML() : view === 'week' ? (book() ? weekBookHTML() : weekHTML()) : dayHTML();
     main.innerHTML = book() ? bookHTML(html) : html;
     if (!keep) { window.scrollTo(0, 0); var t = tgEl(); if (t) t.scrollTop = 0; }
@@ -1010,6 +1020,11 @@ body.tgv .book .tg { box-shadow: none; }
   document.getElementById('prev').addEventListener('click', function () { go(-1); });
   document.getElementById('next').addEventListener('click', function () { go(1); });
   document.getElementById('today').addEventListener('click', function () { cur = new Date(); sel = todayS; render(); });
+  document.getElementById('layout').addEventListener('click', function () {
+    if (edit) closeEditor();
+    phoneLay = !phoneLay; try { localStorage.setItem('daily-life-cal-layout', phoneLay ? 'phone' : 'book'); } catch (e) {}
+    render(); setSh();
+  });
   document.getElementById('seg').addEventListener('change', function (ev) {
     if (edit) closeEditor();
     view = ev.target.value; try { localStorage.setItem('daily-life-cal-view', view); } catch (e) {}
@@ -1044,6 +1059,6 @@ body.tgv .book .tg { box-shadow: none; }
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=17"></script>
 <script src="wrap.js?v=1" data-fields="#et"></script>
-<script src="noscroll.js?v=1" defer></script>
+<script src="noscroll.js?v=2" defer></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="en" class="onhome">
 <head>
 <meta charset="utf-8">
+<script>if(window.parent===window&&!/[?&]embed=1/.test(location.search)&&matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)').matches){document.documentElement.classList.add('desk','predesk');setTimeout(function(){document.documentElement.classList.remove('predesk');},3000);}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();});});document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script>
 <meta name="theme-color" content="#F3EDDF">
@@ -305,6 +306,9 @@ html #app-journal .bar > .swl { height: 28px; min-height: 28px; padding: 0 10px;
 .nlist { padding-bottom: 90px; }
 .nsr { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 6px; }
 .nsr .search { flex: 1; margin: 0; }
+/* with the search box open the sheet gets shorter by the same amount, so the page does not grow; the box is not tucked under the header */
+#app-notes .nsr { padding-top: 4px; }
+#app-notes .nsr ~ #nlist { min-height: calc(100vh - 320px); min-height: calc(100dvh - 320px); }
 .nlupa { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -12px var(--shadow); }
 .nact { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(92vw, 420px); z-index: 30; display: flex; flex-direction: column; gap: 6px; padding: 14px; background: var(--paper); border-radius: 26px; box-shadow: 0 18px 40px -12px var(--shadow); }
 .nact b { padding: 4px 8px 8px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -335,6 +339,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .nmenu { position: fixed; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 70px); right: max(20px, calc((100vw - 640px) / 2 + 20px)); z-index: 20; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--paper); border-radius: 22px; box-shadow: 0 14px 28px -10px var(--shadow); }
 .nmenu[hidden] { display: none; }
+.nmenu.nsortm { bottom: auto; }
 .nmenu button { padding: 12px 20px; border-radius: 16px; font: 500 16px var(--font-display); color: var(--ink); text-align: left; }
 .nmenu button:active { background: var(--orchid); }
 .ncard.npage { position: relative; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; background: rgba(235, 182, 231, .38); box-shadow: none; }
@@ -582,7 +587,7 @@ function fitBox(t) {
 })();
 </script>
 <link rel="stylesheet" href="glass.css?v=8">
-<link rel="stylesheet" href="desk.css?v=9">
+<link rel="stylesheet" href="desk.css?v=10">
 <link rel="stylesheet" href="folders.css?v=6">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=3">
@@ -2127,8 +2132,8 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=17"></script>
 
-<script src="desk.js?v=10"></script>
+<script src="desk.js?v=11"></script>
 <script src="wrap.js?v=1" data-fields="#an,input[data-aid][data-f=n]"></script>
-<script src="noscroll.js?v=1" defer></script>
+<script src="noscroll.js?v=2" defer></script>
 </body>
 </html>

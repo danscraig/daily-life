@@ -101,4 +101,5 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
   if (mq.addEventListener) mq.addEventListener('change', apply);
   apply();
+  root.classList.remove('predesk');
 })();
