@@ -51,3 +51,6 @@ html.desk #home.ios > #dk { margin-bottom: 16px; }
 
 /* phone: To do sits in the last place, after Notes; the computer keeps its order */
 html:not(.desk) #home.ios .igrid .ic[data-open="todo"] { order: 1; }
+
+/* the Journal button fills the white room of its card, on the phone and on the computer */
+#home.ios .ihw .wg > .hb, html.desk #home.ios .ihw .wg > .hb { flex: 1 0 auto; margin-top: 8px; border-radius: 18px; align-self: stretch; }

@@ -588,11 +588,11 @@ function fitBox(t) {
 </script>
 <link rel="stylesheet" href="glass.css?v=8">
 <link rel="stylesheet" href="desk.css?v=11">
-<link rel="stylesheet" href="folders.css?v=8">
+<link rel="stylesheet" href="folders.css?v=9">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
 <link rel="stylesheet" href="palette.css?v=3">
-<link rel="stylesheet" href="journal.css?v=3">
+<link rel="stylesheet" href="journal.css?v=4">
 </head>
 <body>
 
@@ -719,6 +719,18 @@ function fitBox(t) {
   var WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var now = new Date(), TY = now.getFullYear(), TM = now.getMonth() + 1, TD = now.getDate();
   var LS = 'year-after-year-v1';
+  /* mood faces: one filled circle each, in the app's wine colour, the features cut out in cream */
+  function face(i) {
+    var eyes = '<circle cx="8.5" cy="10" r="1.4"/><circle cx="15.5" cy="10" r="1.4"/>';
+    var f = [
+      eyes + '<path class="ln" d="M6.5 7.6 9.8 6.2M17.5 7.6 14.2 6.2M7.5 16.5q1.5-1.8 3 0t3 0q1.5-1.8 3 0"/>',   // anxious
+      eyes + '<path class="ln" d="M8 17q4-3.6 8 0"/>',                                                         // sad
+      eyes + '<path class="ln" d="M8.5 15.5h7"/>',                                                             // neutral
+      eyes + '<path class="ln" d="M7.5 14q4.500 4.500 9 0"/>',                                                  // happy
+      '<path class="ln" d="M6.8 10.4q1.7-2.6 3.4 0M13.8 10.4q1.7-2.6 3.4 0"/><path d="M7 13.4h10q-.6 5-5 5t-5-5z"/>'   // excited
+    ];
+    return '<svg class="face" viewBox="0 0 24 24" aria-hidden="true"><circle class="bg" cx="12" cy="12" r="11"/>' + f[i] + '</svg>';
+  }
   var PROMPTS = ['What happened today?', 'How was today?', 'Something you want to remember about today.', 'Who did you see, what did you do?'];
 
   var MOODS = [['😰', 'Anxious'], ['😢', 'Sad'], ['😐', 'Neutral'], ['😄', 'Happy'], ['🤩', 'Excited']];
@@ -849,12 +861,12 @@ function fitBox(t) {
     var head = '<div class="yr"><span class="y">' + y + '</span><span class="ago">' + label + '</span><span class="wk">' + WD[new Date(y, m - 1, d).getDay()].slice(0, 3) + '</span></div>';
     if (ro) {
       var tags = da.map(actName).filter(Boolean).map(function (n) { return '<span class="tg1">' + esc(n) + '</span>'; }).join('');
-      var body = (mv || tags ? '<div class="tags">' + (mv ? '<span class="mj" title="' + MOODS[mv - 1][1] + '">' + MOODS[mv - 1][0] + '</span>' : '') + tags + '</div>' : '') +
+      var body = (mv || tags ? '<div class="tags">' + (mv ? '<span class="mj" title="' + MOODS[mv - 1][1] + '">' + face(mv - 1) + '</span>' : '') + tags + '</div>' : '') +
         (t ? '<p class="past">' + esc(t) + '</p>' : '') + (l ? '<div class="learn"><span class="ll">Something I learned</span><p class="past">' + esc(l) + '</p></div>' : '');
       return '<section class="row">' + head + (body || '<p class="past">—</p>') + '</section>';
     }
     var mh = '<div class="mood" role="group" aria-label="Mood">' + MOODS.map(function (x, i) {
-      return '<button data-mood="' + (i + 1) + '" data-y="' + y + '" aria-pressed="' + (mv === i + 1) + '" aria-label="' + x[1] + '"' + dis + '>' + x[0] + '</button>';
+      return '<button data-mood="' + (i + 1) + '" data-y="' + y + '" aria-pressed="' + (mv === i + 1) + '" aria-label="' + x[1] + '"' + dis + '>' + face(i) + '</button>';
     }).join('') + (mv ? '<span class="lbl">' + MOODS[mv - 1][1] + '</span>' : '') + '</div>';
     var nA = visActs().length, cols = nA <= 3 ? Math.max(1, nA) : Math.max(3, Math.ceil(nA / 3));   // never more than 3 rows
     var ch = acts.length ? '<div class="chips" style="--cols:' + cols + '" role="group" aria-label="Activities">' + visActs().map(function (a) {
@@ -892,7 +904,7 @@ function fitBox(t) {
     var isToday = y === TY && m === TM && d === TD, fut = isFuture(y, m, d);
     var tags = ga(y, m, d).map(actName).filter(Boolean).map(function (n) { return '<span class="tg1">' + esc(n) + '</span>'; }).join('');
     return '<button class="wd' + (isToday ? ' today' : '') + (fut ? ' fut' : '') + '" data-go="' + y + '-' + m + '-' + d + '"' + (fut ? ' disabled' : '') + '>' +
-      '<span class="wdh"><span>' + WD[dt.getDay()].slice(0, 3) + '</span><b>' + d + '</b>' + (mv ? '<span class="mj">' + MOODS[mv - 1][0] + '</span>' : '') + '</span>' +
+      '<span class="wdh"><span>' + WD[dt.getDay()].slice(0, 3) + '</span><b>' + d + '</b>' + (mv ? '<span class="mj">' + face(mv - 1) + '</span>' : '') + '</span>' +
       (tags ? '<span class="tags">' + tags + '</span>' : '') + (t ? '<span class="tx">' + esc(t) + '</span>' : '') + (l ? '<span class="tx lx"><small>Learned</small> ' + esc(l) + '</span>' : '') + '</button>';
   }
   function weekHTML() {
@@ -946,6 +958,44 @@ function fitBox(t) {
     else putText(t, '\n' + BUL);
   });
   function autosize(t) { fitBox(t); }
+  /* Day page: "remember" and "learned" share the room that is there. What is written stays in sight: the box with less text
+     gives up its empty lines; only when both are long do they split it and scroll. */
+  function fitDay() {
+    var now = main.querySelector('.rows > .now'); if (!now || !now.getClientRects().length) return;
+    var boxes = [now.querySelector('.rem'), now.querySelector('.learn')]; if (!boxes[0] || !boxes[1]) return;
+    var ta = boxes.map(function (b) { return b.querySelector('textarea'); });
+    boxes.forEach(function (b) { b.style.flex = ''; b.style.minHeight = ''; });
+    if (document.documentElement.classList.contains('kb') && !book()) return;   // keyboard open: the page scrolls and the boxes grow with the text
+    var keep = now.scrollTop, caret = document.activeElement;
+    // what each box needs: its text, measured in a box of no height
+    var need = boxes.map(function (b, i) {
+      var t = ta[i], was = t.style.flex; b.style.flex = '0 0 auto'; b.style.minHeight = '0px';
+      t.style.flex = 'none'; t.style.setProperty('height', '0px', 'important');
+      var h = t.scrollHeight + (b.offsetHeight - t.offsetHeight) + 2;
+      t.style.flex = was; t.style.removeProperty('height'); b.style.flex = ''; b.style.minHeight = '';
+      return h;
+    });
+    boxes.forEach(function (b) { b.style.flex = '0 0 0px'; b.style.minHeight = '0px'; });
+    var cs = getComputedStyle(now), used = 0;
+    [].forEach.call(now.children, function (c) { var s = getComputedStyle(c); used += c.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); });
+    var room = now.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used - 1;
+    var min = need.map(function (n) { return Math.min(n, 70); }), h;
+    if (need[0] + need[1] <= room) { var free = room - need[0] - need[1]; h = [need[0] + free * 2 / 3, need[1] + free / 3]; }
+    else {
+      var half = room / 2;
+      h = need[1] <= half ? [room - need[1], need[1]] : need[0] <= half ? [need[0], room - need[0]] : [half, half];
+    }
+    boxes.forEach(function (b, i) { b.style.flex = '0 0 ' + Math.floor(Math.max(min[i], h[i])) + 'px'; });
+    now.scrollTop = keep;
+    if (caret && caret.tagName === 'TEXTAREA' && caret.selectionStart === caret.value.length) caret.scrollTop = caret.scrollHeight;
+  }
+  var fitT;
+  function fitLater() { clearTimeout(fitT); fitT = setTimeout(fitDay, 120); }
+  window.addEventListener('resize', fitLater);
+  document.addEventListener('focusout', fitLater);
+  document.addEventListener('focusin', fitLater);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLater);
+  new MutationObserver(fitLater).observe(document.getElementById('app-journal'), { attributes: true, attributeFilter: ['hidden'] });
 
   /* calendar view */
   function streak(test) {
@@ -982,13 +1032,16 @@ function fitBox(t) {
       used[a.c] = 1;
     });
   }
+  var SHADES = ['#761F28', '#7F8F5E', '#B9767C', '#3F4B34', '#A9703F', '#E0BDB6', '#C3C9A6', '#4A1219'];
+  function shade(a) { return SHADES[acts.indexOf(a) % SHADES.length]; }
+  function inkOn(c) { var n = parseInt(c.slice(1), 16); return (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114 > 150 ? '#2B2420' : '#FFF9EE'; }
   var pv = { mode: 'month', y: TY, m: TM }, pick = null;   // pick: the one activity shown in the overview, or null for all of them split in parts
   function sqHTML(y, m, d, shown, num) {
     var cls = 'sq', st = '';
     if (isFuture(y, m, d)) cls += ' fut';
     else {
       var l = ga(y, m, d), n = shown.length;
-      function col(a) { return l.indexOf(a.id) !== -1 ? a.c : 'var(--off)'; }
+      function col(a) { return l.indexOf(a.id) !== -1 ? shade(a) : 'var(--off)'; }
       if (n === 0) st = ' style="background:var(--off)"';
       else if (n === 1) st = ' style="background:' + col(shown[0]) + '"';
       else st = ' style="background:linear-gradient(90deg,' + shown.map(function (a, i) { return col(a) + ' ' + (i * 100 / n) + '% ' + ((i + 1) * 100 / n) + '%'; }).join(',') + ')"';
@@ -999,7 +1052,8 @@ function fitBox(t) {
   function ovHTML() {
     var months = pv.mode === 'month' ? [pv.m] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     var h = '<div class="seg" role="group" aria-label="Period"><button data-pv="month" aria-pressed="' + (pv.mode === 'month') + '">Month</button><button data-pv="year" aria-pressed="' + (pv.mode === 'year') + '">Year</button></div>';
-    h += book() ? '<div class="bhd"><i>Overview</i><b>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</b></div>' : '<div class="mnav"><button class="step" data-act="pprev" aria-label="Previous">‹</button><h2>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</h2><button class="step" data-act="pnext" aria-label="Next">›</button></div>';
+    h = '<div class="ovh">' + (book() ? '<div class="bhd"><i>Overview</i><b>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</b></div>' : '<span class="ovt">Overview</span>') + h + '</div>';
+    h += book() ? '' : '<div class="mnav"><button class="step" data-act="pprev" aria-label="Previous">‹</button><h2>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</h2><button class="step" data-act="pnext" aria-label="Next">›</button></div>';
     var vis = visActs();
     if (!vis.length) return h + '<button class="btn" data-act="editacts">' + (acts.length ? 'Show activities' : 'Add activities') + '</button>';
     if (pick && !vis.some(function (a) { return a.id === pick; })) pick = null;
@@ -1007,14 +1061,18 @@ function fitBox(t) {
     h += '<div class="pfilters" role="group" aria-label="Activity shown"><button class="pf" data-pick="all" aria-pressed="' + !pick + '">All</button>' + vis.map(function (a) {
       var done = 0, total = 0;
       months.forEach(function (m) { for (var d = 1, n = new Date(pv.y, m, 0).getDate(); d <= n; d++) if (!isFuture(pv.y, m, d)) { total++; if (ga(pv.y, m, d).indexOf(a.id) !== -1) done++; } });
-      return '<button class="pf" data-pick="' + a.id + '" style="box-shadow:inset 0 -3px 0 ' + a.c + '" aria-pressed="' + (pick === a.id) + '">' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + ' <span class="n">' + done + '/' + total + '</span></button>';
+      return '<button class="pf" data-pick="' + a.id + '" style="--c:' + shade(a) + ';--ci:' + inkOn(shade(a)) + '" aria-pressed="' + (pick === a.id) + '">' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + ' <span class="n">' + done + '/' + total + '</span></button>';
     }).join('') + '</div>';
     var body;
     if (pv.mode === 'month') {
       var lead = new Date(pv.y, pv.m - 1, 1).getDay(), n = new Date(pv.y, pv.m, 0).getDate();
-      body = '<div class="mgrid">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (x) { return '<span class="dw">' + x + '</span>'; }).join('');
+      body = '<div class="mgrid" style="--wk:' + Math.ceil((lead + n) / 7) + '">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (x) { return '<span class="dw">' + x + '</span>'; }).join('');
       for (var i = 0; i < lead; i++) body += '<i class="sq x"></i>';
       for (var d = 1; d <= n; d++) body += sqHTML(pv.y, pv.m, d, shown, true);
+      body += '</div>';
+    } else if (!book()) {   // phone: months across, days down, so the year fills the screen
+      body = '<div class="ygrid up"><span></span>' + months.map(function (m) { return '<span class="ml">' + MN[m - 1].charAt(0) + '</span>'; }).join('');
+      for (var dd = 1; dd <= 31; dd++) body += '<span class="ml">' + dd + '</span>' + months.map(function (m) { return dd <= new Date(pv.y, m, 0).getDate() ? sqHTML(pv.y, m, dd, shown, false) : '<i class="sq x"></i>'; }).join('');
       body += '</div>';
     } else {
       body = '<div class="ygrid">';
@@ -1045,13 +1103,13 @@ function fitBox(t) {
     for (var i = 0; i < lead; i++) h += '<div class="cell pad"></div>';
     for (var d = 1; d <= n; d++) {
       var c = counts[d] || 0;
-      h += '<button class="cell ' + (c ? 'on' : 'c0') + (calY === TY && calM === TM && d === TD ? ' today' : '') + (mood[d] ? '' : ' nm') + '" data-m="' + calM + '" data-d="' + d + '" aria-label="' + d + ' ' + MN[calM - 1] + (c ? ', written' : '') + '"><span>' + d + '</span>' + (mood[d] ? '<b class="mj">' + MOODS[mood[d] - 1][0] + '</b>' : '') + '</button>';
+      h += '<button class="cell ' + (c ? 'on' : 'c0') + (calY === TY && calM === TM && d === TD ? ' today' : '') + (mood[d] ? '' : ' nm') + '" data-m="' + calM + '" data-d="' + d + '" aria-label="' + d + ' ' + MN[calM - 1] + (c ? ', written' : '') + '"><span>' + d + '</span>' + (mood[d] ? '<b class="mj">' + face(mood[d] - 1) + '</b>' : '') + '</button>';
     }
     h += '</div>';
     var ex = '<button class="btn" data-act="export">Export all entries (.txt)</button>';
     var list = inY.filter(function (e) { return e.m === calM; }).reverse().map(function (e) {
       var tags = e.a.map(actName).filter(Boolean).join(', ');
-      return '<button class="hit" data-go="' + e.y + '-' + e.m + '-' + e.d + '"><span class="when">' + WD[new Date(e.y, e.m - 1, e.d).getDay()].slice(0, 3) + ' ' + e.d + (e.mood ? ' ' + MOODS[e.mood - 1][0] : '') + '</span><span class="snip">' + esc(e.t || e.l || tags || MOODS[e.mood - 1][1]) + '</span></button>';
+      return '<button class="hit" data-go="' + e.y + '-' + e.m + '-' + e.d + '"><span class="when">' + WD[new Date(e.y, e.m - 1, e.d).getDay()].slice(0, 3) + ' ' + e.d + (e.mood ? ' <span class="mj">' + face(e.mood - 1) + '</span>' : '') + '</span><span class="snip">' + esc(e.t || e.l || tags || MOODS[e.mood - 1][1]) + '</span></button>';
     }).join('') || '<p class="empty">Nothing written this month.</p>';
     var right = '<div class="bhd"><i>Entries</i><b>' + MN[calM - 1] + '</b></div><div class="mlist">' + list + '</div>';
     if (book()) return spread(h, right + ex);
@@ -1078,9 +1136,11 @@ function fitBox(t) {
     if (book() && view === 'ov') html = spread(html, null);
     document.documentElement.classList.toggle('jbook', book());
     document.documentElement.classList.toggle('jday', view === 'day');
+    document.documentElement.classList.toggle('jov', view === 'ov');
     var tb = document.querySelector('#app-journal .tabs'); if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--tabh', tb.offsetHeight + 'px');
     main.innerHTML = book() ? bookHTML(html) : html;
     main.querySelectorAll('textarea').forEach(autosize);
+    fitDay();
     if (!am.hidden) abody.innerHTML = actsHTML();
     document.getElementById('jtoday').hidden = view === 'month' ? calM === TM && calY === TY : view === 'ov' || (sel.m === TM && sel.d === TD && sel.y === TY);   // top-right: back to today
   }
@@ -1099,7 +1159,7 @@ function fitBox(t) {
       var cv = t.value, cs = t.selectionStart, ca = lineStart(cv, cs), cl = cv.slice(ca, cs);
       if (cl === '- ' || cl === '* ') { t.setSelectionRange(ca, cs); putText(t, BUL); return; }
     }
-    if (t.tagName === 'TEXTAREA' && t.dataset.y) { autosize(t); put(+t.dataset.y, sel.m, sel.d, t.value, t.dataset.f); setStatus('Saving…'); }
+    if (t.tagName === 'TEXTAREA' && t.dataset.y) { autosize(t); put(+t.dataset.y, sel.m, sel.d, t.value, t.dataset.f); setStatus('Saving…'); fitDay(); }
   });
   main.addEventListener('change', function (e) { if (e.target.classList.contains('ysel')) { calY = +e.target.value; render(); } });
   main.addEventListener('focusout', function (e) { if (e.target.tagName === 'TEXTAREA') { flush(); } });

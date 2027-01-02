@@ -97,7 +97,7 @@ html.jday #app-journal .book .pg > .rows { flex: 1 1 0; min-height: 0; overflow-
 html.jday #app-journal #main .rows > .now { flex: 1 0 auto; display: flex; flex-direction: column; margin-bottom: 0; }
 html.jday #app-journal #main .now .rem { flex: 2 1 0; display: flex; flex-direction: column; min-height: 70px; }
 html.jday #app-journal #main .now .learn { flex: 1 1 0; display: flex; flex-direction: column; min-height: 62px; }
-html.jday #app-journal #main .now .rem textarea, html.jday #app-journal #main .now .learn textarea { flex: 1 1 0; height: auto !important; min-height: 0 !important; overflow-y: auto !important; }
+html.jbook.jday #app-journal #main .now .rem textarea, html.jbook.jday #app-journal #main .now .learn textarea, html.jday:not(.kb) #app-journal #main .now .rem textarea, html.jday:not(.kb) #app-journal #main .now .learn textarea { flex: 1 1 0; height: auto !important; min-height: 0 !important; overflow-y: auto !important; }
 html.jday #app-journal .book .rows > .now { flex: 1 1 0; min-height: 0; border: 0; padding-bottom: 0; }
 
 /* phone: the Day page is exactly the screen (released while the keyboard is open) */
@@ -134,3 +134,44 @@ html.jday:not(.jbook) #app-journal #main > .nav { grid-template-columns: 40px mi
 #app-journal .nav .center { min-width: 0; padding-left: 2px; padding-right: 2px; }
 @media (max-width: 380px) { #app-journal .dline { gap: 4px; } #app-journal .dline .dl { font-size: 15px; } #app-journal .dline .dr { font-size: 14px; } #app-journal .dline .dr .today-pill { padding: 2px 5px; font-size: 10px; } }
 @media (max-height: 700px) { html.jday:not(.jbook) #app-journal .pasts { max-height: 66px; } }
+
+/* mood faces */
+#app-journal .face { display: block; width: 28px; height: 28px; fill: #FFF9EE; }
+#app-journal .face .bg { fill: var(--accent); }
+#app-journal .face .ln { fill: none; stroke: #FFF9EE; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#app-journal .mood button { display: grid; place-items: center; padding: 0; filter: none; opacity: .4; }
+#app-journal .mood button[aria-pressed="true"] { opacity: 1; }
+#app-journal .mj { line-height: 0; }
+#app-journal .mj .face { display: inline-block; width: 18px; height: 18px; vertical-align: middle; }
+#app-journal .cell .mj .face { width: 14px; height: 14px; }
+
+/* overview: small Month / Year beside the title, coloured activity cards, the calendar takes the rest of the screen */
+#app-journal .ovh { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+#app-journal .ovh .bhd { margin: 0; }
+#app-journal .ovt { font: 400 30px/1 "Pinyon Script", cursive; color: var(--accent); }
+#app-journal .ovh .seg { display: flex; flex: none; gap: 2px; padding: 2px; margin: 0; }
+#app-journal .ovh .seg button { padding: 5px 11px; font-size: 12px; }
+#app-journal .pf[data-pick]:not([data-pick="all"]) { background: var(--c); border-color: var(--c); color: var(--ci); box-shadow: none; }
+#app-journal .pf .n { color: inherit; opacity: .8; }
+#app-journal .pfilters:has(.pf:not([data-pick="all"])[aria-pressed="true"]) .pf:not([data-pick="all"])[aria-pressed="false"] { opacity: .45; }
+#app-journal .pf[data-pick]:not([data-pick="all"])[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--c); }
+html.jov #app-journal .pcal { flex: 1 1 0; display: flex; flex-direction: column; width: 100%; max-width: none; min-height: 260px; margin: 0; box-sizing: border-box; }
+html.jov #app-journal .pcal > div { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; }
+html.jov #app-journal .pcal .sq { aspect-ratio: auto; min-width: 0; min-height: 0; }
+html.jov #app-journal .mgrid { grid-template-rows: auto repeat(var(--wk, 5), minmax(0, 1fr)); }
+html.jov #app-journal .ygrid { align-items: stretch; grid-template-rows: repeat(12, minmax(0, 1fr)); }
+html.jov #app-journal .ygrid .ml { align-self: center; }
+html.jov #app-journal .ygrid.up { grid-template-columns: 16px repeat(12, minmax(0, 1fr)); grid-template-rows: auto repeat(31, minmax(0, 1fr)); gap: 2px 3px; }
+html.jov #app-journal .ygrid.up .ml { text-align: center; line-height: 1; font-size: 9px; }
+html.jov.jbook body { padding-bottom: 0 !important; }
+html.jov #app-journal .book .spread { height: max(calc(100vh - 180px), 440px); }
+html.jov:not(.jbook) #app-journal > .wrap { box-sizing: border-box; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; height: 100dvh; padding-bottom: calc(var(--tabh, 74px) + 8px); }
+html.jov:not(.jbook) #app-journal #main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding-bottom: 0; }
+html.jov:not(.jbook) #app-journal #main > * { flex-shrink: 0; }
+html.jov:not(.jbook) #app-journal #main > .pcal { flex: 1 0 320px; }
+html.jov:not(.jbook) body { padding-bottom: 0 !important; }
+html.jov #app-journal .book .pcal .mgrid, html.jov #app-journal .book .pcal .ygrid { max-width: none; width: 100%; margin: 0; }
+#app-journal .pf[data-pick="all"] { background: var(--paper); border-color: var(--accent); color: var(--accent); }
+/* phone with the keyboard open: the page scrolls and each box is as tall as its text */
+html.jday.kb:not(.jbook) #app-journal #main .now .rem, html.jday.kb:not(.jbook) #app-journal #main .now .learn { flex: none; }
+html.jday.kb:not(.jbook) #app-journal #main .now .rem textarea, html.jday.kb:not(.jbook) #app-journal #main .now .learn textarea { min-height: 2.6em !important; }

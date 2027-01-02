@@ -15,7 +15,7 @@
 <style>
 :root {
   --bg: #EEF1F5; --paper: #FCFDFE; --ink: #2F3640; --mute: #727C89; --line: #DDE2E9; --accent: #5B7799; --accent-ink: #FFFFFF;
-  --s0: #A9A8A4; --s1: #B79B52; --s2: #6C9378;
+  --s0: #B9767C; --s1: #761F28; --s2: #7F8F5E;
   --shadow: rgba(47, 54, 64, .14); --bad: #C0392B; --font: "Outfit", "Helvetica Neue", Arial, sans-serif;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   color-scheme: light;
@@ -148,7 +148,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   var LS = 'todo-v1';
   /* { lists: [{id, n, u, del?}], tasks: [{id, l (list id), t, s (0 por começar, 1 ongoing, 2 done), u, del?}] }
      Nothing is really deleted (del), and every edit carries u: that is what lets the cloud merge two devices without losing anything. */
-  var ST = [{ n: 'Por começar', c: '#A9A8A4' }, { n: 'Ongoing', c: '#B79B52' }, { n: 'Done', c: '#6C9378' }];
+  var ST = [{ n: 'Por começar', c: '#B9767C' }, { n: 'Ongoing', c: '#761F28' }, { n: 'Done', c: '#7F8F5E' }];
   var data = load(), cur = '', flt = -1, newP = true;   // newP: the "with progress" choice for the next new topic   // flt: -1 all, 0..2 one status
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -178,9 +178,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
     $('ttl').textContent = cur ? l.n : 'To do';
     $('main').innerHTML = cur ? topicHTML(l) : topicsHTML();
   }
-  function previewHTML(l, ts) {   // the first open tasks of the topic (ongoing first); done ones only when nothing else is left
+  function previewHTML(l, ts) {   // the open tasks of the topic (ongoing first)
     var open = ts.filter(function (t) { return t.s !== 2; }).sort(function (a, b) { return ((b.s || 0) === 1) - ((a.s || 0) === 1) || ord(a) - ord(b); });
-    var list = open.length ? open : ts.slice().sort(function (a, b) { return (b.u || 0) - (a.u || 0); }), h = '';
+    var list = open, h = '';   // everything done: the card shows no items
     if (!list.length) return '';
     list.forEach(function (t) { h += '<span class="pv" data-s="' + (t.s === 2 ? 2 : (prog(l) ? (t.s || 0) : 0)) + '"><i></i><span>' + esc(t.t) + '</span></span>'; });
     return '<span class="pvs">' + h + '</span>';
