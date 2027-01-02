@@ -288,8 +288,9 @@ button:disabled { cursor: default; }
 html #app-journal .bar { gap: 8px; }
 @media (max-width: 420px) { html body #app-journal .bar { gap: 5px; } html body #app-journal .bar > .back { margin-right: 7px; } }
 html #app-journal .bar .brand { flex: 0 0 auto; white-space: nowrap; }
-@media (max-width: 420px) { html #app-journal .jtoday { padding: 0 10px; } }
+@media (max-width: 420px) { html #app-journal .jtoday { padding: 0 8px; } html #app-journal .bar > .swl { padding: 0 8px; } }
 html #app-journal .bar .status:empty { display: none; }
+html #app-journal .bar > .swl { height: 28px; min-height: 28px; padding: 0 10px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px -12px rgba(110,34,51,.45); position: relative; top: 3px; }
 .swl { margin-right: auto; flex: none; min-height: 32px; padding: 0 6px; background: none; color: var(--mute); font: 500 13px var(--font-display); white-space: nowrap; }
 .jtoday { flex: none; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--paper); color: var(--accent); font: 500 14px var(--font-display); box-shadow: 0 6px 16px -12px var(--shadow); }
 .nhact { display: flex; align-items: center; gap: 6px; }
@@ -1036,7 +1037,7 @@ function fitBox(t) {
   function render() {
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var other = app === 'diary' ? 'Check-in' : 'Journal', swl = document.getElementById('swl');
-    swl.textContent = other + ' ›'; swl.setAttribute('aria-label', 'Go to ' + other);
+    swl.textContent = other; swl.setAttribute('aria-label', 'Go to ' + other);
     banner.innerHTML = '';
     if (view === 'day') { main.innerHTML = dayHTML(); main.querySelectorAll('textarea').forEach(autosize); }
     else if (view === 'cal') main.innerHTML = calHTML();
