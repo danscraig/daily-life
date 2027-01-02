@@ -285,6 +285,12 @@ button:disabled { cursor: default; }
 .ntb .sw { display: flex; gap: 10px; align-items: center; padding: 4px 6px; }
 .ntb .sw button { min-width: 0; width: 30px; height: 30px; padding: 0; border-radius: 50%; }
 .nsheet { margin-bottom: 110px; }
+html #app-journal .bar { gap: 8px; }
+@media (max-width: 420px) { html body #app-journal .bar { gap: 5px; } html body #app-journal .bar > .back { margin-right: 7px; } }
+html #app-journal .bar .brand { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 420px) { html #app-journal .jtoday { padding: 0 10px; } }
+html #app-journal .bar .status:empty { display: none; }
+.swl { margin-right: auto; flex: none; min-height: 32px; padding: 0 6px; background: none; color: var(--mute); font: 500 13px var(--font-display); white-space: nowrap; }
 .jtoday { flex: none; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--paper); color: var(--accent); font: 500 14px var(--font-display); box-shadow: 0 6px 16px -12px var(--shadow); }
 .nhact { display: flex; align-items: center; gap: 6px; }
 .hb { flex: none; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 999px; background: var(--paper); color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -12px var(--shadow); font: 500 13px var(--font-display); }
@@ -666,6 +672,7 @@ function fitBox(t) {
   <header class="bar">
     <button class="back" id="back" aria-label="Back to home">‹</button>
     <span class="brand" id="appname"></span>
+    <button class="swl" id="swl"></button>
     <button class="jtoday" id="jtoday" hidden>Today</button>
     <button class="hb" id="actset" hidden aria-label="Activity settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
     <span class="status" id="status" role="status"></span>
@@ -828,16 +835,13 @@ function fitBox(t) {
   window.addEventListener('pagehide', flush);
 
   /* Check-in | Journal switch: same day, same calendar, just the other half of it */
-  function swHTML() {
-    return '<div class="seg" role="group" aria-label="Check-in or Journal"><button data-sw="check" aria-pressed="' + (app === 'check') + '">Check-in</button><button data-sw="diary" aria-pressed="' + (app === 'diary') + '">Journal</button></div>';
-  }
   function switchApp(a) {
     if (a === app) return;
     if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') flush();
     app = a; query = '';
     ovTab.hidden = a === 'diary'; document.getElementById('actset').hidden = a !== 'check';
     tabsIn.style.gridTemplateColumns = 'repeat(' + (a === 'diary' ? 2 : 3) + ', 1fr)';
-    document.getElementById('appname').textContent = a === 'diary' ? 'Journal' : 'Daily Check-in';
+    document.getElementById('appname').textContent = a === 'diary' ? 'Journal' : 'Check-in';
     if (view === 'ov' && a === 'diary') view = 'day';
     document.documentElement.dataset.ac = a;
     render();
@@ -858,7 +862,7 @@ function fitBox(t) {
     var ys = dayYears(), canWrite = validDate(fy, m, d) && !isFuture(fy, m, d);
     ys = (canWrite ? [fy] : []).concat(ys.filter(function (y) { return y !== fy && (!j || y === fy - 1 || g(y, m, d)); }));
     if (j && ys.indexOf(fy - 1) < 0 && validDate(fy - 1, m, d)) ys.splice(canWrite ? 1 : 0, 0, fy - 1);   // last year is always there, even if empty
-    var h = swHTML() + '<div class="nav"><button class="step" data-act="prev" aria-label="Previous day">‹</button>' +
+    var h = '<div class="nav"><button class="step" data-act="prev" aria-label="Previous day">‹</button>' +
       '<button class="center" data-act="cal" aria-label="Open calendar"><span class="dayname">' + d + ' ' + MN[m - 1] + (fy === TY ? '' : ' ' + fy) + '</span>' +
       '<span class="daysub">' + wd + (isToday ? '<span class="today-pill">Today</span>' : '') + '</span></button>' +
       '<button class="step" data-act="next" aria-label="Next day">›</button></div>';
@@ -1000,7 +1004,7 @@ function fitBox(t) {
     var all = allEntries(), yrs = entryYears(), counts = {}, mood = {};
     var inY = all.filter(function (e) { return e.y === calY; });
     inY.forEach(function (e) { if (e.m === calM) { counts[e.d] = (counts[e.d] || 0) + 1; if (e.mood && app === 'check') mood[e.d] = e.mood; } });
-    var h = swHTML() + '<div class="ctop"><div class="stats"><div class="stat"><b>' + inY.length + '</b><span>Days logged</span></div>' +
+    var h = '<div class="ctop"><div class="stats"><div class="stat"><b>' + inY.length + '</b><span>Days logged</span></div>' +
       '<div class="stat"><b>' + streak() + '</b><span>Days in a row</span></div>' +
       '<div class="stat"><b>' + (yrs.length ? Math.min.apply(null, yrs) : TY) + '</b><span>First year</span></div></div><button class="lupa" data-act="search" aria-label="Search entries"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button></div>';
     h += '<div class="mnav"><button class="step" data-act="mprev" aria-label="Previous month">‹</button><h2>' + MN[calM - 1] + ' ' + yearPick(yrs) + '</h2><button class="step" data-act="mnext" aria-label="Next month">›</button></div>';
@@ -1031,6 +1035,8 @@ function fitBox(t) {
 
   function render() {
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    var other = app === 'diary' ? 'Check-in' : 'Journal', swl = document.getElementById('swl');
+    swl.textContent = other + ' ›'; swl.setAttribute('aria-label', 'Go to ' + other);
     banner.innerHTML = '';
     if (view === 'day') { main.innerHTML = dayHTML(); main.querySelectorAll('textarea').forEach(autosize); }
     else if (view === 'cal') main.innerHTML = calHTML();
@@ -1038,6 +1044,7 @@ function fitBox(t) {
     if (!am.hidden) abody.innerHTML = actsHTML();
     document.getElementById('jtoday').hidden = !(view === 'day' && !(sel.m === TM && sel.d === TD && sel.y === TY));   // top-right: back to today
   }
+  document.getElementById('swl').addEventListener('click', function () { switchApp(app === 'diary' ? 'check' : 'diary'); window.scrollTo(0, 0); });
   document.getElementById('jtoday').addEventListener('click', function () { sel = { y: TY, m: TM, d: TD }; render(); window.scrollTo(0, 0); });
   function refreshAfterData() {
     var a = document.activeElement;
@@ -1061,8 +1068,7 @@ function fitBox(t) {
     if (sq && sq.dataset.m) { sel = { y: pv.y, m: +sq.dataset.m, d: +sq.dataset.d }; view = 'day'; render(); window.scrollTo(0, 0); return; }
     var b = e.target.closest('button'); if (!b) return;
     var act = b.dataset.act;
-    if (b.dataset.sw) switchApp(b.dataset.sw);
-    else if (b.dataset.mood) { putMood(+b.dataset.y, sel.m, sel.d, +b.dataset.mood); render(); }
+    if (b.dataset.mood) { putMood(+b.dataset.y, sel.m, sel.d, +b.dataset.mood); render(); }
     else if (b.dataset.aid && !act) { toggleAct(+b.dataset.y, sel.m, sel.d, b.dataset.aid); render(); }
     else if (b.dataset.bul) { var bt = (b.closest('.learn') || b.closest('.row')).querySelector('textarea'); if (bt && !bt.disabled) toggleBullets(bt); }
     else if (act === 'editacts') openActs();
@@ -1726,7 +1732,7 @@ function fitBox(t) {
   function setApp(a) {
     app = a; ovTab.hidden = a === 'diary'; document.getElementById('actset').hidden = a !== 'check';
     tabsIn.style.gridTemplateColumns = 'repeat(' + (a === 'diary' ? 2 : 3) + ', 1fr)';
-    document.getElementById('appname').textContent = a === 'diary' ? 'Journal' : 'Daily Check-in';
+    document.getElementById('appname').textContent = a === 'diary' ? 'Journal' : 'Check-in';
     view = 'day'; query = ''; sel = { y: TY, m: TM, d: TD }; calM = TM; calY = TY;   // every time an app is opened it starts on today
   }
   function show(s) {
@@ -1883,7 +1889,7 @@ function fitBox(t) {
         return false;
       } });   // Calendar swipes sideways itself: edges only there
       var tb = fr.dataset.app === 'expenses' && d.querySelector('.topbar');   // the Expense Tracker has no way back of its own: add the "‹" from here
-      if (tb) { var bk = d.createElement('a'); bk.href = 'index.html'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Voltar ao Daily'); bk.style.cssText = 'flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;text-decoration:none;color:inherit;border:1px solid rgba(0,0,0,.12)'; tb.style.justifyContent = 'flex-start'; tb.insertBefore(bk, tb.firstChild); }
+      if (tb) { var bk = d.createElement('a'); bk.href = 'index.html'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Voltar ao Daily'); bk.style.cssText = 'flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;text-decoration:none;color:#761F28;box-sizing:border-box;padding:0 0 4px;background:#FFFDF9;box-shadow:0 8px 20px -12px rgba(110,34,51,.4)'; tb.style.justifyContent = 'flex-start'; tb.insertBefore(bk, tb.firstChild); }
       d.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('a[href="index.html"]'); if (l) { e.preventDefault(); e.stopPropagation(); closeIApp(); } }, true);
     } catch (x) {}
   }

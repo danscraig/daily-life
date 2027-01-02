@@ -27,3 +27,24 @@ html #title { font-size: 24px; }
 body.pl-todo .wrap, body.pl-meals .wrap { padding-left: 16px; padding-right: 16px; }
 @media (min-width: 760px) and (hover: hover) and (pointer: fine) { body.pl-todo .wrap, body.pl-meals .wrap { padding-left: 32px; padding-right: 32px; } }
 html .bar .brand { color: var(--accent); }
+
+/* Computer (mouse): no scroll bar ever shows up or pushes the page sideways. The wheel still scrolls. */
+@media (hover: hover) and (pointer: fine) { * { scrollbar-width: none !important; } }
+
+/* the same header and side margins in every tab: back button, title and right-hand buttons sit in the same place.
+   Phone: 16px at the sides, 24px titles. Computer: 48px at the sides, 28px titles. */
+html body > .wrap > .top, html body > .wrap > .stick > .top, html #app-journal .bar, html #app-notes .bar { box-sizing: border-box; align-items: center; gap: 12px; height: calc(68px + env(safe-area-inset-top, 0px)); padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
+html .top > .ibtn, html .top > .pill, html .top > button, html .top > select, html .bar > button { height: 40px; min-height: 40px; }
+html .top > button.ibtn, html .bar > .hb { width: 40px; }
+html .top h1 { margin-left: 0; }
+html #title { font-size: 28px; }
+html body.pl-movies { padding-left: 16px; padding-right: 16px; }
+html body.pl-movies > .wrap > .top { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+html body.pl-todo > .wrap, html body.pl-meals > .wrap { padding-left: 0; padding-right: 0; }
+@media (max-width: 420px) { html .top h1, html .bar .brand, html #title { font-size: 24px; } }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  html body.pl-todo > .wrap, html body.pl-meals > .wrap { padding-left: 32px; padding-right: 32px; }
+  html body.pl-movies > .wrap > .top { margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; }
+  html.bk-on .wrap { max-width: none; }
+}
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) { html.bk-on .book { margin-right: 35px; } }

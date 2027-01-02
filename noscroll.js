@@ -1,7 +1,8 @@
 /* If everything fits on the screen, the page does not scroll (nor bounce on the iPhone). Scrolling comes back when there is more to see. */
 (function () {
   var root = document.scrollingElement || document.documentElement, q = 0;
-  function typing() { var a = document.activeElement; return !!a && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|range|submit|file|color)$/.test(a.type))); }
+  function typing() { if (!matchMedia('(pointer: coarse)').matches) return false; var a = document.activeElement;   // only a touch screen has a keyboard that covers the page
+     return !!a && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|range|submit|file|color)$/.test(a.type))); }
   function painted(s) { return s.boxShadow !== 'none' || parseFloat(s.borderBottomWidth) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor); }
   /* lowest point of what is really drawn inside el (padding and empty wrappers do not count) */
   function walk(el, out) {
