@@ -258,7 +258,7 @@ function fitBox(t) {
 <link rel="stylesheet" href="glass.css?v=8">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=5">
+<link rel="stylesheet" href="palette.css?v=6">
 </head>
 <body class="pl-meals">
 <div class="wrap">
@@ -275,7 +275,8 @@ function fitBox(t) {
 
 <div class="modal" id="m" hidden><div class="sheet" id="sh"></div></div>
 
-<nav class="navbar" aria-label="Secções"><div class="tabbar">
+<button class="plusfab" data-mid="1" aria-label="Adicionar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav class="navbar" aria-label="Secções"><div class="tabbar mid2">
   <button data-v="plan" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Plano</button>
   <button data-v="rec" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14a0 0 0 0 1 0 0v1a7 7 0 0 1-7 7 7 7 0 0 1-7-7v-1z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></svg>Receitas</button>
   <button data-v="food" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5c-2.2-1.8-6.5-1-6.5 3.7 0 4 2.6 7.8 4.7 7.8.9 0 1.1-.5 1.8-.5s.9.5 1.8.5c2.1 0 4.7-3.8 4.7-7.8 0-4.7-4.3-5.5-6.5-3.7z"/><path d="M12 8.5c0-2 1-3.6 2.6-4.5"/></svg>Alimentos</button>
@@ -497,7 +498,7 @@ function fitBox(t) {
   }
   function renderRec() {
     var q = nrm(rq), l = recs().filter(function (r) { return (!rtf || mtOf(r).indexOf(rtf) !== -1) && (!q || nrm(r.n + ' ' + (r.ing || []).join(' ')).indexOf(q) !== -1); }).sort(function (a, b) { return a.n.localeCompare(b.n); });
-    var h = '<div class="stack"><input type="search" id="rq" placeholder="Pesquisar receitas ou ingredientes" value="' + esc(rq) + '" autocomplete="off" aria-label="Pesquisar receitas"><div class="chipsrow">' + typeChips(rtf, 'data-rtf', true) + '</div><button class="plusfab" data-newr="1" aria-label="Nova receita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';
+    var h = '<div class="stack"><input type="search" id="rq" placeholder="Pesquisar receitas ou ingredientes" value="' + esc(rq) + '" autocomplete="off" aria-label="Pesquisar receitas"><div class="chipsrow">' + typeChips(rtf, 'data-rtf', true) + '</div></div>';
     h += l.length ? '<div class="rgrid">' + l.map(function (r) {
       return recCard(r, 'data-er');
     }).join('') + '</div>' : '<div class="empty">' + (recs().length ? 'Nenhuma receita corresponde.' : 'Sem receitas ainda.') + '</div>';
@@ -845,7 +846,7 @@ function fitBox(t) {
   var fq = '', mqT = 0;
   function renderFood() {
     var all = libs(), q = nrm(fq), l = all.filter(function (x) { return !q || nrm(x.d).indexOf(q) !== -1; });
-    var h = '<div class="stack"><input type="search" id="fq" placeholder="Pesquisar nos teus alimentos" value="' + esc(fq) + '" autocomplete="off" aria-label="Pesquisar nos teus alimentos"><button class="plusfab" data-ladd="1" aria-label="Adicionar alimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';
+    var h = '<div class="stack"><input type="search" id="fq" placeholder="Pesquisar nos teus alimentos" value="' + esc(fq) + '" autocomplete="off" aria-label="Pesquisar nos teus alimentos"></div>';
     h += l.length ? l.map(function (x) {
       return '<div class="frow"><button type="button" class="fmain" data-fedit="' + esc(x.id) + '" aria-label="Editar ' + esc(x.d) + '">' + (x.img ? thumb(x.img) : '<span class="th add">+</span>') + '<span class="tx">' + esc(x.d) + (x.bs === 'un' && x.gu > 0 ? '' : '<small>' + x.kcal + ' kcal · P ' + x.p + ' · H ' + x.c + ' · G ' + x.f + ' (por 100 g)</small>') + (x.gu > 0 ? '<small>1 un. = ' + x.gu + ' g · ' + Math.round(x.kcal * x.gu / 100) + ' kcal · P ' + r1(x.p * x.gu / 100) + ' · H ' + r1(x.c * x.gu / 100) + ' · G ' + r1(x.f * x.gu / 100) + '</small>' : '') + '</span></button><button type="button" class="x" data-ldel="' + esc(x.id) + '" aria-label="Tirar dos alimentos">✕</button>' +
         '<span class="stk"><input type="text" inputmode="decimal" data-stk="' + esc(x.id) + '" value="' + esc(x.s != null ? String(x.s).replace('.', ',') : '') + '" placeholder="Stock em casa" aria-label="Stock de ' + esc(x.d) + '"><input type="text" inputmode="decimal" class="gu" data-gu="' + esc(x.id) + '" value="' + esc(x.gu != null ? String(x.gu).replace('.', ',') : '') + '" placeholder="g / unidade" aria-label="Peso de uma unidade em gramas"><select data-stu="' + esc(x.id) + '" aria-label="Unidade do stock">' + ['g', 'ml', 'un'].map(function (u) { return '<option value="' + u + '"' + ((x.su || 'g') === u ? ' selected' : '') + '>' + (u === 'un' ? 'unidades' : u) + '</option>'; }).join('') + '</select></span></div>';
@@ -1058,6 +1059,7 @@ function fitBox(t) {
 
     else if (D.close) closeM();
     else if (D.rt !== undefined) { rtag = rtag === D.rt ? '' : D.rt; renderRec(); }
+    else if (D.mid) { if (view === 'food') openMatch('', '', null, true); else openRec(''); }
     else if (D.newr) openRec('');
     else if (D.rtf !== undefined) { rtf = D.rtf; renderRec(); }
     else if (D.sall !== undefined && slotCtx) { slotCtx.all = D.sall === '1'; fillPick(); }

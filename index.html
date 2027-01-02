@@ -591,8 +591,8 @@ function fitBox(t) {
 <link rel="stylesheet" href="folders.css?v=10">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=5">
-<link rel="stylesheet" href="journal.css?v=6">
+<link rel="stylesheet" href="palette.css?v=6">
+<link rel="stylesheet" href="journal.css?v=8">
 </head>
 <body>
 
@@ -868,7 +868,7 @@ function fitBox(t) {
     var mh = '<div class="mood" role="group" aria-label="Mood">' + MOODS.map(function (x, i) {
       return '<button data-mood="' + (i + 1) + '" data-y="' + y + '" aria-pressed="' + (mv === i + 1) + '" aria-label="' + x[1] + '"' + dis + '>' + face(i) + '</button>';
     }).join('') + (mv ? '<span class="lbl">' + MOODS[mv - 1][1] + '</span>' : '') + '</div>';
-    var nA = visActs().length, cols = nA <= 3 ? Math.max(1, nA) : Math.max(3, Math.ceil(nA / 3));   // never more than 3 rows
+    var nA = visActs().length, cols = nA <= 5 ? Math.max(1, nA) : [5, 4, 6].map(function (c) { return [c, Math.ceil(nA / c) * c - nA, Math.ceil(nA / c)]; }).sort(function (a, b) { return a[2] - b[2] || a[1] - b[1]; })[0][0];   // never more than 3 rows
     var ch = acts.length ? '<div class="chips" style="--cols:' + cols + '" role="group" aria-label="Activities">' + visActs().map(function (a) {
       return '<button class="chip" data-aid="' + a.id + '" data-y="' + y + '" aria-pressed="' + (da.indexOf(a.id) !== -1) + '"' + dis + '>' + actIcon(a) + esc(a.n) + '</button>';
     }).join('') + '</div>' : '<div class="chips"><button type="button" class="plusin" data-act="editacts" aria-label="Add daily activities" title="Add daily activities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';
@@ -1423,7 +1423,7 @@ function fitBox(t) {
   function trashRoots() {   // what was deleted, without the things that were deleted together with their page
     return notes.filter(function (x) { if (!x.del) return false; var p = x.g ? noteById(x.g) : null; return !(p && p.del === x.del); }).sort(function (a, b) { return b.del - a.del; });
   }
-  function trashLinkHTML() { var n = trashRoots().length; return n ? '<button class="ntrashlink" data-n="trash">Recently deleted · ' + n + '</button>' : ''; }
+  function trashLinkHTML() { var n = trashRoots().length; return ''; }   /* the bin is not shown: deleting has its 10-second Undo */
   function trashHTML() {
     var roots = trashRoots();
     var h = '<h2 class="ntrashh">Recently deleted</h2><p class="empty" style="margin-top:0">They are removed for good after 30 days.</p>';

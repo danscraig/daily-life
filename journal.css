@@ -197,3 +197,27 @@ html.desk #app-journal .now .chips .chip[data-aid] { height: 46px; min-height: 4
 #app-journal .pfilters .pf { justify-content: center; gap: 4px; padding: 2px 6px; font-size: 12px; line-height: 1.1; text-align: center; min-width: 0; overflow: hidden; }
 html.desk #app-journal .pfilters { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 @media (max-width: 420px) { html:not(.desk) #app-journal .now .chips .chip[data-aid] { font-size: 10px; letter-spacing: -.015em; padding-left: 0; padding-right: 0; } }
+
+/* activities as round buttons: same circle, same place, name underneath; the last row sits in the middle */
+#app-journal .now .chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 8px 4px; }
+html #app-journal .now .chips .chip[data-aid] { flex: 0 0 calc((100% - (var(--cols) - 1) * 4px) / var(--cols)); min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; height: 62px; min-height: 62px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--mute); font-size: 10.5px; font-weight: 500; line-height: 1.15; overflow: hidden; }
+html #app-journal .now .chips .chip[data-aid] .aic { box-sizing: border-box; flex: none; width: 36px; height: 36px; margin: 0; padding: 9px; border-radius: 50%; background: #EAEBDD; fill: #7F8F5E; }
+html #app-journal .now .chips .chip[data-aid][aria-pressed="true"] { color: var(--ink); font-weight: 700; background: none; box-shadow: none; }
+html #app-journal .now .chips .chip[data-aid][aria-pressed="true"] .aic { background: #7F8F5E; fill: #FFFCF6; }
+/* overview: icon, name and count line up in every button */
+#app-journal .pfilters .pf[data-pick]:not([data-pick="all"]) { justify-content: flex-start; text-align: left; padding: 0 8px 0 5px; }
+#app-journal .pfilters .pf[data-pick] .aic { flex: none; width: 16px; height: 16px; padding: 4px; margin: 0; }
+#app-journal .pfilters .pf .n { margin-left: auto; flex: none; }
+html.desk #app-journal .now .chips .chip[data-aid] { height: 62px; min-height: 62px; padding: 0; font-size: 11px; }
+html.desk #app-journal .now .chips .chip .aic { margin: 0; width: 36px; height: 36px; }
+@media (max-height: 760px) {
+  html.desk #app-journal .now .chips { row-gap: 2px; }
+  html.desk #app-journal .now .chips .chip[data-aid] { height: 44px; min-height: 44px; gap: 1px; font-size: 10px; line-height: 1.05; }
+  html.desk #app-journal .now .chips .chip[data-aid] .aic { width: 26px; height: 26px; padding: 5px; }
+}
+@media (max-width: 420px) {
+  #app-journal .pfilters .pf[data-pick]:not([data-pick="all"]) { font-size: 11px; gap: 3px; padding: 0 6px 0 4px; }
+  #app-journal .pfilters .pf[data-pick] .aic { width: 14px; height: 14px; padding: 3px; }
+  #app-journal .pfilters .pf .n { font-size: 10px; }
+}
+@media (max-height: 760px) { html.desk #app-journal .now .chips .chip[data-aid] { height: 50px; min-height: 50px; } }
