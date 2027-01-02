@@ -65,3 +65,10 @@ html .plusin:disabled { opacity: .5; }
 html .slotplus { font-size: 24px; line-height: 1; color: #761F28; }
 /* Skincare already has its round question button in that corner: the + sits above it */
 html body #addp.plusfab { right: 14px; bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
+
+/* every bottom bar looks and sits like the one in Despesas: flat, edge to edge, right at the bottom, a line over the current view */
+html .navbar, html .tabs { background: #FFFCF6; border: 0; border-top: 1px solid rgba(118, 31, 40, .25); border-radius: 0; box-shadow: 0 -6px 18px rgba(40, 20, 20, .08); -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: 0; padding-bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 18px)); }
+html .navbar .tabbar, html .tabs .in { gap: 0; margin: 0; max-width: none; }
+html .tabbar button, html .tabs .tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 8px 2px; border-radius: 0; font-size: 11px; font-weight: 600; }
+html .tabbar button[aria-pressed="true"], html .tabs .tab[aria-current="page"] { background: none; color: #761F28; box-shadow: none; }
+html .tabbar button[aria-pressed="true"]::before, html .tabs .tab[aria-current="page"]::before { display: block; content: ""; position: absolute; top: -1px; left: 0; width: 100%; height: 3px; margin: 0; border-radius: 0; background: #761F28; }
