@@ -53,3 +53,15 @@ html body.pl-todo > .wrap, html body.pl-meals > .wrap { padding-left: 0; padding
 html .navbar .tabbar, html .tabs .in { display: flex; justify-content: center; gap: 6px; max-width: none; }
 html .tabbar button, html .tabs .tab { flex: 0 1 84px; min-width: 0; }
 @media (min-width: 760px) and (hover: hover) and (pointer: fine) { html .tabbar button, html .tabs .tab { flex-basis: 110px; } }
+
+/* every "add" button is a round + */
+html .plusfab, html .plusin { display: grid; place-items: center; flex: none; padding: 0; border: 0; border-radius: 50%; background: #761F28; color: #F3EDDF; cursor: pointer; }
+html .plusfab svg, html .plusin svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+html .plusfab { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 20; width: 58px; height: 58px; box-shadow: 0 10px 22px -10px rgba(40, 20, 20, .55); }
+html body:has(.navbar) .plusfab { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+html .plusin { width: 44px; height: 44px; margin: 10px auto 0; }
+html .lrow .plusin { width: 36px; height: 36px; margin: 0; }
+html .plusin:disabled { opacity: .5; }
+html .slotplus { font-size: 24px; line-height: 1; color: #761F28; }
+/* Skincare already has its round question button in that corner: the + sits above it */
+html body #addp.plusfab { right: 14px; bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }

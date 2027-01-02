@@ -54,3 +54,10 @@ html:not(.desk) #home.ios .igrid .ic[data-open="todo"] { order: 1; }
 
 /* the Journal button fills the white room of its card, on the phone and on the computer */
 #home.ios .ihw .wg > .hb, html.desk #home.ios .ihw .wg > .hb { flex: 1 0 auto; margin-top: 8px; border-radius: 18px; align-self: stretch; }
+
+/* phone: calendar and today share one card, as on the computer */
+html:not(.desk) #home.ios .ihw .wg[data-open="calendar"]:not(.bdw) { display: none; }
+html:not(.desk) #home.ios .ihw .wg:has(> .hb) { grid-column: 1 / -1; order: -1; }
+html:not(.desk) #home.ios .ihw .wg.bdw { order: -2; }
+html:not(.desk) #home.ios .dkev { display: block; width: 100%; text-align: left; color: inherit; background: none; border: 0; padding: 0 0 8px; border-bottom: 1px solid var(--line); font: inherit; }
+html:not(.desk) #home.ios .ihw .wg > .hb { flex: 0 0 auto; }

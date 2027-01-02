@@ -175,3 +175,14 @@ html.jov #app-journal .book .pcal .mgrid, html.jov #app-journal .book .pcal .ygr
 /* phone with the keyboard open: the page scrolls and each box is as tall as its text */
 html.jday.kb:not(.jbook) #app-journal #main .now .rem, html.jday.kb:not(.jbook) #app-journal #main .now .learn { flex: none; }
 html.jday.kb:not(.jbook) #app-journal #main .now .rem textarea, html.jday.kb:not(.jbook) #app-journal #main .now .learn textarea { min-height: 2.6em !important; }
+
+/* activity icons: filled, in their own colour; on a coloured button they take the text's colour */
+#app-journal .aic { width: 16px; height: 16px; flex: none; margin-right: 5px; vertical-align: -3px; fill: var(--ic); }
+#app-journal .chip[aria-pressed="true"] .aic, #app-journal .pf .aic { fill: currentColor; }
+#app-journal .pf .aic { margin-right: 0; }
+/* the activity buttons: the icon sits above the name, so no word is cut in two */
+html:not(.desk) #app-journal .now .chips .chip[data-aid] { flex-direction: column; gap: 2px; padding: 3px 1px; font-size: 11px; line-height: 1.1; border-radius: 14px; }
+html:not(.desk) #app-journal .now .chips .chip .aic { margin: 0; width: 15px; height: 15px; }
+html.desk #app-journal .now .chips .chip[data-aid] { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+html.desk #app-journal .now .chips .chip .aic { width: 14px; height: 14px; margin-right: 3px; }
+@media (max-width: 380px) { html:not(.desk) #app-journal .now .chips .chip[data-aid] { font-size: 10px; letter-spacing: -.01em; } }

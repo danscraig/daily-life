@@ -154,7 +154,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
 <link rel="stylesheet" href="glass.css?v=8">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=3">
+<link rel="stylesheet" href="palette.css?v=4">
 </head>
 <body class="pl-outfits">
 <div class="wrap">
@@ -396,7 +396,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     var td = today(), all = trips();
     var up = all.filter(function (t) { return t.b >= td; }).sort(function (a, b) { return a.a < b.a ? -1 : 1; });
     var old = all.filter(function (t) { return t.b < td; }).sort(function (a, b) { return a.a < b.a ? 1 : -1; });
-    var h = '<button class="btn full" data-act="newtrip" style="margin-bottom:14px">Nova viagem</button>';
+    var h = '<button class="plusfab" data-act="newtrip" aria-label="Nova viagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
     if (!all.length) return h + '<div class="empty">Ainda não tens viagens.<br>Cria uma e escolhe as peças de cada dia.</div>';
     function card(t, past) {
       var ds = tdays(t), done = ds.filter(function (d) { return dayIds(t.id, d).length; }).length;
@@ -410,7 +410,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
   }
 
   function wardrobeHTML() {
-    var h = '<div class="dact" style="margin:0 0 12px"><button class="btn" data-act="newpiece">Nova peça</button><label class="btn ghost" for="imp" style="cursor:pointer">Importar peças</label><input type="file" id="imp" accept=".json,application/json" hidden></div>' +
+    var h = '<div class="dact" style="margin:0 0 12px"><button class="plusfab" data-act="newpiece" aria-label="Nova peça"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><label class="btn ghost" for="imp" style="cursor:pointer">Importar peças</label><input type="file" id="imp" accept=".json,application/json" hidden></div>' +
       (S.imp ? '<p class="' + (S.imp.bad ? 'err' : 'mut') + '" style="margin:0 4px 12px">' + esc(S.imp.msg) + '</p>' : '');
     if (!data.pieces.length) return h + '<div class="empty">Sem peças.<br>Tira uma foto a cada peça que queres levar.</div>';
     var cnt = {}; data.pieces.forEach(function (p) { cnt[p.k] = (cnt[p.k] || 0) + 1; });
@@ -586,7 +586,7 @@ textarea.gt { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px 
     if (!data.pieces.length) h += '<div class="empty" style="padding:18px 6px">Ainda não tens peças.</div>';
     else h += '<div class="filt" style="margin:0">' + [['all', 'Todas']].concat(CATS.filter(function (c) { return cnt[c[0]]; })).map(function (x) { return '<button data-pf="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="grid">' + gridItems(f, ids, 'sel') + '</div>';
-    h += '<div class="acts"><button class="btn ghost" data-m="newp">Nova peça</button><button class="btn" data-m="done">Concluído</button></div>';
+    h += '<div class="acts"><button type="button" class="plusin" data-m="newp" aria-label="Nova peça" title="Nova peça"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn" data-m="done">Concluído</button></div>';
     SM = { pick: true }; openM(h); $('sh').scrollTop = top;
   }
   function toggleP(pid) {

@@ -588,11 +588,11 @@ function fitBox(t) {
 </script>
 <link rel="stylesheet" href="glass.css?v=8">
 <link rel="stylesheet" href="desk.css?v=11">
-<link rel="stylesheet" href="folders.css?v=9">
+<link rel="stylesheet" href="folders.css?v=10">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=3">
-<link rel="stylesheet" href="journal.css?v=4">
+<link rel="stylesheet" href="palette.css?v=4">
+<link rel="stylesheet" href="journal.css?v=5">
 </head>
 <body>
 
@@ -870,8 +870,8 @@ function fitBox(t) {
     }).join('') + (mv ? '<span class="lbl">' + MOODS[mv - 1][1] + '</span>' : '') + '</div>';
     var nA = visActs().length, cols = nA <= 3 ? Math.max(1, nA) : Math.max(3, Math.ceil(nA / 3));   // never more than 3 rows
     var ch = acts.length ? '<div class="chips" style="--cols:' + cols + '" role="group" aria-label="Activities">' + visActs().map(function (a) {
-      return '<button class="chip" data-aid="' + a.id + '" data-y="' + y + '" aria-pressed="' + (da.indexOf(a.id) !== -1) + '"' + dis + '>' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + '</button>';
-    }).join('') + '</div>' : '<div class="chips"><button class="chip ghost" data-act="editacts">+ Add daily activities</button></div>';
+      return '<button class="chip" data-aid="' + a.id + '" data-y="' + y + '" aria-pressed="' + (da.indexOf(a.id) !== -1) + '"' + dis + '>' + actIcon(a) + esc(a.n) + '</button>';
+    }).join('') + '</div>' : '<div class="chips"><button type="button" class="plusin" data-act="editacts" aria-label="Add daily activities" title="Add daily activities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';
     var ta = '<div class="rem"><span class="lone">Something to remember' + BULB + '</span><textarea data-y="' + y + '" rows="1" aria-label="Something to remember"' + (loaded ? '' : ' placeholder="Opening your diary…" disabled') + '>' + esc(t) + '</textarea></div>';
     var lr = '<div class="learn"><span class="ll">Something I learned' + BULB + '</span><textarea data-y="' + y + '" data-f="l" rows="1" aria-label="Something I learned"' + dis + '>' + esc(l) + '</textarea></div>';
     return '<section class="row now">' + mh + ch + ta + lr + '</section>';
@@ -1007,7 +1007,7 @@ function fitBox(t) {
   }
   function actsHTML() {
     var h = '';
-    h += '<form class="addform" id="af"><input id="ae" class="emo" maxlength="8" placeholder="🙂" aria-label="Emoji, optional" autocomplete="off"><input id="an" maxlength="40" placeholder="New activity" aria-label="Activity name" autocomplete="off"><button class="add" type="submit"' + (loaded ? '' : ' disabled') + '>Add</button></form>';
+    h += '<form class="addform" id="af"><input id="ae" class="emo" maxlength="8" placeholder="🙂" aria-label="Emoji, optional" autocomplete="off"><input id="an" maxlength="40" placeholder="New activity" aria-label="Activity name" autocomplete="off"><button class="add plusin" type="submit" aria-label="Add activity"' + (loaded ? '' : ' disabled') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form>';
     if (!acts.length) return h + '<p class="empty">No activities yet. Type your first one above.</p>';
     h += '<div class="alist">' + acts.map(function (a) {
       var inMonth = 0, total = 0;
@@ -1022,6 +1022,7 @@ function fitBox(t) {
     }).join('') + '</div>';
     return h;
   }
+  function actIcon(a) { return window.actIcon ? window.actIcon(a) : (a.e ? esc(a.e) + ' ' : ''); }
   var PAL = ['#3B7DD8', '#E07B39', '#3FA66B', '#D6568F', '#8A63D2', '#1FA2A8', '#D9A21B', '#D8493E'];
   function ensureColors() {
     var used = {};
@@ -1055,13 +1056,13 @@ function fitBox(t) {
     h = '<div class="ovh">' + (book() ? '<div class="bhd"><i>Overview</i><b>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</b></div>' : '<span class="ovt">Overview</span>') + h + '</div>';
     h += book() ? '' : '<div class="mnav"><button class="step" data-act="pprev" aria-label="Previous">‹</button><h2>' + (pv.mode === 'month' ? MN[pv.m - 1] + ' ' + pv.y : pv.y) + '</h2><button class="step" data-act="pnext" aria-label="Next">›</button></div>';
     var vis = visActs();
-    if (!vis.length) return h + '<button class="btn" data-act="editacts">' + (acts.length ? 'Show activities' : 'Add activities') + '</button>';
+    if (!vis.length) return h + (acts.length ? '<button class="btn" data-act="editacts">Show activities</button>' : '<button type="button" class="plusin" data-act="editacts" aria-label="Add activities" title="Add activities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');
     if (pick && !vis.some(function (a) { return a.id === pick; })) pick = null;
     var shown = pick ? vis.filter(function (a) { return a.id === pick; }) : vis;
     h += '<div class="pfilters" role="group" aria-label="Activity shown"><button class="pf" data-pick="all" aria-pressed="' + !pick + '">All</button>' + vis.map(function (a) {
       var done = 0, total = 0;
       months.forEach(function (m) { for (var d = 1, n = new Date(pv.y, m, 0).getDate(); d <= n; d++) if (!isFuture(pv.y, m, d)) { total++; if (ga(pv.y, m, d).indexOf(a.id) !== -1) done++; } });
-      return '<button class="pf" data-pick="' + a.id + '" style="--c:' + shade(a) + ';--ci:' + inkOn(shade(a)) + '" aria-pressed="' + (pick === a.id) + '">' + (a.e ? esc(a.e) + ' ' : '') + esc(a.n) + ' <span class="n">' + done + '/' + total + '</span></button>';
+      return '<button class="pf" data-pick="' + a.id + '" style="--c:' + shade(a) + ';--ci:' + inkOn(shade(a)) + '" aria-pressed="' + (pick === a.id) + '">' + actIcon(a) + esc(a.n) + ' <span class="n">' + done + '/' + total + '</span></button>';
     }).join('') + '</div>';
     var body;
     if (pv.mode === 'month') {
@@ -2227,6 +2228,7 @@ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);})();
 <script src="backup.js?v=2"></script>
 <script type="module" src="sync.js?v=17"></script>
 
+<script src="acticons.js?v=1"></script>
 <script src="desk.js?v=12"></script>
 <script src="wrap.js?v=1" data-fields="#an,input[data-aid][data-f=n]"></script>
 <script src="undo.js?v=1"></script>

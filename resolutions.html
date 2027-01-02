@@ -109,7 +109,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 <link rel="stylesheet" href="glass.css?v=8">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=3">
+<link rel="stylesheet" href="palette.css?v=4">
 </head>
 <body class="pl-res">
 <div class="wrap">
@@ -160,7 +160,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
         '</button><button class="do" data-act="do" aria-label="' + (r.g ? 'Somar 1' : 'Marcar como cumprida') + '">' + (r.g ? '<span>+1</span>' : '') + CK + '</button></div>';
     }).join('') + '</div>';
     if (!list.length) h += '<div class="empty">Sem resoluções em ' + year + '.</div>';
-    $('main').innerHTML = h + '<button class="btn full" data-act="new">Nova resolução</button>';
+    $('main').innerHTML = h + '<button class="plusfab" data-act="new" aria-label="Nova resolução"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   }
   function closeM() { $('m').hidden = true; $('sh').innerHTML = ''; }
   function edit(r) {

@@ -298,7 +298,7 @@ function fitBox(t) {
 <link rel="stylesheet" href="glass.css?v=8">
 <link rel="stylesheet" href="tex.css?v=5">
 <link rel="stylesheet" href="planner.css?v=4">
-<link rel="stylesheet" href="palette.css?v=3">
+<link rel="stylesheet" href="palette.css?v=4">
 </head>
 <body class="pl-skin">
 <div class="wrap">
@@ -319,7 +319,7 @@ function fitBox(t) {
   <section id="v-prods" hidden>
     <div id="filters"></div>
     <div class="list" id="plist"></div>
-    <button class="addb" id="addp">+ Add product</button>
+    <button class="plusfab" id="addp" aria-label="Add product"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </section>
 
   <section id="v-search" hidden>
@@ -418,7 +418,7 @@ function fitBox(t) {
     var ar = activeRt(); $('rtb').textContent = ar ? 'Routine: ' + ar.n + (rtSig(ar) === rtSig(snapshot()) ? '' : ' (edited)') : 'Saved routines';
     var list = data[part], box = $('steps'), cyc = part === 'pm' && data.cyc.slots.length;
     if (editing) {
-      box.innerHTML = editWarnHTML() + (part === 'pm' ? cycleTopHTML() + pmGroupsHTML() : editHTML(list) + '<button class="addb" data-add="">+ Add step</button><p class="hint">Pick the days a step is used (none selected = every day).</p>'); $('plab').parentNode.hidden = true; return;
+      box.innerHTML = editWarnHTML() + (part === 'pm' ? cycleTopHTML() + pmGroupsHTML() : editHTML(list) + '<button type="button" class="plusin" data-add="" aria-label="Add step" title="Add step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><p class="hint">Pick the days a step is used (none selected = every day).</p>'); $('plab').parentNode.hidden = true; return;
     }
     $('plab').parentNode.hidden = false;
     var k = ds(day), done = logFor(k), slot = cyc ? slotFor(k) : null;
@@ -530,7 +530,7 @@ function fitBox(t) {
     return '<div class="row"><b>Night cycle</b><p class="hint" style="margin:0">Nights follow one another in this order. The cycle moves on when you tap "Done for tonight", so a skipped night is not lost. Add or remove nights any time.</p>' +
       c.slots.map(function (s, i) {
         return '<div class="l1"><input type="text" data-cn="' + s.id + '" value="' + esc(s.n) + '" placeholder="Night name" aria-label="Night name"><button class="del" data-cmv="' + s.id + '" data-d="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="del" data-cmv="' + s.id + '" data-d="1" aria-label="Move down"' + (i === c.slots.length - 1 ? ' disabled' : '') + '>↓</button><button class="del" data-cdel="' + s.id + '" aria-label="Remove night">✕</button></div>';
-      }).join('') + '<button class="addb" data-cadd="1">+ Add a night to the cycle</button></div>';
+      }).join('') + '<button type="button" class="plusin" data-cadd="1" aria-label="Add a night to the cycle" title="Add a night to the cycle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';
   }
   /* a new step goes where it belongs in a routine: cleanser, toner, serum, eye, retinol, mask, then moisturiser (hydration) last, sunscreen after it.
      So retinol always comes before the moisturiser. The arrows on each step move it from there. */
@@ -554,7 +554,7 @@ function fitBox(t) {
     var orphans = data.pm.filter(function (s) { return s.slot && !known[s.slot]; });
     return '<p class="hint">Steps under “Every night” are done on all nights. Steps under a night are done only on that night.</p>' + groups.map(function (g) {
       var steps = data.pm.filter(function (s) { return (s.slot || '') === g.id; });
-      return '<h3 class="gh">' + esc(g.n) + '</h3><div class="list">' + steps.map(function (s) { return stepRowHTML(s); }).join('') + '</div><button class="addb" data-add="' + g.id + '">+ Add a product to ' + esc(g.n.toLowerCase()) + '</button>';
+      return '<h3 class="gh">' + esc(g.n) + '</h3><div class="list">' + steps.map(function (s) { return stepRowHTML(s); }).join('') + '</div><button class="plusin" aria-label="Add a product" data-add="' + g.id + '" title="Add a product to ' + esc(g.n.toLowerCase()) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
     }).join('') + (orphans.length ? '<h3 class="gh">No night (hidden)</h3><div class="list">' + orphans.map(function (s) { return stepRowHTML(s); }).join('') + '</div>' : '');
   }
   function editHTML(list) {
@@ -843,7 +843,7 @@ function fitBox(t) {
       '<form id="lf" style="display:flex;gap:8px"><input type="url" id="lnk" placeholder="Paste a link" autocapitalize="off" autocomplete="off" aria-label="Product link" style="flex:1"><button type="button" class="btn" data-lsend="1" style="flex:none;width:48px;font-size:22px" aria-label="Send link">+</button></form>' +
       (linkMsg ? '<p class="hint" style="margin:0">' + esc(linkMsg) + '</p>' : '') + '</div>' +
       (L.length ? '<h3 class="ihead">Saved links (' + L.length + ')</h3><div class="ilist">' + L.map(function (x) { return '<div class="row irow"><div class="top"><div><b style="font-size:14px">' + esc(hostOf(x.url)) + '</b><p class="hint" style="margin:0;word-break:break-all">' + esc(x.url.length > 50 ? x.url.slice(0, 50) + '…' : x.url) + '</p></div><button class="del" data-ldel="' + x.id + '" aria-label="Remove link">✕</button></div></div>'; }).join('') + '</div>' : '') +
-      '<button class="addb" data-lmanual="1" style="margin-top:12px">Add by hand</button>';
+      '<button type="button" class="plusin" data-lmanual="1" aria-label="Add by hand" title="Add by hand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
     var f = $('lf'); if (f) f.onsubmit = function (e) { e.preventDefault(); sendLink(); };
   }
 
